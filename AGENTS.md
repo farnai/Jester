@@ -45,6 +45,19 @@ Other important areas:
 
 Inspect the actual tree before changing a subsystem; this map is orientation, not a substitute for current source.
 
+## Project Boundary & Architecture Governance
+
+Jester is strictly the consumer-facing product repository. To maintain clean architecture, deployment isolation, and auditability, agents must adhere to these mandatory project boundaries:
+
+1. **Jester Product Scope:** This repository contains only consumer product frontend, backend, database schema/migrations, product tests, and canonical documentation. New independent management tools, visual workspaces, or control apps must NOT be created inside Jester.
+2. **Jester Control Center Separation:** Management applications, launch planning registries, task CRUD, and the User Journey Map reside and develop in the standalone `JesterControlCenter` workspace (`../JesterControlCenter`).
+3. **JesterBridge & Orchestration:** Multi-agent delivery coordination and external terminal bridges reside in `JesterBridge` (`../JesterBridge`).
+4. **JesterAICompany & Agent Roles:** Multi-agent execution runtime, company infrastructure, and specialized employee roles reside in `JesterAICompany` (`../JesterAICompany`).
+5. **JesterAI Boundary:** External AI copilot, Royal Court persona, and chat intelligence services interact strictly through authorized API contracts and deterministic context gates (`docs/JESTER_AI_CONTEXT_SYSTEM_V1_SPEC.md`). Do not blindly duplicate cross-project code.
+6. **Independent Environment & Dependencies:** Each project maintains independent dependencies, lockfiles, runtime environments, and deployment pipelines.
+7. **Strict User Data Protection:** Deleting users, profiles, birth data, photos, balances, ledger entries, or entitlements without explicit Founder authorization remains strictly prohibited under all circumstances.
+8. **Strict Git & Deployment Gate:** `git commit`, `git push`, remote repository creation, merging, or production deployment must NEVER be executed without explicit user/Founder authorization.
+
 ## Source of Truth
 
 Use authority by question:
