@@ -51,9 +51,13 @@ async def compare_users(
         if not res or not res["is_active"]:
             raise ForbiddenException("Active connection required to view compatibility")
 
-        # Load current birth data versions and precision
+        # Load current birth data versions, precision, and adult status
         cur.execute(
-            "SELECT user_id, data_version, birth_time_precision FROM public.birth_data WHERE user_id IN (%s, %s);",
+            """
+            SELECT user_id, data_version, birth_time_precision,
+                   (birth_date <= (current_date - interval '18 years')) AS is_adult
+            FROM public.birth_data WHERE user_id IN (%s, %s);
+            """,
             (user_a, user_b),
         )
         rows = cur.fetchall()
@@ -63,6 +67,13 @@ async def compare_users(
                 error_code="birth_data_missing",
                 message="Both users must have completed birth data onboarding.",
             )
+
+        for r in rows:
+            if not r.get("is_adult"):
+                raise ForbiddenException(
+                    message="You must be at least 18 years old to access compatibility comparisons.",
+                    error_code="underage_social_access_denied",
+                )
 
         birth_info = {r["user_id"]: r for r in rows}
         ver_a = birth_info[user_a]["data_version"]

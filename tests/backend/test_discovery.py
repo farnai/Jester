@@ -23,8 +23,8 @@ async def test_discovery_rejects_viewer_impersonation(db_conn, clean_db):
     u2 = str(uuid.uuid4())
     em1 = f"u1_{uuid.uuid4().hex[:6]}@test.jester.app"
     em2 = f"u2_{uuid.uuid4().hex[:6]}@test.jester.app"
-    create_test_user(db_conn, u1, em1, "Viewer One")
-    create_test_user(db_conn, u2, em2, "Target Two")
+    create_test_user(db_conn, u1, em1, "Viewer One", birth_date="1995-01-01")
+    create_test_user(db_conn, u2, em2, "Target Two", birth_date="1995-01-01")
 
     token_u1 = generate_test_jwt(user_id=u1, email=em1)
 
@@ -194,7 +194,7 @@ async def test_discovery_strictly_enforces_18_plus_across_endpoints(db_conn, cle
     no_birth_cand = str(uuid.uuid4())
 
     adult_name = f"Adult_{adult_cand[:6]}"
-    create_test_user(db_conn, viewer, f"v_{uuid.uuid4().hex[:6]}@test.jester.app", "Viewer")
+    create_test_user(db_conn, viewer, f"v_{uuid.uuid4().hex[:6]}@test.jester.app", "Viewer", birth_date="1995-01-01")
     create_test_user(db_conn, adult_cand, f"a_{uuid.uuid4().hex[:6]}@test.jester.app", adult_name)
     create_test_user(db_conn, minor_cand, f"m_{uuid.uuid4().hex[:6]}@test.jester.app", "Minor Candidate")
     create_test_user(db_conn, no_birth_cand, f"n_{uuid.uuid4().hex[:6]}@test.jester.app", "No Birth Candidate")

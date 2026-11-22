@@ -23,7 +23,7 @@ from backend.app.interpretation.weekly_energy import (
     record_weekly_energy_unlock,
     _WEEKLY_CACHE,
 )
-from backend.app.auth.dependencies import get_current_user, get_optional_user, require_copywriter_or_admin
+from backend.app.auth.dependencies import get_current_user, get_optional_user, require_adult_user, require_copywriter_or_admin
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.compatibility.engine import CompatibilityEngine
 from backend.app.core.canonical import canonical_pair, canonical_pair_seed
@@ -813,7 +813,7 @@ def get_discovery_people(
     city_id: uuid.UUID | None = None,
     shared_only: bool = False,
     q: str = Query("", max_length=80),
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> list[dict[str, Any]]:
     """Bounded legacy list contract; cursor envelope is /v1/discovery/people."""

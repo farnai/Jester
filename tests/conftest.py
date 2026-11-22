@@ -151,10 +151,11 @@ def clean_db(db_conn):
     _test_conv_registry.clear()
 
 
-def create_test_user(db_conn, user_id: str | None = None, email: str | None = None, display_name: str = "Test User"):
+def create_test_user(db_conn, user_id: str | None = None, email: str | None = None, display_name: str = "Test User", birth_date: str | None = None):
     """
     Creates an isolated test user and profile in the test database.
     Zero-deletion policy: Guarantees unique namespacing without prior DELETE calls.
+    Optional birth_date seeds public.birth_data for adult social testing.
     """
     uid = str(user_id or uuid.uuid4())
     if email:
@@ -184,6 +185,13 @@ def create_test_user(db_conn, user_id: str | None = None, email: str | None = No
             VALUES (%s, %s, true)
             ON CONFLICT (id) DO UPDATE SET display_name = excluded.display_name, is_discoverable = excluded.is_discoverable;
         """, (uid, display_name))
+
+        if birth_date:
+            cur.execute("""
+                INSERT INTO public.birth_data (user_id, birth_date, birth_timezone, birth_time_precision)
+                VALUES (%s, %s, 'UTC', 'unknown')
+                ON CONFLICT (user_id) DO UPDATE SET birth_date = excluded.birth_date;
+            """, (uid, birth_date))
 
     return uid, u_email
 

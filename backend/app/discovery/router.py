@@ -5,7 +5,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user, verify_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.interpretation.library import content_library
@@ -121,5 +121,5 @@ def people(limit: int = Query(12, ge=1, le=24), after: uuid.UUID | None = None,
            city_id: uuid.UUID | None = None, shared_only: bool = False,
            q: str = Query('', max_length=80),
            order: Literal['id', 'newest'] = Query('id'),
-           current_user: AuthenticatedUser = Depends(get_current_user), db=Depends(get_db)):
+           current_user: AuthenticatedUser = Depends(require_adult_user), db=Depends(get_db)):
     return discovery_page(db, current_user.id, limit, after, city_id, shared_only, q.strip(), order=order)

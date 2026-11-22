@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 import psycopg
 from psycopg.rows import dict_row
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException, PrivacySafeNotFoundException
@@ -118,7 +118,7 @@ async def set_my_personality_traits(
 @router.get("/personality-traits/people/{profile_id}", response_model=PersonPersonalityResponse)
 def get_person_personality_traits(
     profile_id: uuid.UUID,
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> PersonPersonalityResponse:
     """Retrieves another person's personality descriptors respecting visibility policy."""
@@ -257,7 +257,7 @@ async def set_my_connection_intentions(
 @router.get("/connection-intentions/people/{profile_id}", response_model=PersonIntentionsResponse)
 def get_person_connection_intentions(
     profile_id: uuid.UUID,
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> PersonIntentionsResponse:
     """Retrieves another person's connection intentions respecting visibility policy."""

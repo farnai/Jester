@@ -1,7 +1,7 @@
 """Accepted-connection messaging. All mutations serialize on the connection row."""
 import uuid
 from fastapi import APIRouter, Depends, Query, status
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import ForbiddenException, JesterAPIException, PrivacySafeNotFoundException
@@ -45,7 +45,7 @@ def details(db, cid, viewer):
 
 
 @router.get('', response_model=list[ConversationInboxResponse])
-def list_my_conversations(current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+def list_my_conversations(current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     rows=db.execute("""SELECT c.id, other.user_id AS other_member_id, c.updated_at,
         p.display_name AS other_display_name, p.avatar_url AS other_avatar_url,
         to_jsonb(latest) AS last_message, coalesce(latest.created_at,c.updated_at) AS last_activity_at,
@@ -66,7 +66,7 @@ def list_my_conversations(current_user: AuthenticatedUser=Depends(get_current_us
 
 @router.post('', response_model=ConversationResponse, status_code=status.HTTP_201_CREATED)
 def create_or_get_direct_conversation(payload: DirectConversationCreate,
-        current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+        current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     a,b=sorted([current_user.id,payload.target_user_id])
     with db.transaction():
         relation=db.execute('SELECT * FROM public.connections WHERE user_a_id=%s AND user_b_id=%s FOR UPDATE', (a,b)).fetchone()
@@ -87,7 +87,7 @@ def create_or_get_direct_conversation(payload: DirectConversationCreate,
 
 
 @router.get('/{conversation_id}', response_model=ConversationResponse)
-def get_conversation_details(conversation_id: uuid.UUID, current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+def get_conversation_details(conversation_id: uuid.UUID, current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     authorize(db,conversation_id,current_user.id)
     return details(db,conversation_id,current_user.id)
 
@@ -110,20 +110,20 @@ def message_page(db,cid,viewer,limit,before):
 
 @router.get('/{conversation_id}/messages/page', response_model=MessagePage)
 def paged_messages(conversation_id: uuid.UUID, limit: int=Query(30,ge=1,le=100), before: uuid.UUID|None=None,
-        current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+        current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     return message_page(db,conversation_id,current_user.id,limit,before)
 
 
 @router.get('/{conversation_id}/messages', response_model=list[MessageResponse])
 def list_messages(conversation_id: uuid.UUID, limit: int=Query(30,ge=1,le=100), before: uuid.UUID|None=None,
-        current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+        current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     # Retain list shape for older consumers, bounded to the latest page.
     return message_page(db,conversation_id,current_user.id,limit,before).items
 
 
 @router.post('/{conversation_id}/messages', response_model=MessageResponse, status_code=status.HTTP_201_CREATED)
 def send_message(conversation_id: uuid.UUID, payload: MessageCreate,
-        current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+        current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     body=payload.body.strip()
     if not body or len(body)>2000:
         raise JesterAPIException(400,'invalid_message_body','Message must contain 1 to 2000 characters')
@@ -143,7 +143,7 @@ def send_message(conversation_id: uuid.UUID, payload: MessageCreate,
 
 @router.patch('/{conversation_id}/read')
 def mark_read(conversation_id: uuid.UUID, payload: ReadUpdate,
-        current_user: AuthenticatedUser=Depends(get_current_user), db=Depends(get_db)):
+        current_user: AuthenticatedUser=Depends(require_adult_user), db=Depends(get_db)):
     with db.transaction():
         authorize(db,conversation_id,current_user.id,lock=True)
         seen=db.execute('SELECT id,created_at FROM public.messages WHERE id=%s AND conversation_id=%s',

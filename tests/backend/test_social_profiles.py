@@ -25,6 +25,7 @@ def actors():
         for uid in ids:
             db.execute("INSERT INTO auth.users(id, email, raw_user_meta_data, role, aud) VALUES (%s,%s,'{}','authenticated','authenticated')", (uid, f'wave2-{uid}@example.invalid'))
             db.execute("INSERT INTO public.profiles(id, display_name) VALUES (%s,'Wave 2 integration fixture') ON CONFLICT(id) DO NOTHING", (uid,))
+            db.execute("INSERT INTO public.birth_data(user_id, birth_date, birth_timezone, birth_time_precision) VALUES (%s, '1995-01-01', 'UTC', 'unknown') ON CONFLICT(user_id) DO NOTHING", (uid,))
     # Non-destructive test lifecycle: preserve created records per JESTER safety invariant
     yield ids
     with db_manager.get_connection() as db:

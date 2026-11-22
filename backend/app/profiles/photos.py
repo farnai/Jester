@@ -10,7 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, verify_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.config import get_settings
 from backend.app.core.database import get_db, db_manager
@@ -30,6 +30,8 @@ class PhotoResponse(BaseModel):
 
 
 def authorize_profile(db, viewer, owner):
+    if viewer != owner:
+        verify_adult_user(viewer, db)
     with db.cursor() as cur:
         cur.execute('''SELECT id FROM public.profiles WHERE id = %s
             AND (id = %s OR is_discoverable)

@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, status
 import psycopg
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import ForbiddenException, JesterAPIException, PrivacySafeNotFoundException
@@ -29,7 +29,7 @@ get_canonical_pair_seed = canonical_pair_seed
 
 @router.get("", response_model=list[ConnectionResponse])
 async def list_my_connections(
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> list[ConnectionResponse]:
     with db.cursor() as cur:
@@ -50,7 +50,7 @@ async def list_my_connections(
 @router.post("", response_model=ConnectionResponse, status_code=status.HTTP_201_CREATED)
 async def create_connection_request(
     payload: ConnectionCreate,
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> ConnectionResponse:
     user_a, user_b = get_canonical_pair(current_user.id, payload.target_user_id)
@@ -122,7 +122,7 @@ async def create_connection_request(
 async def transition_connection(
     connection_id: uuid.UUID,
     payload: ConnectionTransition,
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(require_adult_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> ConnectionResponse:
     with db.transaction():

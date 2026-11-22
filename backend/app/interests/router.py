@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 import psycopg
 from psycopg.rows import dict_row
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException
@@ -133,7 +133,7 @@ async def set_my_interests(
 
 @router.get('/people/{profile_id}', response_model=PersonInterestsResponse)
 def get_person_interests(profile_id: uuid.UUID,
-                         current_user: AuthenticatedUser = Depends(get_current_user),
+                         current_user: AuthenticatedUser = Depends(require_adult_user),
                          db: psycopg.Connection = Depends(get_db)):
     authorize_profile(db, current_user.id, profile_id)
     with db.cursor(row_factory=dict_row) as cur:
