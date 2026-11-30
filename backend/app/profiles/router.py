@@ -2,7 +2,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 import psycopg
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, verify_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException, PrivacySafeNotFoundException, UnauthorizedException
@@ -70,7 +70,16 @@ async def get_my_profile(
     Returns 404 if profile has not been initialized.
     """
     with db.cursor() as cur:
-        cur.execute("SELECT * FROM public.profiles WHERE id = %s;", (current_user.id,))
+        cur.execute(
+            """
+            SELECT p.*,
+                   extract(year from age(current_date, bd.birth_date))::int AS age
+            FROM public.profiles p
+            LEFT JOIN public.birth_data bd ON bd.user_id = p.id
+            WHERE p.id = %s;
+            """,
+            (current_user.id,),
+        )
         row = cur.fetchone()
         if not row:
             raise PrivacySafeNotFoundException("Profile not found")
@@ -275,6 +284,8 @@ async def get_profile_by_id(
     current_user: AuthenticatedUser = Depends(get_current_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> ProfileResponse:
+    if profile_id != current_user.id:
+        verify_adult_user(current_user.id, db)
     with db.cursor() as cur:
         # Check mutual block
         cur.execute("SELECT public.is_user_blocked(%s, %s) as is_blocked;", (current_user.id, profile_id))
@@ -283,7 +294,13 @@ async def get_profile_by_id(
             raise PrivacySafeNotFoundException("Profile not found")
 
         cur.execute(
-            "SELECT * FROM public.profiles WHERE id = %s AND (id = %s OR is_discoverable = true);",
+            """
+            SELECT p.*,
+                   extract(year from age(current_date, bd.birth_date))::int AS age
+            FROM public.profiles p
+            LEFT JOIN public.birth_data bd ON bd.user_id = p.id
+            WHERE p.id = %s AND (p.id = %s OR p.is_discoverable = true);
+            """,
             (profile_id, current_user.id),
         )
         row = cur.fetchone()

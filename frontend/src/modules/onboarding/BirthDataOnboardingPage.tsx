@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../core/auth/useAuth";
 import { API } from "../../core/api/endpoints";
+import { trackEvent } from "../../core/analytics/analytics";
 import { Card, JesterLogo } from "../../shared/ui";
 import { LoadingState } from "../../shared/StatusState";
 
@@ -11,7 +12,7 @@ import { BirthDateStep } from "./steps/BirthDateStep";
 import { BirthTimeStep, BirthTimePrecision } from "./steps/BirthTimeStep";
 import { BirthPlaceStep } from "./steps/BirthPlaceStep";
 import { WhereYouLiveStep } from "./steps/WhereYouLiveStep";
-import { InterestsStep } from "./steps/InterestsStep";
+import { ProfileEnrichmentModule } from "./steps/ProfileEnrichmentModule";
 import { ProfilePhotoStep } from "./steps/ProfilePhotoStep";
 import { FinishStep } from "./steps/FinishStep";
 
@@ -36,9 +37,9 @@ export const BirthDataOnboardingPage: React.FC = () => {
   // Step 2: Birth Date
   const [birthDate, setBirthDate] = useState<string>("");
 
-  // Step 3: Birth Time & Precision
-  const [precision, setPrecision] = useState<BirthTimePrecision>("exact");
-  const [birthTime, setBirthTime] = useState<string>("12:00");
+  // Step 3: Birth Time & Precision (unset by default so 12:00 exact is never accidentally submitted)
+  const [precision, setPrecision] = useState<BirthTimePrecision | "">("");
+  const [birthTime, setBirthTime] = useState<string>("");
 
   // Step 4: Birth Place
   const [birthCityId, setBirthCityId] = useState<string | null>(null);
@@ -180,6 +181,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
         setDisplayName(updated.display_name);
       }
       await refreshProfile();
+      trackEvent("onboarding_step_complete", { step_number: 1 });
       setCurrentStep(2);
     } catch (err: any) {
       setStepError(err.message || "პროფილის შენახვა ვერ მოხერხდა.");
@@ -200,6 +202,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
       });
       await API.profiles.updateMyProfile({ onboarding_step: 3 });
       await refreshProfile();
+      trackEvent("onboarding_step_complete", { step_number: 2 });
       setCurrentStep(3);
     } catch (err: any) {
       setStepError(err.message || "დაბადების თარიღის შენახვა ვერ მოხერხდა.");
@@ -210,7 +213,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
 
   // Step 3: Advance from Birth Time
   const handleStep3Next = async () => {
-    if (!user) return;
+    if (!user || !precision) return;
     setStepError(null);
     setSavingStep(true);
     try {
@@ -279,34 +282,20 @@ export const BirthDataOnboardingPage: React.FC = () => {
     }
   };
 
-  // Step 6: Advance from Interests
-  const handleStep6Next = async (selected: string[]) => {
+  // Step 6: Advance from Profile Enrichment (Interests, Personality, Intentions)
+  const handleStep6EnrichmentComplete = async () => {
     setStepError(null);
     setSavingStep(true);
     try {
-      await API.interests.setMyInterests(selected);
-      setSelectedInterests(selected);
+      const freshInterests = await API.interests.getMyInterests().catch(() => null);
+      if (freshInterests?.interest_ids) {
+        setSelectedInterests(freshInterests.interest_ids);
+      }
       await API.profiles.updateMyProfile({ onboarding_step: 7 });
       await refreshProfile();
       setCurrentStep(7);
     } catch (err: any) {
-      setStepError(err.message || "ინტერესების შენახვა ვერ მოხერხდა.");
-    } finally {
-      setSavingStep(false);
-    }
-  };
-
-  const handleStep6Skip = async () => {
-    setStepError(null);
-    setSavingStep(true);
-    try {
-      await API.interests.setMyInterests([]);
-      setSelectedInterests([]);
-      await API.profiles.updateMyProfile({ onboarding_step: 7 });
-      await refreshProfile();
-      setCurrentStep(7);
-    } catch (err: any) {
-      setStepError(err.message || "ინტერესების გამოტოვება ვერ მოხერხდა.");
+      setStepError(err.message || "პროფილის შენახვა ვერ მოხერხდა.");
     } finally {
       setSavingStep(false);
     }
@@ -353,6 +342,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
     await queryClient.invalidateQueries({ queryKey: ["astrology"] });
     const completedProfile = await refreshProfile();
     if (!completedProfile?.onboarding_completed) throw new Error("პროფილის განახლება ვერ მოხერხდა. სცადეთ ხელახლა.");
+    trackEvent("onboarding_complete", { surface: "onboarding" });
     navigate("/", { replace: true });
   };
 
@@ -366,7 +356,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
     3: "დაბადების დრო (Birth Time)",
     4: "დაბადების ადგილი (Birth Place)",
     5: "საცხოვრებელი ქალაქი (Where You Live)",
-    6: "ინტერესები (Interests)",
+    6: "პროფილის შევსება (Enrichment)",
     7: "პროფილის ფოტო (Photo)",
     8: "გადამოწმება და დასრულება (Finish)",
   };
@@ -396,9 +386,9 @@ export const BirthDataOnboardingPage: React.FC = () => {
         }}
       >
         {/* Onboarding Brand Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", paddingBottom: "0.85rem", borderBottom: "1px solid #ebe5dc" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", paddingBottom: "0.85rem", borderBottom: "1px solid var(--jester-primitive-divider-footer)" }}>
           <JesterLogo variant="horizontal" height={26} />
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--jester-brand-orange-500)", background: "#fff4eb", padding: "4px 10px", borderRadius: "12px", border: "1px solid #ffd8bf", letterSpacing: "0.3px" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--jester-color-onboard-tag-text)", background: "var(--jester-color-onboard-tag-bg)", padding: "4px 10px", borderRadius: "12px", border: "1px solid var(--jester-color-onboard-tag-border)", letterSpacing: "0.3px" }}>
             ეტაპი {currentStep} / 8
           </span>
         </div>
@@ -410,7 +400,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
               display: "flex",
               justifyContent: "space-between",
               fontSize: "0.825rem",
-              color: "#64748b",
+              color: "var(--jester-color-onboard-subtitle)",
               fontWeight: 600,
               marginBottom: "0.45rem",
             }}
@@ -422,7 +412,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
             style={{
               height: "6px",
               width: "100%",
-              background: "#ebe5dc",
+              background: "var(--jester-color-onboard-progress-bg)",
               borderRadius: "4px",
               overflow: "hidden",
             }}
@@ -431,7 +421,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
               style={{
                 height: "100%",
                 width: `${(currentStep / 8) * 100}%`,
-                background: "linear-gradient(90deg, #ff7a2f 0%, #f16417 100%)",
+                background: "var(--jester-color-onboard-progress-fill)",
                 borderRadius: "4px",
                 transition: "width 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
@@ -463,7 +453,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
           </div>
         )}
 
-        <fieldset disabled={savingStep} aria-busy={savingStep} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+        <fieldset data-clarity-mask="true" disabled={savingStep} aria-busy={savingStep} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         {/* STEP 1: Basic Identity */}
         {currentStep === 1 && (
           <BasicProfileStep
@@ -530,13 +520,13 @@ export const BirthDataOnboardingPage: React.FC = () => {
           />
         )}
 
-        {/* STEP 6: Interests */}
+        {/* STEP 6: Profile Enrichment Module (Interests, Personality, Intentions) */}
         {currentStep === 6 && (
-          <InterestsStep
-            selectedIds={selectedInterests}
-            onNext={handleStep6Next}
-            onSkip={handleStep6Skip}
-            onBack={() => setCurrentStep(5)}
+          <ProfileEnrichmentModule
+            userId={user?.id}
+            onInterestsChange={setSelectedInterests}
+            onComplete={handleStep6EnrichmentComplete}
+            onBackToStep5={() => setCurrentStep(5)}
           />
         )}
 

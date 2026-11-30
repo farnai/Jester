@@ -29,12 +29,34 @@ import {
   ProfilePhoto,
   PersonInterests,
   DiscoveryPageResponse,
+  PersonalCatalogResponse,
+  WeeklyEnergyResponse,
+  WeeklyEnergyUnlockResponse,
+  PersonalLayerUnlockResponse,
+  WalletResponse,
+  TransactionsListResponse,
+  EntitlementsListResponse,
+  PricingConfigResponse,
+  PersonalityTraitsListResponse,
+  UserPersonalityTraitsResponse,
+  PersonPersonalityResponse,
+  ConnectionIntentionsListResponse,
+  UserConnectionIntentionsResponse,
+  PersonIntentionsResponse,
+  AiChatRequest,
+  AiChatResponse,
+  AiQuotaResponse,
+  AiConversationHistoryResponse,
+  UserReportCreate,
+  UserReportResponse,
+  AccountDeletionRequestResponse,
+  AccountDeletionStatusResponse,
 } from "./types";
 
 export const API = {
   discovery: {
-    people: (filters: { q?: string; city_id?: string; shared_only?: boolean; after?: string }, signal?: AbortSignal) => {
-      const params = new URLSearchParams({ limit: '12' });
+    people: (filters: { q?: string; city_id?: string; shared_only?: boolean; after?: string; order?: 'id' | 'newest'; limit?: number }, signal?: AbortSignal) => {
+      const params = new URLSearchParams({ limit: String(filters.limit || 12) });
       Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, String(value)); });
       return apiRequest<DiscoveryPageResponse>(`/v1/discovery/people?${params}`, { signal });
     },
@@ -197,6 +219,30 @@ export const API = {
       }),
   },
 
+  // Personality Traits
+  personality: {
+    list: () => apiRequest<PersonalityTraitsListResponse>("/v1/personality-traits"),
+    getMyTraits: () => apiRequest<UserPersonalityTraitsResponse>("/v1/personality-traits/me"),
+    setMyTraits: (traitIds: string[]) =>
+      apiRequest<UserPersonalityTraitsResponse>("/v1/personality-traits/me", {
+        method: "PUT",
+        body: JSON.stringify({ trait_ids: traitIds }),
+      }),
+    forPerson: (id: string) => apiRequest<PersonPersonalityResponse>(`/v1/personality-traits/people/${id}`),
+  },
+
+  // Connection Intentions
+  intentions: {
+    list: () => apiRequest<ConnectionIntentionsListResponse>("/v1/connection-intentions"),
+    getMyIntentions: () => apiRequest<UserConnectionIntentionsResponse>("/v1/connection-intentions/me"),
+    setMyIntentions: (intentionIds: string[]) =>
+      apiRequest<UserConnectionIntentionsResponse>("/v1/connection-intentions/me", {
+        method: "PUT",
+        body: JSON.stringify({ intention_ids: intentionIds }),
+      }),
+    forPerson: (id: string) => apiRequest<PersonIntentionsResponse>(`/v1/connection-intentions/people/${id}`),
+  },
+
   // Connections
   connections: {
     list: () => apiRequest<ConnectionResponse[]>("/v1/connections"),
@@ -262,6 +308,24 @@ export const API = {
       if (tone) params.append("tone", tone);
       return apiRequest<DailyEnergyResponse>(`/v1/interpretations/daily-energy?${params.toString()}`);
     },
+    getWeeklyEnergy: (targetDate?: string, locale: string = "ka") => {
+      const params = new URLSearchParams({ locale });
+      if (targetDate) params.append("target_date", targetDate);
+      return apiRequest<WeeklyEnergyResponse>(`/v1/interpretations/weekly-energy?${params.toString()}`);
+    },
+    unlockWeeklyEnergy: (targetDate?: string, timezone?: string) => {
+      return apiRequest<WeeklyEnergyUnlockResponse>("/v1/interpretations/weekly-energy/unlock", {
+        method: "POST",
+        body: JSON.stringify({ target_date: targetDate, timezone }),
+      });
+    },
+    getPersonalCatalog: (locale: string = "ka") =>
+      apiRequest<PersonalCatalogResponse>(`/v1/interpretations/personal-catalog?locale=${locale}`),
+    unlockPersonalLayer: (layerId: string) =>
+      apiRequest<PersonalLayerUnlockResponse>("/v1/interpretations/personal-catalog/unlock", {
+        method: "POST",
+        body: JSON.stringify({ layer_id: layerId }),
+      }),
     resolveNatal: (payload: NatalResolveRequest) =>
       apiRequest<NatalResolveResponseItem[]>("/v1/interpretations/resolve-natal", {
         method: "POST",
@@ -280,6 +344,20 @@ export const API = {
       apiRequest<Record<string, any>>(`/v1/interpretations/${interpretationId}?locale=${locale}`),
   },
 
+  // Stars Economy & Wallet
+  wallet: {
+    getMe: () => apiRequest<WalletResponse>("/v1/wallet/me"),
+    getTransactions: (limit: number = 20, offset: number = 0) =>
+      apiRequest<TransactionsListResponse>(`/v1/wallet/transactions?limit=${limit}&offset=${offset}`),
+    getEntitlements: () => apiRequest<EntitlementsListResponse>("/v1/wallet/entitlements"),
+    getPricing: () => apiRequest<PricingConfigResponse>("/v1/wallet/pricing"),
+    unlock: (itemType: string, itemKey: string) =>
+      apiRequest<{ success: boolean; already_unlocked: boolean; item_type: string; item_key: string; stars_spent: number; balance_after: number; message: string }>("/v1/wallet/unlock", {
+        method: "POST",
+        body: JSON.stringify({ item_type: itemType, item_key: itemKey }),
+      }),
+  },
+
   // Content & Logic Inspector (Internal QA)
   inspector: {
     getData: (refresh: boolean = false) =>
@@ -296,5 +374,43 @@ export const API = {
     },
     getCity: (cityId: string) =>
       apiRequest<CanonicalCity>(`/v1/geo/cities/${cityId}`),
+  },
+
+  // JesterAI Privacy-Safe Gateway
+  ai: {
+    chat: (payload: AiChatRequest) =>
+      apiRequest<AiChatResponse>("/v1/ai/chat", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    getQuota: () => apiRequest<AiQuotaResponse>("/v1/ai/quota"),
+    claimGift: () =>
+      apiRequest<AiQuotaResponse>("/v1/ai/quota/claim-gift", {
+        method: "POST",
+      }),
+    getConversation: (conversationId: string) =>
+      apiRequest<AiConversationHistoryResponse>(`/v1/ai/conversations/${conversationId}`),
+  },
+
+  // Support, Moderation & Account Deletion Requests (JST-010)
+  support: {
+    createReport: (payload: UserReportCreate) =>
+      apiRequest<UserReportResponse>("/v1/support/reports", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    listMyReports: () =>
+      apiRequest<UserReportResponse[]>("/v1/support/reports/me"),
+    getDeletionRequest: () =>
+      apiRequest<AccountDeletionStatusResponse>("/v1/support/account-deletion-request"),
+    requestAccountDeletion: (reason?: string, hideProfile: boolean = true) =>
+      apiRequest<AccountDeletionRequestResponse>("/v1/support/account-deletion-request", {
+        method: "POST",
+        body: JSON.stringify({ reason: reason || null, hide_profile: hideProfile }),
+      }),
+    cancelAccountDeletion: () =>
+      apiRequest<AccountDeletionRequestResponse>("/v1/support/account-deletion-request/cancel", {
+        method: "POST",
+      }),
   },
 };

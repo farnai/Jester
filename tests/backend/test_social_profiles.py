@@ -25,9 +25,10 @@ def actors():
         for uid in ids:
             db.execute("INSERT INTO auth.users(id, email, raw_user_meta_data, role, aud) VALUES (%s,%s,'{}','authenticated','authenticated')", (uid, f'wave2-{uid}@example.invalid'))
             db.execute("INSERT INTO public.profiles(id, display_name) VALUES (%s,'Wave 2 integration fixture') ON CONFLICT(id) DO NOTHING", (uid,))
+            db.execute("INSERT INTO public.birth_data(user_id, birth_date, birth_timezone, birth_time_precision) VALUES (%s, '1995-01-01', 'UTC', 'unknown') ON CONFLICT(user_id) DO NOTHING", (uid,))
+    # Non-destructive test lifecycle: preserve created records per JESTER safety invariant
     yield ids
     with db_manager.get_connection() as db:
-        db.execute('DELETE FROM auth.users WHERE id = ANY(%s)', (ids,))
         photos.drain_cleanup(db)
 
 
@@ -108,7 +109,8 @@ def test_legacy_avatar_and_interests(actors):
     assert ac.get('/v1/profiles/me').json()['avatar_url'] == legacy
     ids = [r['id'] for r in ac.get('/v1/interests').json()['items'][:4]]
     assert len(ids) == 4
-    assert ac.put('/v1/interests/me', json={'interest_ids': ids[:2]}).status_code == 400
+    # Onboarding V3: 0 to 7 interests are permitted; 1 or 2 interests now succeed
+    assert ac.put('/v1/interests/me', json={'interest_ids': ids[:2]}).status_code == 200
     assert ac.put('/v1/interests/me', json={'interest_ids': ids[:3]}).status_code == 200
     assert other.put('/v1/interests/me', json={'interest_ids': ids[1:]}).status_code == 200
     shared = other.get(f'/v1/interests/people/{owner}').json()

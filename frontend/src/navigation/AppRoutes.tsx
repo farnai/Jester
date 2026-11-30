@@ -16,6 +16,7 @@ import { MessagesPage } from "../modules/messages/MessagesPage";
 import { ChatPage } from "../modules/chat/ChatPage";
 import { MePage } from "../modules/me/MePage";
 import { NotificationsPage } from "../modules/notifications/NotificationsPage";
+import { JesterAiPage } from "../modules/ai/JesterAiPage";
 import { ContentSmokeTestPage } from "../modules/smoke_test/ContentSmokeTestPage";
 import { VisualLab } from "../ui/VisualLab";
 import { BackendAuditDebugPage } from "../ui/BackendAuditDebugPage";
@@ -62,25 +63,32 @@ const LegacyWhyRedirect: React.FC = () => {
   return <Navigate to={`/people/${target_id}/why`} replace />;
 };
 
+const ENABLE_INTERNAL_ROUTES =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_INTERNAL_ROUTES === "true";
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      {/* Universal Design System Visual Foundation Lab */}
-      <Route path="/visual-lab" element={<VisualLab />} />
-      <Route path="/__lab" element={<VisualLab />} />
+      {ENABLE_INTERNAL_ROUTES && (
+        <>
+          {/* Universal Design System Visual Foundation Lab */}
+          <Route path="/visual-lab" element={<VisualLab />} />
+          <Route path="/__lab" element={<VisualLab />} />
 
-      {/* Forensic Backend -> Registered User -> Frontend Data Integrity Audit Lab */}
-      <Route path="/__debug/backend-audit" element={<BackendAuditDebugPage />} />
-      <Route path="/__lab/backend-audit" element={<BackendAuditDebugPage />} />
-      <Route path="/debug/backend-audit" element={<BackendAuditDebugPage />} />
+          {/* Forensic Backend -> Registered User -> Frontend Data Integrity Audit Lab */}
+          <Route path="/__debug/backend-audit" element={<BackendAuditDebugPage />} />
+          <Route path="/__lab/backend-audit" element={<BackendAuditDebugPage />} />
+          <Route path="/debug/backend-audit" element={<BackendAuditDebugPage />} />
 
-      {/* Primary UX & Content Smoke Test Route (Developer Audit Surface) */}
-      <Route path="/smoke-test" element={<ContentSmokeTestPage />} />
-      <Route path="/ux-test" element={<ContentSmokeTestPage />} />
+          {/* Primary UX & Content Smoke Test Route (Developer Audit Surface) */}
+          <Route path="/smoke-test" element={<ContentSmokeTestPage />} />
+          <Route path="/ux-test" element={<ContentSmokeTestPage />} />
 
-      {/* JESTER Content & Logic Inspector (Internal QA Surface) */}
-      <Route path="/content-inspector" element={<ContentInspectorPage />} />
-      <Route path="/inspector" element={<ContentInspectorPage />} />
+          {/* JESTER Content & Logic Inspector (Internal QA Surface) */}
+          <Route path="/content-inspector" element={<ContentInspectorPage />} />
+          <Route path="/inspector" element={<ContentInspectorPage />} />
+        </>
+      )}
 
       {/* Public Landing & Auth Routes */}
       <Route path="/welcome" element={<Navigate to="/auth/register" replace />} />
@@ -148,6 +156,9 @@ export const AppRoutes: React.FC = () => {
 
         {/* 8. NOTIFICATIONS */}
         <Route path="notifications" element={<NotificationsPage />} />
+
+        {/* 9. JESTER AI */}
+        <Route path="ai" element={<JesterAiPage />} />
 
         {/* Compatibility Redirects for Previous Scaffold URLs */}
         <Route path="people" element={<Navigate to="/discover" replace />} />

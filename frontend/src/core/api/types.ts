@@ -3,6 +3,8 @@
  * Strictly mirrors FastAPI Pydantic responses.
  */
 
+export type VisibilityPolicy = 'public' | 'connections_only' | 'private';
+
 export interface UserResponse {
   id: string;
   email: string | null;
@@ -24,6 +26,9 @@ export interface ProfileResponse {
   occupation: string | null;
   timezone: string;
   is_discoverable: boolean;
+  age?: number | null;
+  personality_visibility?: VisibilityPolicy;
+  intentions_visibility?: VisibilityPolicy;
   created_at: string;
   updated_at: string;
 }
@@ -42,6 +47,8 @@ export interface ProfileUpdate {
   occupation?: string;
   timezone?: string;
   is_discoverable?: boolean;
+  personality_visibility?: VisibilityPolicy;
+  intentions_visibility?: VisibilityPolicy;
 }
 
 export interface ProfileInitializeRequest {
@@ -59,6 +66,11 @@ export interface InterestItem {
   category_slug: string;
   category_icon?: string | null;
   sort_order: number;
+  name_ka?: string;
+  name_en?: string;
+  aliases?: string[];
+  category_name_ka?: string;
+  category_name_en?: string;
 }
 
 export interface InterestsListResponse {
@@ -71,6 +83,51 @@ export interface UserInterestsResponse {
 
 export interface UserInterestsUpdateRequest {
   interest_ids: string[];
+}
+
+export interface PersonalityTraitItem {
+  id: string;
+  slug: string;
+  name: string;
+  name_ka: string;
+  name_en: string;
+  sort_order: number;
+}
+
+export interface PersonalityTraitsListResponse {
+  items: PersonalityTraitItem[];
+}
+
+export interface UserPersonalityTraitsResponse {
+  trait_ids: string[];
+}
+
+export interface ConnectionIntentionItem {
+  id: string;
+  slug: string;
+  name: string;
+  name_ka: string;
+  name_en: string;
+  icon?: string | null;
+  sort_order: number;
+}
+
+export interface ConnectionIntentionsListResponse {
+  items: ConnectionIntentionItem[];
+}
+
+export interface UserConnectionIntentionsResponse {
+  intention_ids: string[];
+}
+
+export interface PersonPersonalityResponse {
+  items: PersonalityTraitItem[];
+  visibility: string;
+}
+
+export interface PersonIntentionsResponse {
+  items: ConnectionIntentionItem[];
+  visibility: string;
 }
 
 export interface SafeDerivedAstrologyResponse {
@@ -307,8 +364,139 @@ export interface DailyEnergyResponse {
   primary_transit?: ActiveTransitSignal | null;
   supporting_transits?: ActiveTransitSignal[];
   detection_mode?: string;
+  explanation?: string;
   do?: string[] | string;
   dont?: string[] | string;
+}
+
+export interface SignificantPeriodModel {
+  peak_date_iso: string;
+  day_name_ka: string;
+  transit_label_ka: string;
+  aspect_type: string;
+  orb_diff: number;
+  aspect_strength: number;
+  significance_description_ka: string;
+}
+
+export interface WeeklyEnergyPreview {
+  archetype_id: string;
+  archetype_label: string;
+  teaser: string;
+}
+
+export interface WeeklyEnergyInterpretation {
+  archetype: string;
+  label: string;
+  quote: string;
+  theme: string;
+  reflection: string;
+  focus: string;
+}
+
+export interface ActiveWeeklyTransitSignal {
+  transit_planet: string;
+  natal_point: string;
+  aspect_type: string;
+  min_orb_diff: number;
+  max_orb: number;
+  aspect_strength: number;
+  peak_datetime_iso: string;
+  peak_day_ka: string;
+  duration_days: number;
+  duration_factor: number;
+  transit_retrograde: boolean;
+  archetype_id: string;
+  ranking_score?: number;
+  context_label_ka: string;
+}
+
+export interface WeeklyEnergyBasis {
+  primary_transit?: ActiveWeeklyTransitSignal | null;
+  supporting_transits?: ActiveWeeklyTransitSignal[];
+  detection_mode?: string;
+  epistemic_astronomy: string;
+  epistemic_interpretation: string;
+}
+
+export interface WeeklyEnergyResponse {
+  period: string;
+  iso_year: number;
+  iso_week: number;
+  week_start: string;
+  week_end: string;
+  is_unlocked: boolean;
+  star_cost: number | null;
+  wallet_available: boolean;
+  notice: string;
+  has_birth_data: boolean;
+  preview: WeeklyEnergyPreview;
+  interpretation: WeeklyEnergyInterpretation | null;
+  significant_periods: SignificantPeriodModel[];
+  astrological_basis: WeeklyEnergyBasis | null;
+}
+
+export interface WeeklyEnergyUnlockResponse {
+  success: boolean;
+  already_unlocked: boolean;
+  iso_year: number;
+  iso_week: number;
+  star_cost: number | null;
+  balance_after?: number;
+  wallet_available: boolean;
+  message: string;
+}
+
+export interface PersonalLayerUnlockResponse {
+  success: boolean;
+  already_unlocked: boolean;
+  layer_id: string;
+  star_cost: number;
+  balance_after: number;
+  wallet_available: boolean;
+  message: string;
+}
+
+export interface WalletResponse {
+  user_id: string;
+  balance: number;
+  total_earned: number;
+  total_spent: number;
+  updated_at: string;
+}
+
+export interface WalletTransactionItem {
+  id: string;
+  amount: number;
+  balance_after: number;
+  transaction_type: string;
+  reference_id: string | null;
+  description_ka: string;
+  created_at: string;
+  metadata?: Record<string, any>;
+}
+
+export interface TransactionsListResponse {
+  items: WalletTransactionItem[];
+  total: number;
+}
+
+export interface EntitlementItem {
+  id: string;
+  item_type: string;
+  item_key: string;
+  unlocked_at: string;
+  expires_at?: string | null;
+}
+
+export interface EntitlementsListResponse {
+  items: EntitlementItem[];
+}
+
+export interface PricingConfigResponse {
+  weekly_energy_stars: number;
+  personal_layer_stars: number;
+  free_features: string[];
 }
 
 export interface NatalResolveRequest {
@@ -334,10 +522,14 @@ export interface NatalResolveResponseItem {
 export interface DiscoveryPerson {
   id: string;
   display_name: string;
+  age?: number | null;
+  city_name?: string | null;
   bio?: string | null;
   city?: string | null;
   occupation?: string | null;
   avatar_url?: string | null;
+  photos?: ProfilePhoto[];
+  interests?: InterestItem[];
   astrology: {
     sun_sign: string | null;
     moon_sign: string | null;
@@ -349,6 +541,45 @@ export interface DiscoveryPerson {
   hook_observation?: ResolvedInterpretationModel | null;
   presence_sign_source?: string | null;
   presence_sign?: string | null;
+}
+
+export interface PersonalCatalogItem {
+  id: string;
+  point?: string;
+  sign?: string;
+  label: string;
+  sign_badge?: string;
+  text?: string | null;
+  is_locked?: boolean;
+  aspect?: string;
+  orb?: number;
+  body1?: string;
+  body2?: string;
+  is_applying?: boolean;
+}
+
+export interface PersonalCatalogLayer {
+  layer_id: string;
+  number: number;
+  title: string;
+  subtitle: string;
+  summary: string;
+  is_locked: boolean;
+  star_cost?: number | null;
+  topics: string[];
+  items: PersonalCatalogItem[];
+}
+
+export interface PersonalCatalogResponse {
+  has_data: boolean;
+  data_quality: {
+    has_birth_data: boolean;
+    has_exact_time: boolean;
+    missing_fields: string[];
+    birth_time_precision?: string;
+    place_label?: string;
+  };
+  layers: PersonalCatalogLayer[];
 }
 
 export interface ComparePreviewRequest {
@@ -649,5 +880,112 @@ export interface ProfilePhoto {
 export interface PersonInterests {
   items: InterestItem[];
   common_interest_ids: string[];
+}
+
+// =============================================================================
+// JesterAI Gateway Types (JST-007)
+// =============================================================================
+
+export interface AiDailyContextInput {
+  date?: string;
+  label?: string;
+  observation?: string;
+}
+
+export interface AiUsageInfo {
+  remaining_free_questions: number;
+  is_paid_user: boolean;
+  gift_available: boolean;
+  gift_claimed: boolean;
+  prompt_tokens?: number | null;
+  completion_tokens?: number | null;
+  latency_ms?: number | null;
+}
+
+export interface AiChatRequest {
+  message: string;
+  conversation_id?: string;
+  idempotency_key?: string;
+  daily_context?: AiDailyContextInput;
+}
+
+export interface AiChatResponse {
+  conversation_id: string;
+  response: string;
+  model: string;
+  provider: string;
+  usage?: AiUsageInfo | null;
+}
+
+export interface AiQuotaResponse {
+  user_id: string;
+  remaining_free_questions: number;
+  is_paid_user: boolean;
+  allowed: boolean;
+  gift_available: boolean;
+  gift_claimed: boolean;
+  gift_questions_amount: number;
+}
+
+export interface AiMessageItem {
+  role: string;
+  content: string;
+}
+
+export interface AiConversationHistoryResponse {
+  conversation_id: string;
+  messages: AiMessageItem[];
+}
+
+// =============================================================================
+// Support, Moderation Reports & Account Deletion Types (JST-010)
+// =============================================================================
+
+export type ReportTargetType = "profile" | "message" | "conversation" | "other";
+
+export type ReportReasonCategory =
+  | "harassment"
+  | "spam"
+  | "impersonation"
+  | "inappropriate_content"
+  | "underage_concern"
+  | "other";
+
+export interface UserReportCreate {
+  reported_user_id?: string | null;
+  target_type?: ReportTargetType;
+  target_id?: string | null;
+  reason_category: ReportReasonCategory;
+  details?: string | null;
+  also_block?: boolean;
+}
+
+export interface UserReportResponse {
+  id: string;
+  reporter_id: string;
+  reported_user_id?: string | null;
+  target_type: ReportTargetType;
+  target_id?: string | null;
+  reason_category: ReportReasonCategory;
+  details?: string | null;
+  status: "open" | "reviewing" | "resolved" | "dismissed";
+  blocked_target?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountDeletionRequestResponse {
+  id: string;
+  user_id: string;
+  reason?: string | null;
+  status: "pending" | "cancelled" | "processed";
+  requested_at: string;
+  cancelled_at?: string | null;
+  updated_at: string;
+}
+
+export interface AccountDeletionStatusResponse {
+  has_pending_request: boolean;
+  request: AccountDeletionRequestResponse | null;
 }
 

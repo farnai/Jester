@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 import psycopg
 from psycopg.rows import dict_row
 
-from backend.app.auth.dependencies import get_current_user
+from backend.app.auth.dependencies import get_current_user, require_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException
@@ -34,9 +34,14 @@ async def list_candidate_interests(
                 i.category_id,
                 i.name,
                 i.slug,
+                i.name_ka,
+                i.name_en,
+                coalesce(i.aliases, ARRAY[]::text[]) as aliases,
                 c.name as category_name,
                 c.slug as category_slug,
                 c.icon as category_icon,
+                c.name_ka as category_name_ka,
+                c.name_en as category_name_en,
                 i.sort_order
             FROM public.interests i
             JOIN public.interest_categories c ON c.id = i.category_id
@@ -75,9 +80,8 @@ async def set_my_interests(
     """
     Sets the current user's selected interests.
     Enforces rules:
-    - Minimum 3 interests if selecting any.
-    - Zero interests (Skip) is valid.
-    - 1 or 2 selected interests rejected.
+    - 0 to 7 interests allowed (One-Tap Onboarding V3).
+    - Maximum 7 interests enforced.
     - All interest IDs must exist in public.interests.
     - Transactional replacement preventing duplicates.
     """
@@ -85,11 +89,11 @@ async def set_my_interests(
     # Deduplicate while preserving order
     unique_ids: list[uuid.UUID] = list(dict.fromkeys(raw_ids))
 
-    if len(unique_ids) in (1, 2):
+    if len(unique_ids) > 7:
         raise JesterAPIException(
             status_code=400,
-            error_code="min_three_interests_required",
-            message="მინიმუმ 3 ინტერესის არჩევაა საჭირო, ან გამოტოვეთ ეს ეტაპი (Must select at least 3 interests or skip).",
+            error_code="max_seven_interests_exceeded",
+            message="მაქსიმუმ 7 ინტერესის არჩევაა შესაძლებელი (Maximum 7 interests allowed).",
         )
 
     with db.transaction(), db.cursor(row_factory=dict_row) as cur:
@@ -129,12 +133,15 @@ async def set_my_interests(
 
 @router.get('/people/{profile_id}', response_model=PersonInterestsResponse)
 def get_person_interests(profile_id: uuid.UUID,
-                         current_user: AuthenticatedUser = Depends(get_current_user),
+                         current_user: AuthenticatedUser = Depends(require_adult_user),
                          db: psycopg.Connection = Depends(get_db)):
     authorize_profile(db, current_user.id, profile_id)
     with db.cursor(row_factory=dict_row) as cur:
-        cur.execute('''SELECT i.id, i.category_id, i.name, i.slug, c.name AS category_name,
-            c.slug AS category_slug, c.icon AS category_icon, i.sort_order,
+        cur.execute('''SELECT i.id, i.category_id, i.name, i.slug,
+            i.name_ka, i.name_en, coalesce(i.aliases, ARRAY[]::text[]) as aliases,
+            c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon,
+            c.name_ka AS category_name_ka, c.name_en AS category_name_en,
+            i.sort_order,
             EXISTS(SELECT 1 FROM public.user_interests mine WHERE mine.user_id = %s
                    AND mine.interest_id = i.id) AS shared
             FROM public.user_interests ui JOIN public.interests i ON i.id = ui.interest_id

@@ -4,12 +4,14 @@ import { supabase } from "../realtime/supabase";
 export class ApiClientError extends Error {
   statusCode: number;
   errorCode: string;
+  data?: any;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, data?: any) {
     super(message);
     this.name = "ApiClientError";
     this.statusCode = status;
     this.errorCode = code;
+    this.data = data;
   }
 }
 
@@ -62,7 +64,7 @@ export async function apiRequest<T>(
       response.statusText ||
       "Request failed";
 
-    throw new ApiClientError(response.status, code, msg);
+    throw new ApiClientError(response.status, code, msg, errorData);
   }
 
   // Check 204 No Content

@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../core/auth/useAuth";
 import { API } from "../core/api/endpoints";
 import { supabase } from "../core/realtime/supabase";
@@ -11,7 +11,7 @@ import { HomeNavigation, HomeMobileNavigation } from "../modules/home/HomeNaviga
 export const AppShell: React.FC = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const [unreadCount, setUnreadCount] = useState<number>(0);
+  const queryClient = useQueryClient();
 
   const profile = useQuery({
     queryKey: ['profile', 'me'],
@@ -20,19 +20,19 @@ export const AppShell: React.FC = () => {
     staleTime: 60_000,
   });
 
+  const notificationsQuery = useQuery({
+    queryKey: ['notifications', user?.id],
+    queryFn: API.notifications.list,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
+  const unreadCount = (notificationsQuery.data || []).filter((n) => !n.read_at).length;
+
   useEffect(() => {
     if (!user) return;
 
-    // Fetch initial unread count
-    API.notifications
-      .list()
-      .then((items) => {
-        const unread = items.filter((n) => !n.read_at).length;
-        setUnreadCount(unread);
-      })
-      .catch(() => {});
-
-    // Subscribe to realtime notifications
+    // Subscribe to realtime notifications and keep the shared React Query cache synchronized
     const channel = supabase
       .channel(`public:notifications:user_id=eq.${user.id}`)
       .on(
@@ -44,7 +44,7 @@ export const AppShell: React.FC = () => {
           filter: `user_id=eq.${user.id}`,
         },
         () => {
-          setUnreadCount((prev) => prev + 1);
+          void queryClient.invalidateQueries({ queryKey: ['notifications', user.id] });
         }
       )
       .subscribe();
@@ -52,7 +52,7 @@ export const AppShell: React.FC = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user, queryClient]);
 
   const handleSignOut = async () => {
     await signOut();

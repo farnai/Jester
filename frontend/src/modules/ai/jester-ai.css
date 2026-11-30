@@ -1,0 +1,188 @@
+.jester-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--home-text-primary, #222630);
+}
+
+.jester-ai-page-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 16px 88px;
+}
+
+.jester-ai-page-card {
+  background: var(--home-surface-card, #ffffff);
+  border: 1px solid var(--home-card-border, #e6e0d7);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 12px 30px rgba(34, 38, 48, 0.05);
+}
+
+.jester-ai-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--jester-primitive-border-divider, #f0ebe3);
+}
+
+.jester-ai-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.jester-ai-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--home-text-secondary, #64748b);
+}
+
+.jester-ai-quota-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--jester-primitive-orange-175, #ffe8d9);
+  color: var(--jester-primitive-orange-800, #9e4215);
+  white-space: nowrap;
+}
+
+.jester-ai-context-chip {
+  background: var(--jester-primitive-cream-tint, #fffbf7);
+  border: 1px solid var(--jester-primitive-onboard-cream-border, #fed7aa);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+
+.jester-ai-context-chip strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--home-brand-orange, #ff7a2f);
+  font-size: 0.78rem;
+}
+
+.jester-ai-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  min-height: 200px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--home-bg-canvas, #faf7f2);
+  border: 1px solid var(--home-card-border, #e6e0d7);
+  border-radius: 16px;
+}
+
+.jester-ai-msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.jester-ai-msg.is-user {
+  align-self: flex-end;
+  background: var(--home-text-primary, #222630);
+  color: var(--jester-primitive-ink-inverse, #FFFFFF);
+  border-bottom-right-radius: 4px;
+}
+
+.jester-ai-msg.is-assistant {
+  align-self: flex-start;
+  background: var(--home-surface-card, #ffffff);
+  border: 1px solid var(--home-card-border, #e6e0d7);
+  border-bottom-left-radius: 4px;
+}
+
+.jester-ai-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 400px;
+  color: var(--home-text-secondary, #64748b);
+  font-size: 0.9rem;
+}
+
+.jester-ai-gift-banner {
+  background: var(--jester-primitive-cream-tint, #fffbf7);
+  border: 1px solid var(--home-brand-orange, #ff7a2f);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jester-ai-gift-banner p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.jester-ai-composer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.jester-ai-textarea {
+  flex: 1;
+  min-height: 46px;
+  max-height: 120px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--home-card-border, #d8d0c5);
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: var(--jester-primitive-paper-card, #FFFFFF);
+}
+
+.jester-ai-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--jester-primitive-danger-soft, #FBE9E8);
+  color: var(--jester-primitive-danger-base, #AE3534);
+  font-size: 0.86rem;
+}
+
+.jester-ai-privacy-foot {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--home-text-secondary, #64748b);
+}
+
+.jester-ai-msg {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .jester-ai-page-shell {
+    padding: 12px 10px 88px;
+  }
+  .jester-ai-page-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .jester-ai-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jester-ai-composer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jester-ai-composer button {
+    min-height: 44px;
+  }
+}

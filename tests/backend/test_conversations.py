@@ -40,7 +40,7 @@ def _create_accepted_connection(cur, first_user, second_user):
 async def test_list_my_conversations_returns_active_inbox_with_latest_activity(db_conn):
     user_id, other_one, other_two, unrelated_one, unrelated_two = [str(uuid.uuid4()) for _ in range(5)]
     for index, user in enumerate((user_id, other_one, other_two, unrelated_one, unrelated_two)):
-        create_test_user(db_conn, user, f"inbox_{index}_{uuid.uuid4().hex[:8]}@test.jester.app", f"User {index}")
+        create_test_user(db_conn, user, f"inbox_{index}_{uuid.uuid4().hex[:8]}@test.jester.app", f"User {index}", birth_date="1995-01-01")
 
     with db_conn.cursor() as cur:
         set_auth_context(cur, None, "admin")
@@ -79,7 +79,7 @@ async def test_list_my_conversations_returns_active_inbox_with_latest_activity(d
 @pytest.mark.asyncio
 async def test_list_my_conversations_returns_empty_for_user_without_active_conversations(db_conn):
     user_id = str(uuid.uuid4())
-    create_test_user(db_conn, user_id, f"empty_{uuid.uuid4().hex[:8]}@test.jester.app", "Empty Inbox")
+    create_test_user(db_conn, user_id, f"empty_{uuid.uuid4().hex[:8]}@test.jester.app", "Empty Inbox", birth_date="1995-01-01")
     token = generate_test_jwt(user_id=user_id, email="empty-inbox@test.jester.app")
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
@@ -102,9 +102,9 @@ async def test_list_my_conversations_requires_authentication():
 async def test_send_and_list_messages_active_connection(db_conn, clean_db):
     u1, u2 = str(uuid.uuid4()), str(uuid.uuid4())
     u3 = str(uuid.uuid4())
-    create_test_user(db_conn, u1, "u1@test.jester.app", "User 1")
-    create_test_user(db_conn, u2, "u2@test.jester.app", "User 2")
-    create_test_user(db_conn, u3, "u3@test.jester.app", "User 3")
+    create_test_user(db_conn, u1, "u1@test.jester.app", "User 1", birth_date="1995-01-01")
+    create_test_user(db_conn, u2, "u2@test.jester.app", "User 2", birth_date="1995-01-01")
+    create_test_user(db_conn, u3, "u3@test.jester.app", "User 3", birth_date="1995-01-01")
 
     with db_conn.cursor() as cur:
         set_auth_context(cur, None, "admin")
@@ -156,8 +156,8 @@ async def test_send_and_list_messages_active_connection(db_conn, clean_db):
 @pytest.mark.asyncio
 async def test_disconnect_locks_message_sending(db_conn, clean_db):
     u1, u2 = str(uuid.uuid4()), str(uuid.uuid4())
-    create_test_user(db_conn, u1, "disc_u1@test.jester.app", "Disconnect 1")
-    create_test_user(db_conn, u2, "disc_u2@test.jester.app", "Disconnect 2")
+    create_test_user(db_conn, u1, "disc_u1@test.jester.app", "Disconnect 1", birth_date="1995-01-01")
+    create_test_user(db_conn, u2, "disc_u2@test.jester.app", "Disconnect 2", birth_date="1995-01-01")
 
     token_u1 = generate_test_jwt(user_id=u1, email="disc_u1@test.jester.app")
     token_u2 = generate_test_jwt(user_id=u2, email="disc_u2@test.jester.app")

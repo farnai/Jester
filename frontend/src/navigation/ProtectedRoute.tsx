@@ -17,9 +17,9 @@ export const ProtectedRoute: React.FC<{
   }
 
   if (!user) {
-    // If visitor lands on root without auth, direct to public landing & registration
+    // If visitor lands on root without auth, direct to public landing & registration (preserving campaign UTM params)
     if (location.pathname === "/") {
-      return <Navigate to="/auth/register" replace />;
+      return <Navigate to={`/auth/register${location.search}`} replace />;
     }
     // Deep links retain 'from' redirect to Login
     return <Navigate to="/auth/login" state={{ from: location }} replace />;

@@ -23,9 +23,9 @@ async def test_connection_request_and_accepted_notifications_flow(db_conn, clean
     user_b = str(uuid.uuid4())
     user_c = str(uuid.uuid4())
 
-    create_test_user(db_conn, user_a, "user_a@test.jester.app", "User A")
-    create_test_user(db_conn, user_b, "user_b@test.jester.app", "User B")
-    create_test_user(db_conn, user_c, "user_c@test.jester.app", "User C")
+    create_test_user(db_conn, user_a, "user_a@test.jester.app", "User A", birth_date="1995-01-01")
+    create_test_user(db_conn, user_b, "user_b@test.jester.app", "User B", birth_date="1995-01-01")
+    create_test_user(db_conn, user_c, "user_c@test.jester.app", "User C", birth_date="1995-01-01")
 
     token_a = generate_test_jwt(user_id=user_a, email="user_a@test.jester.app")
     token_b = generate_test_jwt(user_id=user_b, email="user_b@test.jester.app")

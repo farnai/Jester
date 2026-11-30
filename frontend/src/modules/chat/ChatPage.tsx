@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
 import { ProfileImage } from '../../shared/ui/ProfileImage';
+import { ReportUserModal } from '../support/ReportUserModal';
 import { chronologicalMessages, isUnavailable, submission } from './messagingModel';
 import './messaging.css';
 
@@ -23,6 +24,7 @@ function Conversation({ id }: { id: string }) {
   const [atBottom, setAtBottom] = useState(true);
   const [visible, setVisible] = useState(document.visibilityState === 'visible');
   const [readError, setReadError] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null), stream = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null);
   const nearBottom = useRef(true), olderAnchor = useRef<{height: number; top: number} | null>(null);
   const attempt = useRef<{body:string;nonce:string} | undefined>(undefined);
@@ -96,8 +98,8 @@ function Conversation({ id }: { id: string }) {
   if (conversation.isPending) return <p role="status">საუბარი იტვირთება…</p>;
   if (conversation.isError && !conversation.data) return <div role="alert"><p>საუბარი ვერ ჩაიტვირთა.</p><button onClick={() => conversation.refetch()}>ხელახლა ცდა</button></div>;
   const person = conversation.data!;
-  return <div ref={root} className="chat-room">
-    <header className="chat-header"><Link className="chat-back" to="/messages" aria-label="საუბრებში დაბრუნება">←</Link><span className="messaging-avatar">{person.other_avatar_url ? <ProfileImage src={person.other_avatar_url} mediaSize="card" alt="" /> : <span aria-hidden="true">◎</span>}</span><Link className="chat-person" to={`/people/${person.other_member_id}`}>{person.other_display_name || 'მომხმარებელი'}</Link><Link className="chat-manage" to="/connections">კავშირი</Link></header>
+  return <div ref={root} className="chat-room" data-clarity-mask="true">
+    <header className="chat-header"><Link className="chat-back" to="/messages" aria-label="საუბრებში დაბრუნება">←</Link><span className="messaging-avatar">{person.other_avatar_url ? <ProfileImage src={person.other_avatar_url} mediaSize="card" alt="" /> : <span aria-hidden="true">◎</span>}</span><Link className="chat-person" to={`/people/${person.other_member_id}`}>{person.other_display_name || 'მომხმარებელი'}</Link><Link className="chat-manage" to="/connections">კავშირი</Link><button type="button" className="chat-manage" onClick={() => setReportOpen(true)} aria-label="საჩივრის გაგზავნა">საჩივარი</button></header>
     {conversation.isError && <p className="chat-notice" role="status">კავშირი ვერ განახლდა. ტექსტი შენარჩუნებულია. <button onClick={() => conversation.refetch()}>ხელახლა ცდა</button></p>}
     <div className="chat-stream" ref={stream} role="log" aria-label="მიმოწერა" aria-live="polite" aria-relevant="additions" onScroll={() => { const el=stream.current!; const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<48; nearBottom.current=bottom; setAtBottom(bottom); }}>
       {history.isPending && <p role="status">შეტყობინებები იტვირთება…</p>}
@@ -111,5 +113,13 @@ function Conversation({ id }: { id: string }) {
     {readError && <p className="chat-notice" role="status">წაკითხვის მდგომარეობა ჯერ ვერ შეინახა. ხელახლა ვცდით განახლებისას.</p>}
     {send.isError && <div className="chat-send-error" role="alert"><span>ვერ დადასტურდა გაგზავნა. ტექსტი შენარჩუნებულია.</span><button disabled={send.isPending || !text.trim()} onClick={sendText}>ხელახლა გაგზავნა</button></div>}
     <form className="chat-composer" onSubmit={e => { e.preventDefault(); sendText(); }}><label className="chat-input-label"><span className="chat-sr">შეტყობინება</span><textarea ref={input} aria-label="შეტყობინება" rows={2} maxLength={2000} value={text} disabled={send.isPending} onChange={e => setText(e.target.value)} placeholder="დაწერე შეტყობინება…" onKeyDown={e => { if (e.key==='Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); sendText(); } }} /></label><button type="submit" disabled={send.isPending || !text.trim()}>{send.isPending?'იგზავნება…':'გაგზავნა'}</button></form>
+    <ReportUserModal
+      isOpen={reportOpen}
+      onClose={() => setReportOpen(false)}
+      reportedUserId={person.other_member_id}
+      targetType="conversation"
+      targetId={id}
+      targetLabel={person.other_display_name || 'მომხმარებელი'}
+    />
   </div>;
 }

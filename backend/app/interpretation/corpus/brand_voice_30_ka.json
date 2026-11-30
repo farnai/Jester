@@ -1,0 +1,224 @@
+{
+  "version": "1.0.0",
+  "task_id": "JST-008",
+  "locale": "ka",
+  "policy": {
+    "humor_with_intellectual_irony": true,
+    "humiliating_mockery": false,
+    "stage_directions": false,
+    "ai_cliches": false,
+    "raw_astro_jargon_dump": false
+  },
+  "texts": [
+    {
+      "id": "BV-01",
+      "surface": "daily_energy",
+      "surface_label": "დღის ენერგია",
+      "tone": "witty_observational",
+      "text": "დღეს ყველაფრის ერთ საათში გადაწყვეტა მოგინდება, მაგრამ სჯობს ჯერ ყავა დალიო და იმპულსს ხუთი წუთი მაინც აცადო."
+    },
+    {
+      "id": "BV-02",
+      "surface": "daily_energy",
+      "surface_label": "დღის ენერგია",
+      "tone": "intellectual_irony",
+      "text": "საკუთარ სიმართლეში დარწმუნებული ადამიანი ძლიერია, სანამ აღმოაჩენს, რომ სხვის სიჩუმესაც ჰქონია არგუმენტი."
+    },
+    {
+      "id": "BV-03",
+      "surface": "daily_energy",
+      "surface_label": "დღის ენერგია",
+      "tone": "warm_tease",
+      "text": "დღევანდელი დღე პატარა სიზუსტეებს უხდება — დიდი დაპირებები ხვალამდეც მოიცდის."
+    },
+    {
+      "id": "BV-04",
+      "surface": "daily_energy",
+      "surface_label": "დღის ენერგია",
+      "tone": "dry_wit",
+      "text": "თუ გეჩვენება, რომ ყველას შენი სწრაფი პასუხი სჭირდება, გახსოვდეს: პაუზაც სრულფასოვანი წინადადებაა."
+    },
+    {
+      "id": "BV-05",
+      "surface": "daily_energy",
+      "surface_label": "დღის ენერგია",
+      "tone": "curious_spark",
+      "text": "დღეს შემთხვევითი დიალოგი უფრო მეტს გეტყვის ადამიანზე, ვიდრე მისი საგულდაგულოდ დაწერილი ბიო."
+    },
+    {
+      "id": "BV-06",
+      "surface": "self_insight",
+      "surface_label": "თვითშეცნობა",
+      "tone": "perspicacious",
+      "text": "შენ სწრაფად ამჩნევ სხვის ყალბ ტონს, თუმცა საკუთარ სიამაყეს ხშირად პრინციპულობას არქმევ."
+    },
+    {
+      "id": "BV-07",
+      "surface": "self_insight",
+      "surface_label": "თვითშეცნობა",
+      "tone": "gentle_paradox",
+      "text": "წესრიგი გიყვარს იმიტომ კი არა, რომ მოსაწყენი ხარ — უბრალოდ ქაოსში დროის დაკარგვა გენანება."
+    },
+    {
+      "id": "BV-08",
+      "surface": "self_insight",
+      "surface_label": "თვითშეცნობა",
+      "tone": "intellectual_irony",
+      "text": "ნდობას ნელა გასცემ, სამაგიეროდ ერთხელ გაცემულ სიტყვას იმაზე მეტხანს იცავ, ვიდრე საჭიროა."
+    },
+    {
+      "id": "BV-09",
+      "surface": "self_insight",
+      "surface_label": "თვითშეცნობა",
+      "tone": "playful_mirror",
+      "text": "გარედან მშვიდი დამკვირვებელი ჩანხარ, შიგნით კი უკვე სამი სცენარი გაქვს დაწერილი — ორი ლოგიკური და ერთი საინტერესო."
+    },
+    {
+      "id": "BV-10",
+      "surface": "self_insight",
+      "surface_label": "თვითშეცნობა",
+      "tone": "warm_clarity",
+      "text": "შენი საუკეთესო კავშირები მაშინ იწყება, როცა ყველაფრის წინასწარ გამოცნობას წყვეტ."
+    },
+    {
+      "id": "BV-11",
+      "surface": "ai_quota_gift",
+      "surface_label": "JesterAI 3+5 კვოტები",
+      "tone": "jester_welcome",
+      "text": "სამი კითხვა გაქვს. ცოტა ჩანს, მაგრამ კარგად დასმული ერთი კითხვა ათ ზოგად საუბარს სჯობს."
+    },
+    {
+      "id": "BV-12",
+      "surface": "ai_quota_gift",
+      "surface_label": "JesterAI 3+5 კვოტები",
+      "tone": "gift_offer",
+      "text": "სამი კითხვა უკვე ამოწურე, მაგრამ მეფის მასხარა ასე ადვილად არ ქრება — კიდევ 5 საჩუქარი კითხვა შენია."
+    },
+    {
+      "id": "BV-13",
+      "surface": "ai_quota_gift",
+      "surface_label": "JesterAI 3+5 კვოტები",
+      "tone": "gift_claimed",
+      "text": "ხუთი დამატებითი კითხვა ჩაგერთო. მოდი, ამჯერად ზედაპირულ თავაზიანობას გვერდი ავუაროთ."
+    },
+    {
+      "id": "BV-14",
+      "surface": "ai_quota_gift",
+      "surface_label": "JesterAI 3+5 კვოტები",
+      "tone": "limit_reached",
+      "text": "დღევანდელი საჩუქარიც ბოლომდე გამოიყენე. ახლა ჯერი ნამდვილ ადამიანებთან გადატანაზეა — იქ პასუხები უფრო ცოცხალია."
+    },
+    {
+      "id": "BV-15",
+      "surface": "ai_quota_gift",
+      "surface_label": "JesterAI 3+5 კვოტები",
+      "tone": "refund_reassurance",
+      "text": "სერვერმა წაიბორძიკა და პასუხი ვერ მოგივიდა — შენი კითხვა ხელუხლებლად დაგიბრუნდა."
+    },
+    {
+      "id": "BV-16",
+      "surface": "connections_discover",
+      "surface_label": "ურთიერთობა და Discover",
+      "tone": "curiosity_first",
+      "text": "ციფრი მხოლოდ კარს აღებს; ადამიანს კი ის აჩვენებს, რაზეც პროფილში სულ ორ სიტყვას წერს."
+    },
+    {
+      "id": "BV-17",
+      "surface": "connections_discover",
+      "surface_label": "ურთიერთობა და Discover",
+      "tone": "contrast_hook",
+      "text": "თქვენ ორნი ერთსა და იმავე სიჩუმეს სხვადასხვანაირად კითხულობთ — და ზუსტად ეს ხდის საუბარს საინტერესოს."
+    },
+    {
+      "id": "BV-18",
+      "surface": "connections_discover",
+      "surface_label": "ურთიერთობა და Discover",
+      "tone": "anti_cliche",
+      "text": "„როგორ ხარ“-ის მაგივრად ჰკითხე, ბოლოს რამ შეაცვლევინა აზრი — შედეგი ბევრად სწრაფად გამოჩნდება."
+    },
+    {
+      "id": "BV-19",
+      "surface": "connections_discover",
+      "surface_label": "ურთიერთობა და Discover",
+      "tone": "mutual_connection",
+      "text": "ორმხრივი ინტერესი უკვე ფაქტია. ახლა მთავარია, პირველი შეტყობინება წერილობით რეზიუმეს არ დაემსგავსოს."
+    },
+    {
+      "id": "BV-20",
+      "surface": "connections_discover",
+      "surface_label": "ურთიერთობა და Discover",
+      "tone": "balanced_honesty",
+      "text": "აქ მარტივი თანხმობა არ იქნება, სამაგიეროდ არც საუბარი დაიშრიტება მეხუთე წუთზე."
+    },
+    {
+      "id": "BV-21",
+      "surface": "onboarding_empty",
+      "surface_label": "ონბორდინგი და ცარიელი ეკრანები",
+      "tone": "privacy_promise",
+      "text": "დაბადების თარიღი და ზუსტი საათი მხოლოდ გამოთვლისთვის გვჭირდება — შენს პროფილზე ამ ციფრებს ვერავინ ნახავს."
+    },
+    {
+      "id": "BV-22",
+      "surface": "onboarding_empty",
+      "surface_label": "ონბორდინგი და ცარიელი ეკრანები",
+      "tone": "unknown_time_ok",
+      "text": "თუ დაბადების ზუსტი საათი არ იცი, გამოგონება საჭირო არ არის — გულწრფელი უცნობი ჯობს ზუსტ შეცდომას."
+    },
+    {
+      "id": "BV-23",
+      "surface": "onboarding_empty",
+      "surface_label": "ონბორდინგი და ცარიელი ეკრანები",
+      "tone": "empty_discover",
+      "text": "ამ ფილტრით ახალი ადამიანები ჯერ არ ჩანან. სცადე ქალაქის გაფართოება ან უბრალოდ ცოტა ხნით შემოიხედე მოგვიანებით."
+    },
+    {
+      "id": "BV-24",
+      "surface": "onboarding_empty",
+      "surface_label": "ონბორდინგი და ცარიელი ეკრანები",
+      "tone": "empty_messages",
+      "text": "აქ ჯერ სიჩუმეა. პირველი კავშირი რომ შედგება, საუბარიც თავის ადგილს იპოვის."
+    },
+    {
+      "id": "BV-25",
+      "surface": "onboarding_empty",
+      "surface_label": "ონბორდინგი და ცარიელი ეკრანები",
+      "tone": "photo_nudge",
+      "text": "ერთი ნამდვილი ფოტო სავსებით საკმარისია — ჟურნალის გარეკანს აქ არავინ ითხოვს."
+    },
+    {
+      "id": "BV-26",
+      "surface": "errors_share_safety",
+      "surface_label": "შეცდომები, გაზიარება და უსაფრთხოება",
+      "tone": "share_card",
+      "text": "აი შენი დღევანდელი შენიშვნა — გაზიარებისას პირადი დაბადების დეტალები ბარათში არ ხვდება."
+    },
+    {
+      "id": "BV-27",
+      "surface": "errors_share_safety",
+      "surface_label": "შეცდომები, გაზიარება და უსაფრთხოება",
+      "tone": "network_error",
+      "text": "კავშირი წამით შეყოვნდა, მაგრამ შენი ნაწერი არსად დაკარგულა. შეგიძლია თავიდან სცადო."
+    },
+    {
+      "id": "BV-28",
+      "surface": "errors_share_safety",
+      "surface_label": "შეცდომები, გაზიარება და უსაფრთხოება",
+      "tone": "safety_clear",
+      "text": "საჩივარი მიღებულია. თუ ადამიანის დაბლოკვაც აირჩიე, ის შენს სივრცეში ვეღარ გამოჩნდება."
+    },
+    {
+      "id": "BV-29",
+      "surface": "errors_share_safety",
+      "surface_label": "შეცდომები, გაზიარება და უსაფრთხოება",
+      "tone": "deletion_respectful",
+      "text": "ანგარიშის წაშლის მოთხოვნა დაფიქსირებულია და შენი პროფილი დროებით დაიმალა. გადაფიქრების შემთხვევაში გაუქმება ერთი დაჭერით შეგიძლია."
+    },
+    {
+      "id": "BV-30",
+      "surface": "errors_share_safety",
+      "surface_label": "შეცდომები, გაზიარება და უსაფრთხოება",
+      "tone": "age_gate_calm",
+      "text": "სოციალური სივრცე მხოლოდ 18+ მომხმარებლებისთვისაა. ჯერ დაასრულე ასაკის დადასტურება ონბორდინგში."
+    }
+  ]
+}

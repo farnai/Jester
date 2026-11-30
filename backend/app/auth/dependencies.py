@@ -1,7 +1,11 @@
+import uuid
 from typing import Annotated
 from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import psycopg
+from psycopg.rows import dict_row
 
+from backend.app.core.database import get_db
 from backend.app.core.errors import ForbiddenException, UnauthorizedException
 from backend.app.auth.jwt import verify_supabase_jwt
 from backend.app.auth.models import AuthenticatedUser
@@ -69,3 +73,51 @@ def require_role(allowed_roles: list[str]):
 
 
 require_copywriter_or_admin = require_role(["copywriter", "admin", "service_role"])
+
+
+def verify_adult_user(user_id: uuid.UUID | str, db: psycopg.Connection) -> None:
+    """
+    Authoritative server-side verification of adult eligibility (18+).
+    Enforces that:
+    1. A birth_data record exists with a non-null birth_date (age verification completed).
+    2. The user is strictly at least 18 years old as of current_date.
+    Fails closed with ForbiddenException:
+    - 'age_verification_required' if birth_data/birth_date is missing.
+    - 'underage_social_access_denied' if the user is under 18.
+    """
+    with db.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT birth_date,
+                   (birth_date <= (current_date - interval '18 years')) AS is_adult
+            FROM public.birth_data
+            WHERE user_id = %s;
+            """,
+            (user_id,),
+        )
+        row = cur.fetchone()
+        if not row or not row.get("birth_date"):
+            raise ForbiddenException(
+                message="Birth date is required to access social features",
+                error_code="age_verification_required",
+            )
+        if not row.get("is_adult"):
+            raise ForbiddenException(
+                message="You must be at least 18 years old to access social features",
+                error_code="underage_social_access_denied",
+            )
+
+
+def require_adult_user(
+    current_user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    db: Annotated[psycopg.Connection, Depends(get_db)],
+) -> AuthenticatedUser:
+    """
+    FastAPI dependency that enforces authenticated caller identity AND adult status (18+).
+    Machine-to-machine service_role bypasses adult verification.
+    """
+    if current_user.role == "service_role":
+        return current_user
+    verify_adult_user(current_user.id, db)
+    return current_user
+
