@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { supabase } from "../../core/realtime/supabase";
 import { useAuth } from "../../core/auth/useAuth";
+import { trackEvent } from "../../core/analytics/analytics";
 import { JesterLogo } from "../../shared/ui/JesterLogo";
 import { RegistrationIcon } from "./RegistrationScene";
 import { SocialAuthButtons } from "./SocialAuthButtons";
@@ -68,6 +69,7 @@ export const LoginPage: React.FC = () => {
       if (!data.session) throw new Error("სესიის შექმნა ვერ მოხერხდა. სცადეთ ხელახლა.");
       const p = await refreshProfile().catch(() => null);
       const isComplete = !!p?.onboarding_completed;
+      trackEvent("auth_login_complete", { onboarding_completed: isComplete });
       const target = isComplete ? from : "/onboarding";
       navigate(target, { replace: true });
     } catch (err: any) {
@@ -101,7 +103,7 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="login-form">
+          <form onSubmit={handleLogin} className="login-form" data-clarity-mask="true">
             <div className="login-field">
               <label htmlFor="login-email">ელფოსტა</label>
               <div className="login-input">

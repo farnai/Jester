@@ -7,6 +7,7 @@ import { ProfileResponse, ProfileUpdate, SafeDerivedAstrologyResponse, NatalReso
 import { Card, Button, Input, Badge, Skeleton, LoadingState, ErrorState, CitySelector } from "../../shared/ui";
 
 import { SocialIdentity } from "../people/SocialIdentity";
+import { AccountSafetyCard } from "../support/AccountSafetyCard";
 
 export const MePage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -519,6 +520,9 @@ export const MePage: React.FC = () => {
               </Link>
             </div>
           </Card>
+
+          {/* Moderation, Support & Non-Destructive Account Deletion Request Card */}
+          <AccountSafetyCard />
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { API } from "../../core/api/endpoints";
+import { useAuth } from "../../core/auth/useAuth";
 import { NotificationResponse } from "../../core/api/types";
 import { LoadingState, ErrorState, EmptyState } from "../../shared/StatusState";
 
@@ -40,18 +41,20 @@ const getNotificationTitle = (type?: string): string => {
 };
 
 export const NotificationsPage: React.FC = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data: notifications, isLoading, error, refetch } = useQuery({
-    queryKey: ["notifications"],
+    queryKey: ["notifications", user?.id],
     queryFn: API.notifications.list,
+    enabled: !!user,
   });
 
   const markReadMutation = useMutation({
     mutationFn: (id: string) => API.notifications.markRead(id),
     onSuccess: (updated) => {
-      queryClient.setQueryData<NotificationResponse[]>(["notifications"], (old) => {
+      queryClient.setQueryData<NotificationResponse[]>(["notifications", user?.id], (old) => {
         if (!old) return [updated];
         return old.map((n) => (n.id === updated.id ? updated : n));
       });
@@ -76,7 +79,7 @@ export const NotificationsPage: React.FC = () => {
       if (convId) navigate(`/chat/${convId}`);
       else navigate("/connections");
     } else if (nType === "daily_energy") {
-      navigate("/self/astrology");
+      navigate("/");
     }
   };
 

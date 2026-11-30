@@ -6,6 +6,9 @@ import { useAuth } from '../../core/auth/useAuth';
 import type { DailyEnergyResponse } from '../../core/api/types';
 import { georgianDate } from './homeModel';
 import { HomeIcon } from './HomeElements';
+import { ShareCardModal } from './ShareCardModal';
+import { JesterAiChatPanel } from '../ai/JesterAiChatPanel';
+import { trackEvent } from '../../core/analytics/analytics';
 
 interface HomeDailyEnergyProps {
   data?: DailyEnergyResponse | null;
@@ -31,6 +34,8 @@ export function HomeDailyEnergy({
   const [weeklyCopied, setWeeklyCopied] = useState(false);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
 
   // Weekly Energy Query (fetched on demand or cached for the ISO calendar week)
   const weekly = useQuery({
@@ -219,16 +224,44 @@ export function HomeDailyEnergy({
                   </span>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={handleCopyDaily}
-                className={`home-copy-btn ${copied ? 'is-copied' : ''}`}
-                title="ფრაზის კოპირება"
-                aria-label="ფრაზის კოპირება"
-              >
-                <HomeIcon kind={copied ? 'check' : 'copy'} />
-                <span>{copied ? 'დაკოპირდა' : 'კოპირება'}</span>
-              </button>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('daily_energy_share', { surface: 'daily_energy' });
+                    setShareOpen(true);
+                  }}
+                  className="home-copy-btn"
+                  title="დღის ენერგიის ბარათის გაზიარება"
+                  aria-label="დღის ენერგიის გაზიარება"
+                >
+                  <HomeIcon kind="share" />
+                  <span>გაზიარება</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('jester_ai_open', { source: 'daily_energy' });
+                    setAiDrawerOpen(true);
+                  }}
+                  className="home-copy-btn"
+                  title="კითხე ჯესტერს დღის ენერგიაზე"
+                  aria-label="კითხე ჯესტერს"
+                >
+                  <HomeIcon kind="sparkles" />
+                  <span>კითხე ჯესტერს</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyDaily}
+                  className={`home-copy-btn ${copied ? 'is-copied' : ''}`}
+                  title="ფრაზის კოპირება"
+                  aria-label="ფრაზის კოპირება"
+                >
+                  <HomeIcon kind={copied ? 'check' : 'copy'} />
+                  <span>{copied ? 'დაკოპირდა' : 'კოპირება'}</span>
+                </button>
+              </div>
             </div>
 
             {/* Daily Witty Quote & Explanation */}
@@ -557,6 +590,40 @@ export function HomeDailyEnergy({
           </div>
         )}
       </div>
+
+      {/* Privacy-Safe Daily Energy Share Card Modal (no birth_date, time, or coordinates) */}
+      <ShareCardModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        layer={{ number: 0, title: 'დღის ენერგია' }}
+        item={{
+          id: `daily-${data?.date || 'today'}`,
+          label: dailyArchetypeLabel,
+          text:
+            dailyObservation ||
+            'დღეს სამყარო შედარებით მშვიდია, მაგრამ საკუთარ თავთან გულწრფელობას ვერ გაექცევი.',
+        }}
+      />
+
+      {/* Ask Jester AI Drawer / Modal */}
+      {aiDrawerOpen && (
+        <div className="home-modal-overlay" role="dialog" aria-modal="true" aria-label="კითხე ჯესტერს">
+          <div className="home-modal-backdrop" onClick={() => setAiDrawerOpen(false)} />
+          <div className="home-modal-card" style={{ maxWidth: '640px', width: '94%' }}>
+            <JesterAiChatPanel
+              initialContext={{
+                date: data?.date || undefined,
+                label: dailyArchetypeLabel,
+                observation: (
+                  dailyObservation ||
+                  'დღეს სამყარო შედარებით მშვიდია, მაგრამ საკუთარ თავთან გულწრფელობას ვერ გაექცევი.'
+                ).slice(0, 500),
+              }}
+              onClose={() => setAiDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

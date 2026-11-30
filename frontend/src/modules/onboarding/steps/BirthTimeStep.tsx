@@ -4,8 +4,8 @@ import { Button, Input, Card } from "../../../shared/ui";
 export type BirthTimePrecision = "exact" | "approximate" | "unknown";
 
 interface BirthTimeStepProps {
-  precision: BirthTimePrecision;
-  setPrecision: (val: BirthTimePrecision) => void;
+  precision: BirthTimePrecision | "";
+  setPrecision: (val: BirthTimePrecision | "") => void;
   birthTime: string;
   setBirthTime: (val: string) => void;
   onNext: () => void;
@@ -27,14 +27,17 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
     setError(null);
     if (newPrecision === "unknown") {
       setBirthTime("");
-    } else if (!birthTime) {
-      setBirthTime("12:00");
     }
   };
 
   const validateAndProceed = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!precision) {
+      setError("გთხოვთ აირჩიოთ დაბადების დროის სიზუსტე (ზუსტი, მიახლოებითი ან უცნობი).");
+      return;
+    }
 
     if (precision !== "unknown") {
       if (!birthTime || !/^\d{2}:\d{2}$/.test(birthTime)) {
@@ -166,7 +169,7 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
       </div>
 
       {/* Time Input for Exact & Approximate */}
-      {precision !== "unknown" && (
+      {(precision === "exact" || precision === "approximate") && (
         <div style={{ marginTop: "0.5rem" }}>
           <Input
             label={precision === "exact" ? "დაბადების ზუსტი დრო *" : "დაბადების მიახლოებითი დრო *"}
@@ -216,6 +219,7 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
           variant="brand"
           size="lg"
           style={{ flex: 2 }}
+          disabled={!precision || (precision !== "unknown" && !/^\d{2}:\d{2}$/.test(birthTime))}
         >
           შემდეგი ➡️
         </Button>

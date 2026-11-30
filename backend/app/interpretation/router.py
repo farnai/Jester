@@ -1077,6 +1077,8 @@ async def get_content_inspector_data(
     conversation starters, and daily energy transit archetypes.
     """
     from backend.app.interpretation.inspector import build_inspector_projection
+    if get_settings().is_production:
+        raise ForbiddenException("Inspector endpoints are disabled in production environment")
     return build_inspector_projection(force_refresh=refresh)
 
 

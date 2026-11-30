@@ -126,7 +126,8 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
     // Layer Badge / Subtitle
     ctx.fillStyle = getCanvasThemeColor('--home-brand-orange', '#FF7A2F');
     ctx.font = 'bold 22px "Noto Sans Georgian", sans-serif';
-    ctx.fillText(`შრე ${layer.number} • ${layer.title.toUpperCase()}`, cardX + 60, cardY + 210);
+    const layerHeader = layer.number > 0 ? `შრე ${layer.number} • ${layer.title.toUpperCase()}` : layer.title.toUpperCase();
+    ctx.fillText(layerHeader, cardX + 60, cardY + 210);
 
     // Item Label & Sign Badge
     ctx.fillStyle = getCanvasThemeColor('--home-text-primary', '#222630');
@@ -244,7 +245,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           </div>
 
           <div className="home-share-preview-meta">
-            <span className="home-share-preview-layer">შრე {layer.number} • {layer.title}</span>
+            <span className="home-share-preview-layer">
+              {layer.number > 0 ? `შრე ${layer.number} • ${layer.title}` : layer.title}
+            </span>
             <div className="home-share-preview-title-row">
               <h4 className="home-share-preview-label">{item.label}</h4>
               {item.sign_badge && (

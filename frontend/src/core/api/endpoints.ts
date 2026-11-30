@@ -43,6 +43,14 @@ import {
   ConnectionIntentionsListResponse,
   UserConnectionIntentionsResponse,
   PersonIntentionsResponse,
+  AiChatRequest,
+  AiChatResponse,
+  AiQuotaResponse,
+  AiConversationHistoryResponse,
+  UserReportCreate,
+  UserReportResponse,
+  AccountDeletionRequestResponse,
+  AccountDeletionStatusResponse,
 } from "./types";
 
 export const API = {
@@ -366,5 +374,43 @@ export const API = {
     },
     getCity: (cityId: string) =>
       apiRequest<CanonicalCity>(`/v1/geo/cities/${cityId}`),
+  },
+
+  // JesterAI Privacy-Safe Gateway
+  ai: {
+    chat: (payload: AiChatRequest) =>
+      apiRequest<AiChatResponse>("/v1/ai/chat", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    getQuota: () => apiRequest<AiQuotaResponse>("/v1/ai/quota"),
+    claimGift: () =>
+      apiRequest<AiQuotaResponse>("/v1/ai/quota/claim-gift", {
+        method: "POST",
+      }),
+    getConversation: (conversationId: string) =>
+      apiRequest<AiConversationHistoryResponse>(`/v1/ai/conversations/${conversationId}`),
+  },
+
+  // Support, Moderation & Account Deletion Requests (JST-010)
+  support: {
+    createReport: (payload: UserReportCreate) =>
+      apiRequest<UserReportResponse>("/v1/support/reports", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    listMyReports: () =>
+      apiRequest<UserReportResponse[]>("/v1/support/reports/me"),
+    getDeletionRequest: () =>
+      apiRequest<AccountDeletionStatusResponse>("/v1/support/account-deletion-request"),
+    requestAccountDeletion: (reason?: string, hideProfile: boolean = true) =>
+      apiRequest<AccountDeletionRequestResponse>("/v1/support/account-deletion-request", {
+        method: "POST",
+        body: JSON.stringify({ reason: reason || null, hide_profile: hideProfile }),
+      }),
+    cancelAccountDeletion: () =>
+      apiRequest<AccountDeletionRequestResponse>("/v1/support/account-deletion-request/cancel", {
+        method: "POST",
+      }),
   },
 };

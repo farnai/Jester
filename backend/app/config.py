@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # AI / LLM Configuration
     OPENAI_API_KEY: SecretStr | None = None
     LLM_MODEL: str = "gpt-4o-mini"
+    JESTER_AI_BASE_URL: str = "http://127.0.0.1:8001"
+    JESTER_AI_API_KEY: SecretStr | None = None
+    JESTER_AI_TIMEOUT_SECONDS: float = 25.0
 
     # Sentry Monitoring
     SENTRY_DSN: str | None = None

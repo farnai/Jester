@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../../core/auth/useAuth";
+import { trackEvent } from "../../core/analytics/analytics";
 import { RegistrationHeader, RegistrationScenery, RegistrationStory, RegistrationIcon } from "./RegistrationScene";
 import "./registration.css";
 
@@ -59,6 +60,9 @@ export const RegisterPage: React.FC = () => {
       });
 
       setLoading(false);
+      trackEvent("auth_register_complete", {
+        confirmation_required: Boolean(result?.confirmationRequired),
+      });
       navigate(result?.confirmationRequired ? "/auth/verify-email" : "/onboarding", { replace: true, state: { email: cleanEmail } });
     } catch (err: any) {
       const msg = err?.message?.toLowerCase() || "";
@@ -101,7 +105,7 @@ export const RegisterPage: React.FC = () => {
               <button type="button" onClick={() => navigate("/auth/reset-password", { state: { email: duplicateEmail } })}>პაროლის აღდგენა</button>
             </div>}
           </div>}
-          <form onSubmit={handleAccountSubmit} aria-busy={loading} aria-describedby={error ? "registration-error" : undefined}>
+          <form onSubmit={handleAccountSubmit} data-clarity-mask="true" aria-busy={loading} aria-describedby={error ? "registration-error" : undefined}>
             <div className="registration-field">
               <label htmlFor="registration-email">ელფოსტა</label>
               <div className="registration-input">

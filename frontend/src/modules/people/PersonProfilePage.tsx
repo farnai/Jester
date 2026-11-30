@@ -6,6 +6,7 @@ import { useAuth } from '../../core/auth/useAuth';
 import { Badge, Skeleton, ErrorState, PrivacySafeNotFoundState } from '../../shared/ui';
 import { ProfileImage } from '../../shared/ui/ProfileImage';
 import { ConnectionActions } from './ConnectionActions';
+import { ReportUserModal } from '../support/ReportUserModal';
 import { formatShortName, formatZodiacSign } from '../../shared/utils/profileFormatting';
 import './person-profile.css';
 
@@ -20,6 +21,7 @@ function PersonProfile({ targetId }: { targetId: string }) {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const requestedReturn = params.get('returnTo') || '';
   const returnTo = requestedReturn === '/' || requestedReturn === '/discover' || requestedReturn.startsWith('/discover?') ? requestedReturn : '/';
@@ -196,6 +198,14 @@ function PersonProfile({ targetId }: { targetId: string }) {
               <Link to={`/compare/${targetId}`} className="home-btn home-btn-outline person-compare-action">
                 შედარება ↗
               </Link>
+              <button
+                type="button"
+                className="home-btn home-btn-ghost"
+                onClick={() => setReportOpen(true)}
+                aria-label="საჩივრის გაგზავნა"
+              >
+                საჩივრის გაგზავნა
+              </button>
             </div>
           )}
         </div>
@@ -353,6 +363,17 @@ function PersonProfile({ targetId }: { targetId: string }) {
             </span>
           </div>
         </section>
+      )}
+
+      {!isSelf && (
+        <ReportUserModal
+          isOpen={reportOpen}
+          onClose={() => setReportOpen(false)}
+          reportedUserId={targetId}
+          targetType="profile"
+          targetId={targetId}
+          targetLabel={shortName}
+        />
       )}
     </div>
   );

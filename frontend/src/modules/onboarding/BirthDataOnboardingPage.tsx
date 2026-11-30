@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../core/auth/useAuth";
 import { API } from "../../core/api/endpoints";
+import { trackEvent } from "../../core/analytics/analytics";
 import { Card, JesterLogo } from "../../shared/ui";
 import { LoadingState } from "../../shared/StatusState";
 
@@ -36,9 +37,9 @@ export const BirthDataOnboardingPage: React.FC = () => {
   // Step 2: Birth Date
   const [birthDate, setBirthDate] = useState<string>("");
 
-  // Step 3: Birth Time & Precision
-  const [precision, setPrecision] = useState<BirthTimePrecision>("exact");
-  const [birthTime, setBirthTime] = useState<string>("12:00");
+  // Step 3: Birth Time & Precision (unset by default so 12:00 exact is never accidentally submitted)
+  const [precision, setPrecision] = useState<BirthTimePrecision | "">("");
+  const [birthTime, setBirthTime] = useState<string>("");
 
   // Step 4: Birth Place
   const [birthCityId, setBirthCityId] = useState<string | null>(null);
@@ -180,6 +181,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
         setDisplayName(updated.display_name);
       }
       await refreshProfile();
+      trackEvent("onboarding_step_complete", { step_number: 1 });
       setCurrentStep(2);
     } catch (err: any) {
       setStepError(err.message || "პროფილის შენახვა ვერ მოხერხდა.");
@@ -200,6 +202,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
       });
       await API.profiles.updateMyProfile({ onboarding_step: 3 });
       await refreshProfile();
+      trackEvent("onboarding_step_complete", { step_number: 2 });
       setCurrentStep(3);
     } catch (err: any) {
       setStepError(err.message || "დაბადების თარიღის შენახვა ვერ მოხერხდა.");
@@ -210,7 +213,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
 
   // Step 3: Advance from Birth Time
   const handleStep3Next = async () => {
-    if (!user) return;
+    if (!user || !precision) return;
     setStepError(null);
     setSavingStep(true);
     try {
@@ -284,6 +287,10 @@ export const BirthDataOnboardingPage: React.FC = () => {
     setStepError(null);
     setSavingStep(true);
     try {
+      const freshInterests = await API.interests.getMyInterests().catch(() => null);
+      if (freshInterests?.interest_ids) {
+        setSelectedInterests(freshInterests.interest_ids);
+      }
       await API.profiles.updateMyProfile({ onboarding_step: 7 });
       await refreshProfile();
       setCurrentStep(7);
@@ -335,6 +342,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
     await queryClient.invalidateQueries({ queryKey: ["astrology"] });
     const completedProfile = await refreshProfile();
     if (!completedProfile?.onboarding_completed) throw new Error("პროფილის განახლება ვერ მოხერხდა. სცადეთ ხელახლა.");
+    trackEvent("onboarding_complete", { surface: "onboarding" });
     navigate("/", { replace: true });
   };
 
@@ -445,7 +453,7 @@ export const BirthDataOnboardingPage: React.FC = () => {
           </div>
         )}
 
-        <fieldset disabled={savingStep} aria-busy={savingStep} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+        <fieldset data-clarity-mask="true" disabled={savingStep} aria-busy={savingStep} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         {/* STEP 1: Basic Identity */}
         {currentStep === 1 && (
           <BasicProfileStep
@@ -515,6 +523,8 @@ export const BirthDataOnboardingPage: React.FC = () => {
         {/* STEP 6: Profile Enrichment Module (Interests, Personality, Intentions) */}
         {currentStep === 6 && (
           <ProfileEnrichmentModule
+            userId={user?.id}
+            onInterestsChange={setSelectedInterests}
             onComplete={handleStep6EnrichmentComplete}
             onBackToStep5={() => setCurrentStep(5)}
           />

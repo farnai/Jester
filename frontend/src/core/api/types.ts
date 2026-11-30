@@ -882,3 +882,110 @@ export interface PersonInterests {
   common_interest_ids: string[];
 }
 
+// =============================================================================
+// JesterAI Gateway Types (JST-007)
+// =============================================================================
+
+export interface AiDailyContextInput {
+  date?: string;
+  label?: string;
+  observation?: string;
+}
+
+export interface AiUsageInfo {
+  remaining_free_questions: number;
+  is_paid_user: boolean;
+  gift_available: boolean;
+  gift_claimed: boolean;
+  prompt_tokens?: number | null;
+  completion_tokens?: number | null;
+  latency_ms?: number | null;
+}
+
+export interface AiChatRequest {
+  message: string;
+  conversation_id?: string;
+  idempotency_key?: string;
+  daily_context?: AiDailyContextInput;
+}
+
+export interface AiChatResponse {
+  conversation_id: string;
+  response: string;
+  model: string;
+  provider: string;
+  usage?: AiUsageInfo | null;
+}
+
+export interface AiQuotaResponse {
+  user_id: string;
+  remaining_free_questions: number;
+  is_paid_user: boolean;
+  allowed: boolean;
+  gift_available: boolean;
+  gift_claimed: boolean;
+  gift_questions_amount: number;
+}
+
+export interface AiMessageItem {
+  role: string;
+  content: string;
+}
+
+export interface AiConversationHistoryResponse {
+  conversation_id: string;
+  messages: AiMessageItem[];
+}
+
+// =============================================================================
+// Support, Moderation Reports & Account Deletion Types (JST-010)
+// =============================================================================
+
+export type ReportTargetType = "profile" | "message" | "conversation" | "other";
+
+export type ReportReasonCategory =
+  | "harassment"
+  | "spam"
+  | "impersonation"
+  | "inappropriate_content"
+  | "underage_concern"
+  | "other";
+
+export interface UserReportCreate {
+  reported_user_id?: string | null;
+  target_type?: ReportTargetType;
+  target_id?: string | null;
+  reason_category: ReportReasonCategory;
+  details?: string | null;
+  also_block?: boolean;
+}
+
+export interface UserReportResponse {
+  id: string;
+  reporter_id: string;
+  reported_user_id?: string | null;
+  target_type: ReportTargetType;
+  target_id?: string | null;
+  reason_category: ReportReasonCategory;
+  details?: string | null;
+  status: "open" | "reviewing" | "resolved" | "dismissed";
+  blocked_target?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountDeletionRequestResponse {
+  id: string;
+  user_id: string;
+  reason?: string | null;
+  status: "pending" | "cancelled" | "processed";
+  requested_at: string;
+  cancelled_at?: string | null;
+  updated_at: string;
+}
+
+export interface AccountDeletionStatusResponse {
+  has_pending_request: boolean;
+  request: AccountDeletionRequestResponse | null;
+}
+
