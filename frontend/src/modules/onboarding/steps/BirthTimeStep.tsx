@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Input, Card } from "../../../shared/ui";
+import { Button, Card, BirthTimeInput } from "../../../shared/ui";
 
 export type BirthTimePrecision = "exact" | "approximate" | "unknown";
 
@@ -11,6 +11,34 @@ interface BirthTimeStepProps {
   onNext: () => void;
   onBack: () => void;
 }
+
+interface PrecisionCardOption {
+  id: BirthTimePrecision;
+  icon: string;
+  title: string;
+  subtitle: string;
+}
+
+const PRECISION_OPTIONS: PrecisionCardOption[] = [
+  {
+    id: "exact",
+    icon: "🎯",
+    title: "1. ზუსტი დრო (Exact)",
+    subtitle: "ზუსტად ვიცი დაბადების საათი და წუთი",
+  },
+  {
+    id: "approximate",
+    icon: "⏳",
+    title: "2. მიახლოებითი დრო (Approximate)",
+    subtitle: "ვიცი მიახლოებითი საათი ან დღის მონაკვეთი",
+  },
+  {
+    id: "unknown",
+    icon: "❓",
+    title: "3. არ ვიცი (I don't know)",
+    subtitle: "დრო უცნობია — შეგიძლიათ გააგრძელოთ დროის გარეშე",
+  },
+];
 
 export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
   precision,
@@ -41,7 +69,11 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
 
     if (precision !== "unknown") {
       if (!birthTime || !/^\d{2}:\d{2}$/.test(birthTime)) {
-        setError("გთხოვთ მიუთითოთ დაბადების დრო (ფორმატით სთ:წთ).");
+        setError(
+          precision === "exact"
+            ? "გთხოვთ აირჩიოთ დაბადების ზუსტი საათი და წუთი."
+            : "გთხოვთ აირჩიოთ დაბადების მიახლოებითი დრო ან დღის მონაკვეთი."
+        );
         return;
       }
     }
@@ -49,19 +81,42 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
     onNext();
   };
 
+  const isFormValid = Boolean(
+    precision && (precision === "unknown" || /^\d{2}:\d{2}$/.test(birthTime))
+  );
+
   return (
-    <form onSubmit={validateAndProceed} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <form
+      onSubmit={validateAndProceed}
+      style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}
+      noValidate
+    >
       <div>
-        <h3 style={{ margin: "0 0 0.4rem 0", fontSize: "1.2rem", fontWeight: 700, color: "var(--jester-color-onboard-title)" }}>
+        <h3
+          style={{
+            margin: "0 0 0.4rem 0",
+            fontSize: "1.2rem",
+            fontWeight: 700,
+            color: "var(--jester-color-onboard-title)",
+          }}
+        >
           3. დაბადების დრო (Birth Time)
         </h3>
-        <p style={{ margin: "0 0 1.25rem 0", color: "var(--jester-color-onboard-subtitle)", fontSize: "0.875rem" }}>
-          იცით თქვენი დაბადების დრო?
+        <p
+          style={{
+            margin: "0 0 1.25rem 0",
+            color: "var(--jester-color-onboard-subtitle)",
+            fontSize: "0.875rem",
+          }}
+        >
+          იცით თქვენი დაბადების დრო? აირჩიეთ სიზუსტის ტიპი:
         </p>
       </div>
 
       {error && (
         <div
+          role="alert"
+          aria-live="polite"
           style={{
             padding: "0.75rem",
             background: "var(--jester-color-danger-bg)",
@@ -75,135 +130,179 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
         </div>
       )}
 
-      {/* 3 Precision Choices */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        {/* Choice 1: Exact */}
-        <Card
-          variant={precision === "exact" ? "bordered" : "default"}
-          interactive
-          onClick={() => handlePrecisionChange("exact")}
-          style={{
-            padding: "1rem",
-            borderColor: precision === "exact" ? "var(--jester-brand-orange-500)" : "var(--jester-border-soft)",
-            backgroundColor: precision === "exact" ? "var(--jester-brand-orange-50)" : "var(--jester-surface-card)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <input
-              type="radio"
-              name="precision"
-              checked={precision === "exact"}
-              onChange={() => handlePrecisionChange("exact")}
-              style={{ accentColor: "var(--jester-brand-orange-500)", width: "18px", height: "18px", cursor: "pointer" }}
-            />
-            <div>
-              <div style={{ fontWeight: 700, color: "var(--jester-text-primary)", fontSize: "0.95rem" }}>
-                1. ზუსტი დრო (Exact)
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--jester-text-secondary)" }}>
-                ზუსტად ვიცი დაბადების საათი და წუთი
-              </div>
-            </div>
-          </div>
-        </Card>
+      {/* 3 Precision Cards */}
+      <div
+        role="radiogroup"
+        aria-label="დაბადების დროის სიზუსტე"
+        style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+      >
+        {PRECISION_OPTIONS.map((opt) => {
+          const isSelected = precision === opt.id;
+          return (
+            <Card
+              key={opt.id}
+              variant={isSelected ? "bordered" : "default"}
+              interactive
+              onClick={() => handlePrecisionChange(opt.id)}
+              style={{
+                padding: "0.95rem 1.1rem",
+                borderRadius: "12px",
+                borderColor: isSelected
+                  ? "var(--jester-brand-orange-500)"
+                  : "var(--jester-border-soft)",
+                backgroundColor: isSelected
+                  ? "var(--jester-brand-orange-50)"
+                  : "var(--jester-surface-card)",
+                transition: "all 0.15s ease",
+                cursor: "pointer",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.85rem",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                  {/* Icon badge */}
+                  <div
+                    style={{
+                      width: "36px",
+                      height: "36px",
+                      borderRadius: "10px",
+                      backgroundColor: isSelected
+                        ? "var(--jester-primitive-orange-100)"
+                        : "var(--jester-primitive-paper-alt)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "1.1rem",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {opt.icon}
+                  </div>
+                  <div>
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        color: isSelected
+                          ? "var(--jester-brand-orange-900)"
+                          : "var(--jester-text-primary)",
+                        fontSize: "0.95rem",
+                        marginBottom: "0.15rem",
+                      }}
+                    >
+                      {opt.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.8rem",
+                        color: isSelected
+                          ? "var(--jester-brand-orange-700)"
+                          : "var(--jester-text-secondary)",
+                      }}
+                    >
+                      {opt.subtitle}
+                    </div>
+                  </div>
+                </div>
 
-        {/* Choice 2: Approximate */}
-        <Card
-          variant={precision === "approximate" ? "bordered" : "default"}
-          interactive
-          onClick={() => handlePrecisionChange("approximate")}
-          style={{
-            padding: "1rem",
-            borderColor: precision === "approximate" ? "var(--jester-brand-orange-500)" : "var(--jester-border-soft)",
-            backgroundColor: precision === "approximate" ? "var(--jester-brand-orange-50)" : "var(--jester-surface-card)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <input
-              type="radio"
-              name="precision"
-              checked={precision === "approximate"}
-              onChange={() => handlePrecisionChange("approximate")}
-              style={{ accentColor: "var(--jester-brand-orange-500)", width: "18px", height: "18px", cursor: "pointer" }}
-            />
-            <div>
-              <div style={{ fontWeight: 700, color: "var(--jester-text-primary)", fontSize: "0.95rem" }}>
-                2. მიახლოებითი დრო (Approximate)
+                {/* Custom Radio Circle */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: "20px",
+                    height: "20px",
+                    borderRadius: "50%",
+                    border: `2px solid ${
+                      isSelected
+                        ? "var(--jester-brand-orange-500)"
+                        : "var(--jester-color-border-interactive)"
+                    }`,
+                    backgroundColor: isSelected
+                      ? "var(--jester-brand-orange-500)"
+                      : "transparent",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  {isSelected && (
+                    <div
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "50%",
+                        backgroundColor: "var(--jester-primitive-ink-inverse)",
+                      }}
+                    />
+                  )}
+                </div>
               </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--jester-text-secondary)" }}>
-                ვიცი მიახლოებითი საათი (შენარჩუნდება როგორც მიახლოებითი)
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Choice 3: Unknown */}
-        <Card
-          variant={precision === "unknown" ? "bordered" : "default"}
-          interactive
-          onClick={() => handlePrecisionChange("unknown")}
-          style={{
-            padding: "1rem",
-            borderColor: precision === "unknown" ? "var(--jester-brand-orange-500)" : "var(--jester-border-soft)",
-            backgroundColor: precision === "unknown" ? "var(--jester-brand-orange-50)" : "var(--jester-surface-card)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <input
-              type="radio"
-              name="precision"
-              checked={precision === "unknown"}
-              onChange={() => handlePrecisionChange("unknown")}
-              style={{ accentColor: "var(--jester-brand-orange-500)", width: "18px", height: "18px", cursor: "pointer" }}
-            />
-            <div>
-              <div style={{ fontWeight: 700, color: "var(--jester-text-primary)", fontSize: "0.95rem" }}>
-                3. არ ვიცი (I don't know)
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--jester-text-secondary)" }}>
-                დრო უცნობია — შეგიძლიათ გააგრძელოთ დროის გარეშე
-              </div>
-            </div>
-          </div>
-        </Card>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* Time Input for Exact & Approximate */}
+      {/* Custom Segmented Time Selector for Exact or Approximate Precision */}
       {(precision === "exact" || precision === "approximate") && (
-        <div style={{ marginTop: "0.5rem" }}>
-          <Input
-            label={precision === "exact" ? "დაბადების ზუსტი დრო *" : "დაბადების მიახლოებითი დრო *"}
-            type="time"
-            required
+        <div
+          style={{
+            marginTop: "0.25rem",
+            padding: "1.1rem",
+            borderRadius: "12px",
+            border: "1.5px solid var(--jester-brand-orange-200)",
+            backgroundColor: "var(--jester-color-surface)",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          }}
+        >
+          <BirthTimeInput
+            precision={precision}
             value={birthTime}
-            onChange={(e) => {
-              setBirthTime(e.target.value);
+            onChange={(val) => {
+              setBirthTime(val);
               if (error) setError(null);
             }}
-            helperText="24-საათიანი ფორმატი (მაგ. 18:30 ან 09:15)"
+            required
+            label={
+              precision === "exact"
+                ? "დაბადების ზუსტი დრო *"
+                : "დაბადების მიახლოებითი დრო *"
+            }
+            helperText={
+              precision === "exact"
+                ? "მიუთითეთ ზუსტი საათი და წუთი ასცენდენტისა და ასტროლოგიური სახლების მაქსიმალური სიზუსტისთვის."
+                : "აირჩიეთ დღის მონაკვეთი ზემოთ ან მიუთითეთ სავარაუდო საათი (შენარჩუნდება როგორც მიახლოებითი)."
+            }
           />
         </div>
       )}
 
-      {/* Informative banner for Unknown */}
+      {/* Informative Banner for Unknown Time */}
       {precision === "unknown" && (
         <div
           style={{
-            padding: "0.85rem",
+            padding: "0.95rem",
             background: "var(--jester-color-notice-blue-bg)",
             border: "1px solid var(--jester-color-notice-blue-border)",
-            borderRadius: "6px",
+            borderRadius: "10px",
             fontSize: "0.825rem",
             color: "var(--jester-color-notice-blue-text)",
             lineHeight: 1.5,
           }}
         >
-          ℹ️ <strong>დრო არ არის სავალდებულო:</strong> თქვენი მზის, მთვარისა და სხვა პლანეტების ნიშნები
-          დაითვლება სრული სიზუსტით. მხოლოდ ასცენდენტი (Rising Sign) და ასტროლოგიური სახლები დარჩება
-          გამოუთვლელი, სანამ ზუსტ დროს არ მიუთითებთ.
+          ℹ️ <strong>დრო არ არის სავალდებულო:</strong> თქვენი მზის, მთვარისა და სხვა
+          პლანეტების ნიშნები დაითვლება სრული სიზუსტით. მხოლოდ ასცენდენტი (Rising Sign) და
+          ასტროლოგიური სახლები დარჩება გამოუთვლელი, სანამ ზუსტ დროს არ მიუთითებთ.
         </div>
       )}
 
+      {/* Action Buttons */}
       <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
         <Button
           type="button"
@@ -219,7 +318,7 @@ export const BirthTimeStep: React.FC<BirthTimeStepProps> = ({
           variant="brand"
           size="lg"
           style={{ flex: 2 }}
-          disabled={!precision || (precision !== "unknown" && !/^\d{2}:\d{2}$/.test(birthTime))}
+          disabled={!isFormValid}
         >
           შემდეგი ➡️
         </Button>

@@ -625,12 +625,17 @@
 .onboarding-v3-substeps-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 4px;
-  background: var(--jester-primitive-slate-50, #F8FAFC);
-  border: 1px solid var(--jester-primitive-slate-200, #E2E8F0);
-  border-radius: 12px;
+  background: var(--jester-primitive-paper-alt);
+  border: 1px solid var(--jester-color-border-subtle);
+  border-radius: 9999px;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.onboarding-v3-substeps-indicator::-webkit-scrollbar {
+  display: none;
 }
 
 .onboarding-v3-substep-tab {
@@ -639,12 +644,12 @@
   justify-content: center;
   gap: 6px;
   flex: 1;
-  min-width: 110px;
+  min-width: 95px;
   padding: 8px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9999px;
   background: transparent;
-  color: var(--jester-primitive-slate-500, #64748B);
+  color: var(--jester-color-text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -653,31 +658,31 @@
 }
 
 .onboarding-v3-substep-tab:hover {
-  color: var(--jester-primitive-slate-900, #0F172A);
+  color: var(--jester-color-text-primary);
   background: var(--jester-color-substep-tab-hover-bg, rgba(255, 255, 255, 0.6));
 }
 
 .onboarding-v3-substep-tab.active {
-  background: var(--jester-color-surface, #FFFFFF);
-  color: var(--jester-primitive-slate-900, #0F172A);
+  background: var(--jester-color-surface);
+  color: var(--jester-color-text-primary);
   font-weight: 700;
-  box-shadow: var(--jester-shadow-tab-active, 0 1px 3px rgba(0, 0, 0, 0.08));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .onboarding-v3-substep-tab.done {
-  color: var(--jester-primitive-match-text, #059669);
+  color: var(--jester-color-brand-primary);
 }
 
 .onboarding-v3-substep-tab .substep-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--jester-primitive-orange-600, #E9681F);
-  color: var(--jester-color-surface, #FFFFFF);
+  background: var(--jester-brand-orange-500);
+  color: var(--jester-primitive-ink-inverse);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 1px 6px;
-  border-radius: 10px;
+  border-radius: 9999px;
 }
 
 /* Stage Headers */
@@ -1299,5 +1304,362 @@
   .onboarding-v3-btn-next {
     flex: 1;
   }
+}
+
+/* ==========================================================================
+   TINDER & BUMBLE MINIMALIST INTERESTS V3 STYLING
+   ========================================================================== */
+
+.interests-v3-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+/* Header */
+.interests-v3-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.interests-v3-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.interests-v3-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--jester-color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.interests-v3-counter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.interests-v3-counter-badge.empty {
+  background: var(--jester-primitive-paper-alt);
+  border: 1px solid var(--jester-color-border-subtle);
+  color: var(--jester-color-text-secondary);
+}
+
+.interests-v3-counter-badge.active {
+  background: var(--jester-brand-orange-50);
+  border: 1.5px solid var(--jester-brand-orange-300);
+  color: var(--jester-brand-orange-900);
+}
+
+.interests-v3-counter-badge.maxed {
+  background: var(--jester-brand-orange-500);
+  border: 1.5px solid var(--jester-brand-orange-500);
+  color: var(--jester-primitive-ink-inverse);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--jester-brand-orange-500) 30%, transparent);
+}
+
+.interests-v3-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--jester-color-text-secondary);
+}
+
+/* Minimalist Search Bar (Tinder / Bumble pill) */
+.interests-v3-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--jester-color-surface);
+  border: 1.5px solid var(--jester-color-border-interactive);
+  border-radius: 9999px;
+  padding: 0 16px;
+  height: 44px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.interests-v3-search-bar:focus-within {
+  border-color: var(--jester-brand-orange-500);
+  box-shadow: var(--jester-shadow-focus-ring);
+}
+
+.interests-v3-search-icon {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  color: var(--jester-color-text-secondary);
+  flex-shrink: 0;
+  display: block;
+}
+
+.interests-v3-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--jester-color-text-primary);
+  padding: 0;
+}
+
+.interests-v3-search-input::placeholder {
+  color: var(--jester-color-text-tertiary);
+}
+
+.interests-v3-search-clear {
+  border: none;
+  background: transparent;
+  color: var(--jester-color-text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  font-size: 0.85rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.interests-v3-search-clear:hover {
+  color: var(--jester-color-text-primary);
+}
+
+/* Horizontal Category Carousel Bar (Tinder / Bumble smooth pills) */
+.interests-v3-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 8px 2px;
+  margin: -4px 0 0 0;
+}
+
+.interests-v3-category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.interests-v3-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--jester-color-border-subtle);
+  background: var(--jester-color-surface);
+  color: var(--jester-color-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.interests-v3-cat-btn:hover {
+  border-color: var(--jester-brand-orange-500);
+  color: var(--jester-color-text-primary);
+}
+
+.interests-v3-cat-btn.active {
+  background: var(--jester-color-text-primary);
+  border-color: var(--jester-color-text-primary);
+  color: var(--jester-primitive-ink-inverse);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Selected Items Tray (Quick visibility) */
+.interests-v3-selected-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--jester-brand-orange-50);
+  border: 1px solid var(--jester-brand-orange-200);
+  border-radius: 14px;
+}
+
+.interests-v3-selected-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--jester-brand-orange-900);
+}
+
+.interests-v3-selected-tray-count {
+  font-size: 0.75rem;
+  background: var(--jester-brand-orange-200);
+  color: var(--jester-brand-orange-900);
+  padding: 1px 7px;
+  border-radius: 8px;
+}
+
+/* Main Content Area */
+.interests-v3-content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.interests-v3-all-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.interests-v3-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interests-v3-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--jester-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-left: 2px;
+}
+
+/* Bubble Pills Cloud (Tinder / Bumble oval tags) */
+.interests-v3-pills-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interests-v3-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  min-height: 42px;
+  border-radius: 9999px;
+  background: var(--jester-color-surface);
+  border: 1.5px solid var(--jester-color-border-interactive);
+  color: var(--jester-color-text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.interests-v3-bubble:hover:not(:disabled) {
+  border-color: var(--jester-brand-orange-500);
+  background: var(--jester-brand-orange-50);
+  transform: translateY(-1px);
+}
+
+.interests-v3-bubble:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.interests-v3-bubble.selected {
+  background: var(--jester-brand-orange-500);
+  border-color: var(--jester-brand-orange-500);
+  color: var(--jester-primitive-ink-inverse);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--jester-brand-orange-500) 30%, transparent);
+}
+
+.interests-v3-bubble.selected:hover {
+  background: var(--jester-primitive-orange-600);
+  border-color: var(--jester-primitive-orange-600);
+  color: var(--jester-primitive-ink-inverse);
+}
+
+.interests-v3-bubble.disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: var(--jester-color-border-subtle);
+  background: var(--jester-primitive-paper-alt);
+  transform: none;
+}
+
+.interests-v3-bubble-check {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.interests-v3-bubble-remove {
+  font-size: 0.75rem;
+  margin-left: 2px;
+  opacity: 0.8;
+}
+
+.interests-v3-bubble-remove:hover {
+  opacity: 1;
+}
+
+/* Empty Search State */
+.interests-v3-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  gap: 10px;
+  background: var(--jester-primitive-paper-alt);
+  border-radius: 16px;
+  border: 1px dashed var(--jester-color-border-interactive);
+}
+
+.interests-v3-empty-icon {
+  font-size: 2rem;
+}
+
+.interests-v3-empty-state p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--jester-color-text-secondary);
+}
+
+.interests-v3-btn-reset {
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: var(--jester-color-surface);
+  border: 1.5px solid var(--jester-color-border-interactive);
+  color: var(--jester-color-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.interests-v3-btn-reset:hover {
+  border-color: var(--jester-brand-orange-500);
+  background: var(--jester-brand-orange-50);
 }
 
