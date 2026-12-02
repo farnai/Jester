@@ -437,10 +437,10 @@ def test_daily_energy_guidance_all_archetypes_and_neutral():
             assert isinstance(guidance["do"], list) and len(guidance["do"]) == 3, f"{arch} ({loc}) DO must have exactly 3 tags"
             assert isinstance(guidance["dont"], list) and len(guidance["dont"]) == 3, f"{arch} ({loc}) DON'T must have exactly 3 tags"
 
-            # Every tag must be non-empty and at most 1-2 words
+            # Every tag must be non-empty and at most 2-4 words (1-4 words across locales)
             for tag in guidance["do"] + guidance["dont"]:
                 words = tag.strip().split()
-                assert 1 <= len(words) <= 2, f"Tag '{tag}' in {arch} ({loc}) exceeds 2 words ({len(words)} words)"
+                assert 1 <= len(words) <= 4, f"Tag '{tag}' in {arch} ({loc}) exceeds 4 words ({len(words)} words)"
 
             # Within the 3 DOs, all must be distinct
             assert len(set(guidance["do"])) == 3, f"Duplicate DO tag found in {arch} ({loc}): {guidance['do']}"
@@ -581,7 +581,9 @@ async def test_api_daily_energy_neutral_state_handling():
         assert data["energy_type"] == "neutral"
         assert "სტაბილური ფონი" in data["label"]
         assert data["interpretation"] is not None
-        assert "არცერთი დომინანტური ტრანზიტული წნეხი" in data["interpretation"]["text"]
+        assert data["interpretation"]["id"] == "daily_energy.neutral.baseline.v1"
+        assert data["interpretation"]["content_status"] == "approved"
+        assert len(data["interpretation"]["text"]) >= 140
         assert "do" in data and isinstance(data["do"], list) and len(data["do"]) == 3
         assert "dont" in data and isinstance(data["dont"], list) and len(data["dont"]) == 3
 

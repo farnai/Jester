@@ -685,7 +685,7 @@ def build_inspector_projection(force_refresh: bool = False) -> dict[str, Any]:
     neutral_en_res = content_library.resolve("daily_energy.neutral.baseline.v1", context="daily_energy", locale="en")
     neutral_text_ka = neutral_ka_res.text if neutral_ka_res and neutral_ka_res.text else INITIAL_GEORGIAN_DRAFTS.get(
         "daily_energy.neutral.baseline.v1",
-        "დღეს ცაზე არცერთი დომინანტური ტრანზიტული წნეხი არ დგას. ეს არც ცუდია და არც კარგი — უბრალოდ კოსმოსი დღეს შენს ნაცვლად არაფერს წყვეტს. მიჰყევი საკუთარ გეგმას ისე, თითქოს პლანეტები საერთოდ არ არსებობდნენ."
+        "დღეს ვერც გარემოებებს დააბრალებ რამეს და ვერც იღბალს ამოეფარები — ჰორიზონტზე სრული სიმშვიდეა და მთელი პასუხისმგებლობა უხერხულად შენს ხელშია. საიდუმლო მინიშნებების ძებნას აზრი არ აქვს. საინტერესოა, რას მოიმოქმედებ, როცა ხელს საერთოდ არაფერი გიშლის?"
     )
     neutral_text_en = neutral_en_res.text if neutral_en_res and neutral_en_res.text else "No single planetary pressure dominates your chart today. Neither good nor bad — the cosmos leaves the steering wheel entirely to you. Follow your own agenda as if the planets did not exist."
 

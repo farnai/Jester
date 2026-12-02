@@ -7,8 +7,12 @@ import hashlib
 from typing import Any
 
 from backend.app.astrology.constants import ELEMENT_MAP
-from backend.app.compatibility.rules import DEFAULT_CONVERSATION_STARTERS
+from backend.app.compatibility.rules import DEFAULT_CONVERSATION_STARTERS, SIGNAL_DEFINITIONS
 from backend.app.interpretation.contracts import INTERPRETATION_CONTRACTS
+
+_CANONICAL_SYNASTRY_SIGNAL_TYPES: frozenset[str] = frozenset(
+    rule[0] for rule in SIGNAL_DEFINITIONS.values()
+)
 from backend.app.interpretation.library import content_library
 from backend.app.interpretation.models import (
     ContentStatus,
@@ -236,6 +240,63 @@ SIGNAL_TYPE_TO_INTERPRETATION_ID: dict[str, str] = {
     "sun_conjunction_saturn": "relationship.stability.architectural_anchor.v1",
     "sun_sextile_saturn": "relationship.stability.architectural_anchor.v1",
 
+    # Additional canonical alphabetical weight >= 2.0 synastry signals emitted by rules.py
+    "sun_square_venus": "relationship.growth.contrasting_perspectives.v1",
+    "sun_opposition_venus": "relationship.growth.contrasting_perspectives.v1",
+    "sun_opposite_venus": "relationship.growth.contrasting_perspectives.v1",
+
+    "mercury_square_mercury": "relationship.communication.sharp_debate.v1",
+    "mercury_opposition_mercury": "relationship.communication.sharp_debate.v1",
+    "mercury_opposite_mercury": "relationship.communication.sharp_debate.v1",
+
+    "mercury_square_sun": "relationship.communication.sharp_debate.v1",
+    "mercury_opposition_sun": "relationship.communication.sharp_debate.v1",
+    "sun_square_mercury": "relationship.communication.sharp_debate.v1",
+    "sun_opposition_mercury": "relationship.communication.sharp_debate.v1",
+
+    "mercury_square_moon": "relationship.growth.dynamic_emotional_tension.v1",
+    "mercury_opposition_moon": "relationship.growth.dynamic_emotional_tension.v1",
+
+    "mercury_square_venus": "relationship.communication.grounded_deliberation.v1",
+    "mercury_opposition_venus": "relationship.communication.grounded_deliberation.v1",
+
+    "venus_square_venus": "relationship.growth.emotional_divergence.v1",
+    "venus_opposition_venus": "relationship.growth.emotional_divergence.v1",
+
+    "mars_trine_mars": "relationship.attraction.energized_collaboration.v1",
+    "mars_sextile_mars": "relationship.attraction.energized_collaboration.v1",
+    "mars_opposition_mars": "relationship.attraction.mars_friction.v1",
+
+    "mars_sextile_sun": "relationship.attraction.energized_collaboration.v1",
+    "sun_sextile_mars": "relationship.attraction.energized_collaboration.v1",
+    "mars_opposition_sun": "relationship.growth.dynamic_spark.v1",
+    "sun_opposition_mars": "relationship.growth.dynamic_spark.v1",
+
+    "mars_conjunction_moon": "relationship.attraction.instinctive_heat.v1",
+    "mars_sextile_moon": "relationship.attraction.instinctive_heat.v1",
+    "mars_trine_moon": "relationship.attraction.instinctive_heat.v1",
+    "mars_square_moon": "relationship.attraction.instinctive_heat.v1",
+    "mars_opposition_moon": "relationship.attraction.instinctive_heat.v1",
+
+    "ascendant_sextile_sun": "relationship.attraction.bold_momentum.v1",
+    "ascendant_square_sun": "relationship.growth.ego_friction.v1",
+    "ascendant_opposition_sun": "relationship.growth.contrasting_perspectives.v1",
+
+    "ascendant_square_moon": "relationship.growth.dynamic_emotional_tension.v1",
+    "ascendant_opposition_moon": "relationship.growth.complementary_balance.v1",
+
+    "ascendant_conjunction_venus": "relationship.attraction.magnetic_presence.v1",
+    "ascendant_sextile_venus": "relationship.attraction.magnetic_presence.v1",
+    "ascendant_trine_venus": "relationship.attraction.magnetic_presence.v1",
+    "ascendant_opposition_venus": "relationship.attraction.magnetic_presence.v1",
+    "ascendant_square_venus": "relationship.attraction.magnetic_chemistry.v1",
+
+    "ascendant_conjunction_mars": "relationship.attraction.bold_momentum.v1",
+    "ascendant_sextile_mars": "relationship.attraction.bold_momentum.v1",
+    "ascendant_trine_mars": "relationship.attraction.bold_momentum.v1",
+    "ascendant_square_mars": "relationship.attraction.mars_friction.v1",
+    "ascendant_opposition_mars": "relationship.attraction.mars_friction.v1",
+
     # -------------------------------------------------------------
     # 3. Dedicated Friendship Signals
     # -------------------------------------------------------------
@@ -294,13 +355,16 @@ for _m in MODALITIES:
 
 for _se in ELEMENTS:
     for _me in ELEMENTS:
-        SIGNAL_TYPE_TO_INTERPRETATION_ID[f"synthesis_element_dynamic_{_se}_{_me}"] = f"self.synthesis.element_dynamic_{_se}_{_me}.v1"
-        SIGNAL_TYPE_TO_INTERPRETATION_ID[f"element_dynamic_{_se}_{_me}"] = f"self.synthesis.element_dynamic_{_se}_{_me}.v1"
+        SIGNAL_TYPE_TO_INTERPRETATION_ID[f"synthesis_element_dynamic_{_se}_{_me}"] = f"self.synthesis.element_dynamic.{_se}_{_me}.v1"
+        SIGNAL_TYPE_TO_INTERPRETATION_ID[f"element_dynamic_{_se}_{_me}"] = f"self.synthesis.element_dynamic.{_se}_{_me}.v1"
 
 for _m in MODALITIES:
     for _e in ELEMENTS:
         SIGNAL_TYPE_TO_INTERPRETATION_ID[f"verdict_archetype_{_m}_{_e}"] = f"self.verdict.archetype_{_m}_{_e}.v1"
         SIGNAL_TYPE_TO_INTERPRETATION_ID[f"archetype_{_m}_{_e}"] = f"self.verdict.archetype_{_m}_{_e}.v1"
+
+
+_CANONICAL_ASPECT_VERBS = ("conjunction", "sextile", "square", "trine", "opposition", "opposite")
 
 
 class InterpretationEngine:
@@ -317,9 +381,29 @@ class InterpretationEngine:
     def signal_to_interpretation_id(self, signal_type: str) -> str | None:
         """
         Maps a deterministic signal identifier (from compatibility rules or natal) to a content interpretation ID.
-        Returns None if signal is unrecognized, strictly preventing hallucinated meanings.
+        Supports symmetric pair normalization (planetA_aspect_planetB <-> planetB_aspect_planetA)
+        and opposition/opposite alias normalization, while strictly returning None for unrecognized signals.
         """
-        return SIGNAL_TYPE_TO_INTERPRETATION_ID.get(signal_type.lower())
+        clean = signal_type.strip().lower()
+        if not clean:
+            return None
+
+        direct = SIGNAL_TYPE_TO_INTERPRETATION_ID.get(clean)
+        if direct:
+            return direct
+
+        # Check symmetric planetA_aspect_planetB and opposite/opposition normalization
+        parts = clean.split("_")
+        if len(parts) == 3 and parts[1] in _CANONICAL_ASPECT_VERBS:
+            p1, asp, p2 = parts
+            asp_variants = ("opposition", "opposite") if asp in ("opposition", "opposite") else (asp,)
+            for av in asp_variants:
+                for cand in (f"{p1}_{av}_{p2}", f"{p2}_{av}_{p1}"):
+                    mapped = SIGNAL_TYPE_TO_INTERPRETATION_ID.get(cand)
+                    if mapped:
+                        return mapped
+
+        return None
 
     def resolve_signal(
         self,
@@ -701,20 +785,22 @@ class InterpretationEngine:
                         return resolved
 
                 else:
-                    # Non-feed / single-comparison evaluation (preserving exact existing behavior)
-                    top_slice = resolvable_signals[:3]
-                    if len(top_slice) == 1 or not seed:
-                        chosen_signal = top_slice[0]
-                    else:
-                        hash_val = int(hashlib.sha256(f"{seed}:hook_signal_select".encode()).hexdigest(), 16)
-                        chosen_signal = top_slice[hash_val % len(top_slice)]
+                    # Non-feed / single-comparison evaluation:
+                    # Prefer canonical Synastry V1 Section-16 signals for the headline hook,
+                    # falling back to generic high-weight aspect signals when no canonical rule fired.
+                    canonical_primary = [
+                        s for s in resolvable_signals if s.get("type") in _CANONICAL_SYNASTRY_SIGNAL_TYPES
+                    ]
+                    chosen_signal = canonical_primary[0] if canonical_primary else resolvable_signals[0]
+                    sig_fingerprint = "|".join(s.get("type", "") for s in resolvable_signals[:3])
+                    eff_seed = f"{seed}:{sig_fingerprint}:{round(score, 2)}" if seed else None
 
                     resolved = self.resolve_signal(
                         signal=chosen_signal,
                         context=context,
                         locale=locale,
                         tone=tone,
-                        seed=seed,
+                        seed=eff_seed,
                     )
                     if resolved:
                         return resolved
@@ -816,6 +902,7 @@ class InterpretationEngine:
         locale: str = "ka",
         tone: str | None = None,
         seed: str | None = None,
+        variant_key: str | None = None,
     ) -> ResolvedInterpretation | None:
         """
         Resolves a daily energy transit archetype into an interpretation.
@@ -856,14 +943,15 @@ class InterpretationEngine:
             context="daily_energy",
             locale=locale,
             tone=tone,
+            variant_key=variant_key,
             seed=seed,
         ) or self.library.resolve_text(interp_id)
 
         if not resolved and interp_id == "daily_energy.neutral.baseline.v1":
             text = (
-                "დღეს ცაზე არცერთი დომინანტური ტრანზიტული წნეხი არ დგას. ეს არც ცუდია და არც კარგი — უბრალოდ კოსმოსი დღეს შენს ნაცვლად არაფერს წყვეტს. მიჰყევი საკუთარ გეგმას ისე, თითქოს პლანეტები საერთოდ არ არსებობდნენ."
+                "დღეს ვერც გარემოებებს დააბრალებ რამეს და ვერც იღბალს ამოეფარები — ჰორიზონტზე სრული სიმშვიდეა და მთელი პასუხისმგებლობა უხერხულად შენს ხელშია. საიდუმლო მინიშნებების ძებნას აზრი არ აქვს. საინტერესოა, რას მოიმოქმედებ, როცა ხელს საერთოდ არაფერი გიშლის?"
                 if locale == "ka"
-                else "No dominant celestial transit exerts active pressure today. The cosmos isn't deciding for you—follow your own plan with complete autonomy."
+                else "No external pressure dominates your day — full responsibility rests entirely in your hands. Follow your own plan without waiting for dramatic signs."
             )
             resolved = ResolvedInterpretation(
                 id=interp_id,
@@ -872,7 +960,7 @@ class InterpretationEngine:
                 language=locale,
                 context="daily_energy",
                 locale=locale,
-                tone=tone or "witty",
+                tone=tone or "jester",
                 source="rule_engine",
             )
 

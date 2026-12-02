@@ -275,19 +275,19 @@ DAILY_ENERGY_ARCHETYPES = [
 ]
 
 DAILY_ENERGY_EXPLANATIONS_KA: dict[str, str] = {
-    "confidence": "დღევანდელი ენერგია მოქმედებისა და ინიციატივის ზონას აძლიერებს. ნუ დაელოდები იდეალურ მომენტს — გადადგი პირველი ნაბიჯი, ოღონდ სხვების მოსმენასაც დაუთმე სივრცე.",
-    "clarity": "მშრალი ლოგიკა და სტრატეგიული მოთმინება დღის მთავარი რესურსია. გადახედე შეთანხმებებს და გაასუფთავე სამუშაო მაგიდა — მკაფიო გეგმა ზედმეტ შფოთვას გააქრობს.",
-    "vitality": "ფიზიკური და მენტალური ენერგია პიკზეა. მიმართე ეს ძალა კონკრეტულ შედეგზე, რათა იმპულსი უაზრო კამათში არ დაიხარჯოს.",
-    "creativity": "ჩვეული შაბლონები დღეს არ მუშაობს. ენდე ინტუიციას და გააკეთე ის, რაც რუტინაში არ ჯდება — ახალი პერსპექტივა მოულოდნელ გადახვევაშია.",
-    "communication": "პირდაპირი დიალოგისა და მოლაპარაკებების დროა. თქვი სათქმელი მკაფიოდ და ლაკონიურად, ზედმეტი გაპრანჭვის გარეშე.",
-    "social": "ურთიერთობები და სოციალური კავშირები დღეს ბუნებრივად ლაგდება. გაატარე დრო მათთან, ვისთანაც ბუნებრივი ხარ.",
-    "introspection": "დროებითი შენელება და შინაგანი სივრცის მოწესრიგება. შეამცირე სოციალური ხმაური და მიეცი თავს ფიქრების დალაგების უფლება.",
-    "curiosity": "გონება ღიაა ახალი ცოდნისა და ექსპერიმენტებისთვის. დასვი კითხვები და გამოიკვლიე დეტალები, რომლებიც აქამდე გამოგრჩა.",
-    "discipline": "სისტემური შრომა და დაწყებული საქმეების ბოლომდე მიყვანა. დღეს შედეგს მოთმინება და თანმიმდევრულობა განსაზღვრავს.",
-    "receptivity": "ემოციური მგრძნობელობა მომატებულია. ნუ აიღებ საკუთარ თავზე სხვების განწყობას — შეინარჩუნე პირადი საზღვრები.",
-    "restlessness": "მოუსვენრობა და ცვლილებების სურვილი. მიეცი ენერგიას ფიზიკური გამოსავალი და თავი შეიკავე ნაჩქარევი გადაწყვეტილებებისგან.",
-    "focus": "ყურადღების გაფანტვის მაღალი ალბათობა. გამორთე შეტყობინებები, აირჩიე ერთი პრიორიტეტი და ბოლომდე მიიყვანე.",
-    "neutral": "ფონი მშვიდი და სტაბილურია. საუკეთესო დროა ჩვეულ ტემპში სამუშაოდ ყოველგვარი ზედმეტი დრამის გარეშე.",
+    "confidence": "დღევანდელი ფონი ამბიციასა და სწრაფ გადაწყვეტილებებს აძლიერებს — მთავარია, თავდაჯერებულობა ბრმა სიჯიუტეში არ გადაგეზარდოს და სხვებსაც დაუტოვო საარსებო სივრცე.",
+    "clarity": "ემოციური ნისლი იწმინდება და წინ ცივი ანგარიში გამოდის — საუკეთესო მომენტია გადადებული ვალდებულებებისა და პირობების ზედმეტი ლირიკის გარეშე მოსაწესრიგებლად.",
+    "vitality": "ფიზიკური და გონებრივი ტონუსი ჩვეულზე მაღალია — მიაბი ეს ენერგია ერთ რთულ შედეგს, თორემ საღამომდე ათ სხვადასხვა ხმაურიან წვრილმანში გაგეფანტება.",
+    "creativity": "სტანდარტული შაბლონები დღეს აღარ მუშაობს — გაბედე ჩარჩოდან გასვლა, ოღონდ შემოქმედებით თავისუფლებას ჩვეულებრივი უპასუხისმგებლობის გასამართლებლად ნუ გამოიყენებ.",
+    "communication": "სიტყვას დღეს ორმაგი სიმწვავე აქვს — პირდაპირი საუბარი გაჭიანურებულ გაუგებრობას წამში გაჭრის, თუ მოსმენას კამათის მოგებას არ ანაცვალებ.",
+    "social": "ადამიანებთან კონტაქტი დღეს უჩვეულოდ მარტივად ეწყობა — გამოიყენე ეს მომხიბვლელობა რეალური კავშირებისთვის და არა ყველასთვის თავის მოსაწონებლად.",
+    "introspection": "ზედაპირული სოციალური თამაშების რესურსი ამოწურულია — შეამცირე ხმაური, ჩამოიშორე ფუჭი კონტაქტები და გულწრფელად გადახედე საკუთარ მოტივებს.",
+    "curiosity": "გონება სიახლეებსა და სწრაფ გადახვევებს ითხოვს — მოსინჯე ახალი მიდგომა, ოღონდ მოწყენილობის პირველივე წუთზე ძველ საქმეებს ნუ გადაყრი.",
+    "discipline": "დღეს მხოლოდ ცივი თანმიმდევრულობა და შესრულებული სამუშაო ფასობს — მოიხსენი წამებულის მანტია, გადაანაწილე ტვირთი და მიიყვანე დაწყებული ბოლომდე.",
+    "receptivity": "გარემოს განწყობების მიმართ მგრძნობელობა გამძაფრებულია — ნუ იქცევი სხვისი დრამების შემგროვებლად, დროულად გაავლე პირადი საზღვარი და დაწიე ტემპი.",
+    "restlessness": "შინაგანი მოუსვენრობა სწრაფ გამოსავალს ეძებს — მიეცი ადრენალინს ფიზიკური ან სამუშაო გასაქანი, სანამ ნაჩქარევი რეაქციით ზედმეტ კონფლიქტს შექმნი.",
+    "focus": "ყურადღების გაფანტვის რისკი პიკზეა — ჩააქრე ხმაურიანი შეტყობინებები, შეკვეცე სია ერთ მთავარ ამოცანამდე და ნუ აურევ ფორიაქს პროდუქტიულობაში.",
+    "neutral": "გარედან არანაირი დამატებითი წნეხი არ მოქმედებს — შეწყვიტე საგანგებო ნიშნების ლოდინი და მშვიდი თანმიმდევრულობით მიხედე მიმდინარე საქმეებს.",
 }
 
 DEFAULT_DEMO_USER_ID = uuid.UUID("26098ac8-f8f0-4cd3-9bbb-78dc8467ba07")
@@ -432,11 +432,18 @@ async def get_daily_energy_interpretation(
     if effective_energy_type in [None, "", "auto"]:
         effective_energy_type = "confidence"
 
+    transit_variant_key: str | None = None
+    if primary_transit:
+        phase_part = "applying" if primary_transit.get("is_applying") else "separating"
+        nature_part = "hard" if primary_transit.get("aspect_type") in ("square", "opposition") else "soft"
+        transit_variant_key = f"{nature_part}_{phase_part}"
+
     resolved = interpretation_engine.resolve_daily_energy(
         energy_type=effective_energy_type,
         locale=locale,
         tone=tone,
         seed=seed,
+        variant_key=transit_variant_key,
     )
     if not resolved:
         resolved = interpretation_engine.resolve_daily_energy(
@@ -444,6 +451,7 @@ async def get_daily_energy_interpretation(
             locale=locale,
             tone=tone,
             seed=seed,
+            variant_key=transit_variant_key,
         )
 
     contract = interpretation_engine.get_contract(resolved.id) if resolved else None
@@ -472,7 +480,7 @@ async def get_daily_energy_interpretation(
         "detection_mode": detection_mode,
         "explanation": DAILY_ENERGY_EXPLANATIONS_KA.get(
             effective_energy_type,
-            "ეს გზავნილი ასახავს შენი მიმდინარე კოსმიური ამინდის ხასიათს. გამოიყენე ეს ენერგია გაცნობიერებულად — ნუ შეებრძოლები იმას, რაც დღეს ისედაც ზედაპირზე ტივტივებს.",
+            DAILY_ENERGY_EXPLANATIONS_KA["neutral"],
         ),
         "do": guidance["do"],
         "dont": guidance["dont"],
@@ -605,7 +613,17 @@ async def get_weekly_energy_interpretation(
             )
         _WEEKLY_CACHE[cache_key] = weekly_result
 
-    content = get_weekly_energy_content(weekly_result.active_archetype)
+    weekly_is_applying = (
+        weekly_result.dominant_transit.is_applying_start
+        if weekly_result.dominant_transit is not None
+        else None
+    )
+    weekly_seed = f"{current_user.id if current_user else 'guest'}:{iso_year}:{iso_week}"
+    content = get_weekly_energy_content(
+        weekly_result.active_archetype,
+        is_applying=weekly_is_applying,
+        seed=weekly_seed,
+    )
 
     preview_payload = {
         "archetype_id": weekly_result.active_archetype,

@@ -401,7 +401,7 @@ async def test_interpretations_api_flow():
         assert res.status_code == 200
         detail = res.json()
         assert detail["contract"]["interpretation_id"] == "relationship.attraction.strong_chemistry.v1"
-        assert detail["resolved"]["content_status"] == "ai_draft"
+        assert detail["resolved"]["content_status"] in ("ai_draft", "approved")
 
         # 3. Security check: regular user CANNOT update copywriter copy (403 Forbidden)
         new_copy = "ახალი, ოფიციალურად დამტკიცებული კოპირაითი."

@@ -89,8 +89,9 @@ async def test_daily_energy_api_returns_curated_content():
 
         assert data["archetype"] == "clarity"
         assert data["label"] == "სტრატეგიული სიცხადე"
-        assert len(data["interpretation"]["text"]) > 0
-        assert "მშრალი ფაქტები" in data["interpretation"]["text"]
+        assert data["interpretation"]["id"] == "daily_energy.clarity.strategic_patience.v1"
+        assert data["interpretation"]["content_status"] == "approved"
+        assert len(data["interpretation"]["text"]) >= 140
         assert len(data["explanation"]) > 0
         assert len(data["do"]) == 3
         assert len(data["dont"]) == 3

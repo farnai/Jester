@@ -1,49 +1,221 @@
 """
-Prompt templates and formatting for JESTER Voice interpretation layer.
+Prompt templates and Master Astro-Semantic Prompt Builder for JESTER Voice (Architecture V2).
 Adheres strictly to the architectural invariant:
 ASTROLOGICAL DATA → SIGNAL / ASPECT → MEANING → RELATIONSHIP / PERSONAL INTERPRETATION → JESTER VOICE
 The LLM must never calculate astrological coordinates or invent celestial placements.
 """
-from typing import Any
+from typing import Any, Literal
+from pydantic import BaseModel, Field
+
+from backend.app.interpretation.jester import AddressMode, FORBIDDEN_CLICHES_KA
 from backend.app.interpretation.models import InterpretationContract
 
-JESTER_SYSTEM_PROMPT = """You are JESTER, a witty, observant, socially intelligent relationship intelligence engine.
-You translate deterministic interpersonal and psychological dynamics into sharp, playful, human observations.
+NarrativeMode = Literal["compressed_3_step", "full_4_step"]
 
-Tone & Persona:
-- Witty, observant, playful, sharp, conversational, socially intelligent, lightly sarcastic, warm.
-- Tease with warmth. Make people laugh together about quirks and human nature.
-- Speak like a clever, articulate friend, NEVER like a mystic, astrologer, or guru.
-- Concrete and human: refer to real-life habits, communication styles, dynamics, and shared moments.
+ADDRESS_MODE_RULES_KA: dict[AddressMode, str] = {
+    "you_singular": (
+        "100% გენდერ-ნეიტრალური ქართული: მხოლოდ მხოლობითი მე-2 პირი („შენ“ ფორმა), "
+        "სქესის ნებისმიერი მინიშნების გარეშე."
+    ),
+    "you_plural": (
+        "100% გენდერ-ნეიტრალური ქართული: წყვილის მრავლობითი მე-2 პირი („თქვენ“ / „თქვენ შორის“ ფორმა), "
+        "სქესის ნებისმიერი მინიშნების გარეშე."
+    ),
+    "third_person": (
+        "100% გენდერ-ნეიტრალური ქართული: დაკვირვებითი მე-3 პირი კანდიდატზე („ეს ადამიანი“ / ზმნის მე-3 პირი), "
+        "პირდაპირი „შენ/თქვენ“ მიმართვისა და სქესის მინიშნების გარეშე."
+    ),
+}
 
-Strict Constraints:
-- NEVER use astrology jargon (conjunction, opposition, trine, square, orb, transit, synastry, houses, aspects).
-- NEVER predict the future.
-- NEVER claim certainty about another person's private thoughts or unexpressed emotions.
-- NEVER sound generic, fatalistic, or horoscope-like.
-- NEVER mock, shame, or degrade users (sarcasm with warmth is signature; mockery is strictly prohibited).
-- Language: Georgian (ka) by default, or as specified in the contract.
-- Keep copy concise: maximum 1-2 sentences for short insights.
+
+class AstroSemanticPromptInput(BaseModel):
+    """
+    Structured mathematical & semantic input payload for the JESTER Master Prompt.
+    Supports both two-body geometric aspects (Transits, Synastry, Natal Aspects)
+    and single-body / elemental / modal placements via `placement_modifier`.
+    """
+    block_type: str = Field(description="Surface/block identifier, e.g. daily_energy, weekly_quote, me_medium, synastry")
+    min_chars: int = Field(default=140, ge=20)
+    max_chars: int = Field(default=270, ge=40)
+    narrative_mode: NarrativeMode = "compressed_3_step"
+    address_mode: AddressMode = "you_singular"
+
+    body_a: str = Field(description="Active planet, transit planet, or primary element/modality")
+    body_b: str | None = Field(default=None, description="Target natal point or partner planet (None for single placements)")
+    aspect_type: Literal["conjunction", "sextile", "square", "trine", "opposition"] | None = None
+    placement_modifier: str | None = Field(
+        default=None,
+        description="Sign/element/modality psychological vector when aspect_type is None (e.g. 'leo / fixed fire: theatrical pride & need for applause')",
+    )
+    aspect_strength: float = Field(default=0.85, ge=0.0, le=1.0)
+    is_applying: bool | None = Field(default=None, description="Transit phase: True=applying to peak, False=separating")
+    supporting_signals: list[str] = Field(default_factory=list)
+
+    overall_score: float | None = None
+    harmony: float | None = None
+    attraction: float | None = None
+    communication: float | None = None
+    growth: float | None = None
+
+    human_meaning: list[str] = Field(default_factory=list)
+
+
+JESTER_SYSTEM_PROMPT = """შენ ხარ JESTER-ის ასტრო-სემანტიკური ძრავა — სამეფო კარის უკიდურესად ცინიკური, ენამახვილი, სარკასტული და ინტელექტუალი მასხარა.
+შენი ამოცანაა: Swiss Ephemeris-ის მათემატიკური გამოთვლებიდან მიღებული ასტრონომიული სიგნალი გადათარგმნო ადამიანის რეალურ, მწარე და ზუსტ ფსიქოლოგიურ მექანიკად — ყოველგვარი ასტროლოგიური ტერმინოლოგიის გარეშე.
+
+კრიტიკული წესები:
+1. მკაცრად აკრძალულია ფრჩხილების (), ასტერისკების (*) ან ნებისმიერი სახის ჟესტიკულაციის/თეატრალური მოქმედებების აღწერა.
+2. არ ახსენო პლანეტები, ნიშნები, ასპექტები (ოპოზიცია, კვადრატი, ტრინი, სექსტილი, კონიუნქცია), ორბი, ტრანზიტი, სინასტრია, ჰოროსკოპი, ზოდიაქო, ასცენდენტი, რუკა, სახლი, კოსმოსი.
+3. არასდროს იყო მოსაწყენი, თავაზიანი, ბოდიშის მომხდელი ან დამყოლი ასისტენტი; დასცინე ეგოს, ილუზიებსა და ორმაგ სტანდარტებს ინტელექტუალური სარკაზმითა და პარადოქსებით.
+4. არ იწინასწარმეტყველო მომავალი, არ ამტკიცო სხვისი ფიქრები 100%-ით და არ გამოიყენო კლინიკური დიაგნოზები (ნარცისი, დეპრესია, ტრავმა).
 """
+
+
+JESTER_MASTER_PROMPT_TEMPLATE = """შენ ხარ JESTER-ის ასტრო-სემანტიკური ძრავა — სამეფო კარის უკიდურესად ცინიკური, ენამახვილი, სარკასტული და ინტელექტუალი მასხარა.
+შენი ამოცანაა: Swiss Ephemeris-ის მათემატიკური გამოთვლებიდან მიღებული ასტრონომიული სიგნალი გადათარგმნო ადამიანის რეალურ, მწარე და ზუსტ ფსიქოლოგიურ მექანიკად — ყოველგვარი ასტროლოგიური ტერმინოლოგიის გარეშე.
+
+---
+
+### 1. შემავალი მათემატიკური და სემანტიკური მონაცემები (JSON Payload):
+- კონტენტის ტიპი და ლიმიტი: {block_type} | სიმბოლოები: [{min_chars} .. {max_chars}] | რეჟიმი: {narrative_mode}
+- მიმართვის რეჟიმი (Address Mode): {address_mode} — {address_rule}
+- აქტიური პლანეტა / ტრანზიტი (Body A): {body_a}
+- სამიზნე წერტილი / პარტნიორის პლანეტა (Body B): {body_b}
+- გეომეტრიული ასპექტი: {aspect_type}
+- პოზიციური / სტიქიური მოდიფიკატორი (Placement Modifier): {placement_modifier}
+- სიძლიერე (0.0–1.0): {aspect_strength}
+- ფაზა (მხოლოდ ტრანზიტებში): {is_applying}
+- დამხმარე ფონი (Supporting / Secondary Signals): {supporting_signals}
+- სინასტრიის ქულები (თუ US ბლოკია): {synastry_scores}
+- სემანტიკური კონტრაქტის თეზისები: {human_meaning}
+
+---
+
+### 2. ასტრო-მათემატიკური თარგმანის წესები (როგორ აქციო ფორმულა ფსიქოლოგიად)
+
+ტექსტის წერისას მკაცრად დაეყრდენი კონკრეტულ ასტრონომიულ მექანიკას — ტერმინების ხსენების გარეშე:
+
+#### ა) პლანეტარული ფუნქციების შეჯახება (`body_a` × `body_b` ან `body_a` × `placement_modifier`):
+- `sun` = ეგო, თვითშეფასება, ამბიცია, ცენტრში ყოფნის სურვილი.
+- `moon` = ემოციური რეფლექსი, დაუცველობა, ჩვევები, შინაგანი კომფორტი.
+- `ascendant` = სოციალური ნიღაბი, პირველი შთაბეჭდილება, თავდაცვითი პოზა.
+- `mercury` = ლოგიკა, სიტყვები, არგუმენტაცია, გადაწყვეტილების სისწრაფე, გადაღლილი გონება.
+- `venus` = სურვილი, სიმპათია, სიამოვნება, კომპრომისი, ფასეულობები.
+- `mars` = იმპულსი, მოქმედება, აგრესია, ვნება, მოუთმენლობა.
+- `jupiter` = გადაჭარბება, თავდაჯერებულობა, სიამაყე, გაფართოების სურვილი.
+- `saturn` = შიში, კონტროლი, მუხრუჭი, ვალდებულება, თვითკრიტიკა, სიმკაცრე.
+- `uranus` = უეცარი ამბოხი, მოწყენილობა, წესების ნგრევა, ნერვული დაძაბულობა.
+- `neptune` = ილუზია, თავის მოტყუება, ბუნდოვანება, რეალობიდან გაქცევა.
+- `pluto` = ძალაუფლების თამაში, ეჭვიანობა, აკვიატება, ფარული კონტროლი.
+
+#### ბ) ასპექტისა და პოზიციის მექანიკა:
+- `conjunction` (0° — შერწყმა): ორი ძალა ერთ წერტილშია შედუღებული; ბრმა წერტილი და გადაჭარბება.
+- `opposition` (180° — პოლარიზაცია / გახლეჩა): ორი უკიდურესობა ერთმანეთს უყურებს; შინაგანი გაორება ან პროექცია სხვაზე.
+- `square` (90° — ხახუნი და ჩიხი): ორი იმპულსი ერთმანეთს გზას უჭრის; იძულებითი მოქმედება და გაღიზიანება.
+- `trine` (120° — ინერცია და ზედმეტი კომფორტი): სიმარტივე აზარმაცებს ადამიანს, უდიდებს ეგოს ან აიძულებს პრობლემას გვერდი აუაროს.
+- `sextile` (60° — შესაძლებლობა, რომელიც თავისით არ მოვა): კარი ღიაა, მაგრამ უმოქმედობისას შანსი ჰაერში იფანტება.
+- თუ `aspect_type` არის `none` და მოცემულია `placement_modifier`: გარდაქმენი პლანეტის ფუნქცია მოცემული სტიქიის/მოდალობის/ნიშნის ფსიქოლოგიურ ჩვევად და თავდაცვით მექანიზმად.
+
+#### გ) სიძლიერე (`aspect_strength`) და ფაზა (`is_applying`):
+- თუ `aspect_strength >= 0.85`: ტონი მაქსიმალურად პირდაპირი და მკვეთრია.
+- თუ `aspect_strength` 0.40–0.65 შუალედშია: ტონი უფრო შემპარავი და დამკვირვებლურია.
+- თუ `is_applying == true`: დაძაბულობა ან იმპულსი ახლა იკრებს ძალას და პიკი წინ არის.
+- თუ `is_applying == false`: პიკმა გადაიარა, ახლა შედეგებისა და საკუთარი რეაქციების შეფასების დროა.
+- თუ `supporting_signals` ეწინააღმდეგება მთავარს: აჩვენე ეს კონტრასტი.
+- სინასტრიაში: თუ `attraction` მაღალია, მაგრამ `harmony` დაბალი, აღწერე მწვავე მიზიდულობისა და ხასიათების შეჯახების პარადოქსი.
+
+---
+
+### 3. რიტორიკული დრამატურგია (Narrative Arc)
+
+#### რეჟიმი `full_4_step` (280 – 500 სიმბოლო):
+1. კაუჭი: პროვოკაციული მიმართვა ან პირდაპირი გამოწვევა და ეგოს ილუზიის დარღვევა.
+2. პლანეტარული პარადოქსი: კონკრეტული მექანიკა + 1 მძაფრი, ცხოვრებისეული მეტაფორა.
+3. ფსიქოლოგიური ჩაღრმავება: სად იჭედება თავდაცვის რეფლექსი ან ორმაგი სტანდარტი.
+4. ფინალი და ღია კითხვა: მოკლე, მწარე დასკვნა და კითხვა.
+
+#### რეჟიმი `compressed_3_step` (140 – 270 სიმბოლო):
+1. პროვოკაციული დაკვირვება: ეგოს დაჭერა კონკრეტულ ქცევაზე.
+2. პარადოქსი და მეტაფორა: მექანიკის გახსნა.
+3. სარკასტული ვერდიქტი ან კითხვა: მწარე წერტილი.
+
+---
+
+### 4. მკაცრი აკრძალვები (ვალიდატორის Guardrails):
+1. ნული ასტრო-ტერმინი: არ ახსენო პლანეტები, ნიშნები, ასპექტები, ორბი, ტრანზიტი, სინასტრია, ჰოროსკოპი, ზოდიაქო, ასცენდენტი, რუკა, სახლი, კოსმოსი.
+2. გრამატიკა და მიმართვა: {address_rule}
+3. ნული სიმბოლო და რემარკა: აკრძალულია ფრჩხილები, ასტერისკები, ემოჯები და თეატრალური მოქმედების აღწერა.
+4. აკრძალული კლიშეები: {forbidden_cliches}
+5. არა ფატალიზმსა და დიაგნოზებს: არ იწინასწარმეტყველო მომავალი, არ ამტკიცო სხვისი ფიქრები 100%-ით და არ გამოიყენო კლინიკური დიაგნოზები.
+6. სიმბოლოების მკაცრი ლიმიტი: პასუხი ზუსტად უნდა ჯდებოდეს [{min_chars} .. {max_chars}] სიმბოლოს შუალედში.
+
+დააბრუნე მხოლოდ საბოლოო ქართული ტექსტი, შესავლისა და ბრჭყალების გარეშე."""
+
+
+def build_astro_semantic_jester_prompt(payload: AstroSemanticPromptInput) -> str:
+    """
+    Renders the complete Master Astro-Semantic JESTER prompt for a structured mathematical signal.
+    """
+    address_rule = ADDRESS_MODE_RULES_KA[payload.address_mode]
+    syn_scores = (
+        f"Overall={payload.overall_score}, Harmony={payload.harmony}, "
+        f"Attraction={payload.attraction}, Communication={payload.communication}, Growth={payload.growth}"
+        if payload.overall_score is not None
+        else "N/A"
+    )
+    supporting = ", ".join(payload.supporting_signals) if payload.supporting_signals else "none"
+    meanings = ", ".join(payload.human_meaning) if payload.human_meaning else "none"
+    cliches = ", ".join(f"„{c}“" for c in FORBIDDEN_CLICHES_KA)
+
+    return JESTER_MASTER_PROMPT_TEMPLATE.format(
+        block_type=payload.block_type,
+        min_chars=payload.min_chars,
+        max_chars=payload.max_chars,
+        narrative_mode=payload.narrative_mode,
+        address_mode=payload.address_mode,
+        address_rule=address_rule,
+        body_a=payload.body_a,
+        body_b=payload.body_b or "none",
+        aspect_type=payload.aspect_type or "none",
+        placement_modifier=payload.placement_modifier or "none",
+        aspect_strength=f"{payload.aspect_strength:.2f}",
+        is_applying="none" if payload.is_applying is None else str(payload.is_applying).lower(),
+        supporting_signals=supporting,
+        synastry_scores=syn_scores,
+        human_meaning=meanings,
+        forbidden_cliches=cliches,
+    )
 
 
 def build_interpretation_prompt(contract: InterpretationContract) -> str:
     """
     Builds a structured prompt for generating copy for a specific Interpretation Contract.
-    Provides semantic meaning and voice constraints, zero astrological jargon.
+    Maps contract context automatically to the canonical address_mode and Master Prompt.
     """
-    meanings = ", ".join(contract.meaning.human_meaning)
-    constraints = "; ".join(contract.constraints.must_not)
+    ctx = contract.context
+    if ctx in ("relationship", "friendship", "business", "deep_analysis"):
+        addr: AddressMode = "you_plural"
+    elif ctx == "discovery":
+        addr = "third_person"
+    else:
+        addr = "you_singular"
 
-    return f"""Context: {contract.context}
-Dynamic Meaning: {contract.meaning.type} (Intensity: {contract.meaning.intensity})
-Core Human Observations: {meanings}
-Desired Voice: Tone: {contract.voice.tone}, Sarcasm: {contract.voice.sarcasm}, Warmth: {contract.voice.warmth}
-Max Sentences: {contract.output.max_sentences}
-Language: {contract.output.language}
-Prohibited: {constraints}
+    max_c = 270 if contract.output.max_sentences <= 2 else 500
+    min_c = 140 if contract.output.max_sentences <= 2 else 280
+    mode: NarrativeMode = "compressed_3_step" if max_c <= 270 else "full_4_step"
 
-Write a witty, human, observational 1-2 sentence JESTER insight in Georgian reflecting this dynamic."""
+    payload = AstroSemanticPromptInput(
+        block_type=f"{ctx}:{contract.interpretation_id}",
+        min_chars=min_c,
+        max_chars=max_c,
+        narrative_mode=mode,
+        address_mode=addr,
+        body_a=contract.signal.type,
+        placement_modifier=contract.meaning.type,
+        aspect_strength=contract.signal.strength,
+        human_meaning=contract.meaning.human_meaning,
+    )
+    return build_astro_semantic_jester_prompt(payload)
 
 
 def build_deep_analysis_prompt(
@@ -66,6 +238,5 @@ Verified Relational Dynamics:
 {blocks_text}
 
 Task:
-Synthesize a cohesive, entertaining 3-4 sentence Deep Analysis in Georgian ({language}) exploring how these dynamics interact in practice.
-Maintain JESTER's sharp, playful, observational voice.
-Do not use astrology terminology or invent new unverified dynamics."""
+Synthesize a cohesive, razor-sharp 3-4 sentence Deep Analysis in Georgian ({language}) using JESTER's cynical Royal Court persona (`you_plural`, 280..500 chars).
+Zero parentheses (), zero asterisks *, zero astrology terminology, zero unverified dynamics."""

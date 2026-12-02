@@ -1,80 +1,288 @@
 {
   "confidence": {
-    "do": ["First Moves", "Firm Stance", "Eye Contact"],
-    "dont": ["Steamrolling", "Overreach", "Showboating"],
-    "do_ka": ["პირველი ნაბიჯი", "მყარი პოზიცია", "მზერის გასწორება"],
-    "dont_ka": ["სხვების გადათელვა", "ზღვარს გადასვლა", "პოზიორობა"]
-  },
-  "restlessness": {
-    "do": ["Heavy Lifts", "Open Roads", "Fast Pacing"],
-    "dont": ["Bridge Burning", "Impulse Buys", "Short Fuses"],
-    "do_ka": ["ფიზიკური დატვირთვა", "ღია ჰორიზონტი", "სწრაფი ტემპი"],
-    "dont_ka": ["კავშირების გაწყვეტა", "იმპულსური ხარჯვა", "ადვილად აფეთქება"]
-  },
-  "discipline": {
-    "do": ["Checklists", "Firm Limits", "Deep Craft"],
-    "dont": ["Micromanagement", "Martyrdom", "Rigidity"],
-    "do_ka": ["ამოცანების სია", "მკაცრი ლიმიტები", "სიღრმისეული შრომა"],
-    "dont_ka": ["წვრილმანების კონტროლი", "წამებულის როლი", "სიხისტე"]
-  },
-  "vitality": {
-    "do": ["Big Strides", "Physical Drive", "Raw Momentum"],
-    "dont": ["Burnout Pace", "Overpromising", "Bravado"],
-    "do_ka": ["ფართო ნაბიჯები", "ფიზიკური მუხტი", "ცოცხალი იმპულსი"],
-    "dont_ka": ["ძალების გამოფიტვა", "ზედმეტი დაპირება", "ყალბი მამაცობა"]
-  },
-  "communication": {
-    "do": ["Phone Calls", "Voice Memos", "Direct Answers"],
-    "dont": ["Loose Lips", "Mixed Signals", "Overexplaining"],
-    "do_ka": ["სატელეფონო ზარი", "ხმოვანი შეტყობინებები", "პირდაპირი პასუხები"],
-    "dont_ka": ["ზედმეტის წამოცდენა", "ორაზროვანი სიგნალები", "ზედმეტი ახსნა"]
-  },
-  "curiosity": {
-    "do": ["Rabbit Holes", "Side Quests", "Naive Questions"],
-    "dont": ["Unfinished Tabs", "Cheap Gossip", "Distracted Drifting"],
-    "do_ka": ["ღრმა ძიება", "საინტერესო გადახვევები", "გულუბრყვილო კითხვები"],
-    "dont_ka": ["დაუხურავი ტაბები", "ზედაპირული ჭორები", "ყურადღების გაფანტვა"]
-  },
-  "focus": {
-    "do": ["Airplane Mode", "Single Tasking", "Clean Desks"],
-    "dont": ["Doomscrolling", "Open Loops", "Tunnel Vision"],
-    "do_ka": ["სამყაროსგან გათიშვა", "ერთზე ფოკუსი", "სუფთა მაგიდა"],
-    "dont_ka": ["უაზრო სქროლვა", "დაუმთავრებელი საქმეები", "ვიწრო ხედვა"]
+    "do_ka": [
+      "პირველი თამამი ნაბიჯი",
+      "საქმით დამტკიცება",
+      "პირდაპირი მოთხოვნა"
+    ],
+    "dont_ka": [
+      "სხვების გადათელვა",
+      "ნაადრევი ტრიუმფი",
+      "ბრმა სიჯიუტე"
+    ],
+    "do": [
+      "Bold First Move",
+      "Prove by Action",
+      "Direct Request"
+    ],
+    "dont": [
+      "Steamrolling Others",
+      "Premature Victory",
+      "Blind Stubbornness"
+    ]
   },
   "clarity": {
-    "do": ["Plain Facts", "Simple Words", "Hard Edits"],
-    "dont": ["Overthinking", "Cynicism", "Hair Splitting"],
-    "do_ka": ["მშრალი ფაქტები", "მარტივი სიტყვები", "მკაცრი რედაქტირება"],
-    "dont_ka": ["ზედმეტი ანალიზი", "ცინიზმი", "წვრილმანებზე ჩაძიება"]
+    "do_ka": [
+      "ცივი ანგარიში",
+      "ძველი ვალების დახურვა",
+      "პირობების გადამოწმება"
+    ],
+    "dont_ka": [
+      "საბაბების გამოგონება",
+      "წვრილმანების ჩხრეკა",
+      "ფილოსოფიური წუწუნი"
+    ],
+    "do": [
+      "Cold Calculation",
+      "Clear Old Backlog",
+      "Verify Terms"
+    ],
+    "dont": [
+      "Inventing Excuses",
+      "Nitpicking Details",
+      "Philosophical Whining"
+    ]
   },
-  "social": {
-    "do": ["Dinner Parties", "Warm Hugs", "Introductions"],
-    "dont": ["People Pleasing", "Empty Flattery", "Overstaying"],
-    "do_ka": ["მეგობრული ვახშამი", "თბილი ჩახუტება", "ხალხის დაკავშირება"],
-    "dont_ka": ["ყველას მაამებლობა", "ფუჭი ქათინაური", "სტუმრად შეყოვნება"]
+  "vitality": {
+    "do_ka": [
+      "რთული საქმის გატანა",
+      "ფიზიკური დახარჯვა",
+      "სწრაფი ტემპი"
+    ],
+    "dont_ka": [
+      "ძალების გადაფასება",
+      "უმიზნო ფორიაქი",
+      "ათი ფრონტის გახსნა"
+    ],
+    "do": [
+      "Push Hard Tasks",
+      "Physical Exertion",
+      "Brisk Tempo"
+    ],
+    "dont": [
+      "Overestimating Stamina",
+      "Aimless Hustle",
+      "Ten Open Fronts"
+    ]
   },
   "creativity": {
-    "do": ["Rough Drafts", "Waxing Poetic", "Abstract Play"],
-    "dont": ["Perfectionism", "Daydreaming", "Self Doubt"],
-    "do_ka": ["პირველი ჩანახატი", "მუზა შემოეყარა", "თავისუფალი თამაში"],
-    "dont_ka": ["პერფექციონიზმი", "უაზრო ოცნებები", "შინაგანი ეჭვი"]
+    "do_ka": [
+      "ჩარჩოდან გასვლა",
+      "თამამი ექსპერიმენტი",
+      "ჩანაფიქრის ხორცშესხმა"
+    ],
+    "dont_ka": [
+      "მუზის უსასრულო ლოდინი",
+      "ფანტაზიაში გაქცევა",
+      "ქაოსის გაფეტიშება"
+    ],
+    "do": [
+      "Break the Mold",
+      "Bold Experiment",
+      "Ship the Concept"
+    ],
+    "dont": [
+      "Waiting for Muse",
+      "Escapist Daydreaming",
+      "Romanticizing Chaos"
+    ]
+  },
+  "communication": {
+    "do_ka": [
+      "მოკლე და ზუსტი თეზისი",
+      "მოსაუბრის მოსმენა",
+      "ღია შეკითხვა"
+    ],
+    "dont_ka": [
+      "სიტყვის გაწყვეტინება",
+      "კამათი კამათისთვის",
+      "მწარე წამოცდენა"
+    ],
+    "do": [
+      "Short Sharp Point",
+      "Actually Listen",
+      "Direct Question"
+    ],
+    "dont": [
+      "Cutting People Off",
+      "Arguing for Sport",
+      "Reckless Snark"
+    ]
+  },
+  "social": {
+    "do_ka": [
+      "საჭირო კავშირის გაბმა",
+      "დროული დამშვიდობება",
+      "გულწრფელი ინტერესი"
+    ],
+    "dont_ka": [
+      "ყველას მაამებლობა",
+      "ყალბი ქათინაურები",
+      "მორიდებით დათანხმება"
+    ],
+    "do": [
+      "Meaningful Networking",
+      "Timely Exit",
+      "Genuine Curiosity"
+    ],
+    "dont": [
+      "People Pleasing",
+      "Hollow Flattery",
+      "Guilt-Driven Yes"
+    ]
   },
   "introspection": {
-    "do": ["Journaling", "Quiet Walks", "Inner Inventory"],
-    "dont": ["Brooding", "Projection", "Self Pity"],
-    "do_ka": ["დღიურის წერა", "მშვიდი სეირნობა", "ფიქრების დალაგება"],
-    "dont_ka": ["ჩაციკვლა", "შიშების პროექცია", "თვითსიბრალული"]
+    "do_ka": [
+      "ხმაურის გათიშვა",
+      "ზედმეტის ჩამოშორება",
+      "საკუთარ თავთან სიმართლე"
+    ],
+    "dont_ka": [
+      "ეჭვების ღეჭვა",
+      "ფარული თვალთვალი",
+      "წარსულის ქექვა"
+    ],
+    "do": [
+      "Mute the Noise",
+      "Cut Dead Weight",
+      "Self-Honesty"
+    ],
+    "dont": [
+      "Chewing Paranoia",
+      "Silent Spying",
+      "Digging Up Past"
+    ]
+  },
+  "curiosity": {
+    "do_ka": [
+      "ახალი ხერხის მოსინჯვა",
+      "უჩვეულო მარშრუტი",
+      "სწრაფი იმპროვიზაცია"
+    ],
+    "dont_ka": [
+      "დაწყებულის მიტოვება",
+      "მოწყენილობით ნგრევა",
+      "ზედაპირული ხტუნვა"
+    ],
+    "do": [
+      "Test New Approach",
+      "Unfamiliar Route",
+      "Quick Improvisation"
+    ],
+    "dont": [
+      "Ditching Halfway",
+      "Boredom Sabotage",
+      "Shallow Hopping"
+    ]
+  },
+  "discipline": {
+    "do_ka": [
+      "მშრალი სამუშაო რეჟიმი",
+      "ტვირთის გადანაწილება",
+      "საქმის ბოლომდე მიყვანა"
+    ],
+    "dont_ka": [
+      "წამებულის პოზა",
+      "ტოტალური მიკროკონტროლი",
+      "უაზრო თვითგვემა"
+    ],
+    "do": [
+      "Strict Execution",
+      "Delegate Load",
+      "Finish the Job"
+    ],
+    "dont": [
+      "Martyr Posture",
+      "Total Micromanagement",
+      "Harsh Self-Beating"
+    ]
   },
   "receptivity": {
-    "do": ["Open Ears", "Quiet Spaces", "Soft Pace"],
-    "dont": ["Sponging Moods", "Porous Boundaries", "Total Passivity"],
-    "do_ka": ["ყურადღებით მოსმენა", "მშვიდი სივრცე", "აუჩქარებელი ტემპი"],
-    "dont_ka": ["განწყობის შეწოვა", "მორღვეული საზღვრები", "სრული პასიურობა"]
+    "do_ka": [
+      "პირადი საზღვრის დაცვა",
+      "აუჩქარებელი ტემპი",
+      "კარის დროულად მიხურვა"
+    ],
+    "dont_ka": [
+      "უფასო ფსიქოლოგობა",
+      "სხვისი დრამის შეწოვა",
+      "ჩუმი გაბუტვა"
+    ],
+    "do": [
+      "Guard Boundaries",
+      "Unhurried Pace",
+      "Close the Door"
+    ],
+    "dont": [
+      "Unpaid Therapist Role",
+      "Absorbing Drama",
+      "Silent Sulking"
+    ]
+  },
+  "restlessness": {
+    "do_ka": [
+      "სპორტული განტვირთვა",
+      "ენერგიის საქმეში ჩადება",
+      "ათამდე დათვლა"
+    ],
+    "dont_ka": [
+      "ხიდების გადაწვა",
+      "იმპულსური ხარჯვა",
+      "უმიზეზო აფეთქება"
+    ],
+    "do": [
+      "Physical Burnoff",
+      "Channel the Surge",
+      "Count to Ten"
+    ],
+    "dont": [
+      "Burning Bridges",
+      "Impulse Spending",
+      "Pickless Fights"
+    ]
+  },
+  "focus": {
+    "do_ka": [
+      "ერთი საქმის დახურვა",
+      "შეტყობინებების დადუმება",
+      "სამუშაო სიის შეკვეცა"
+    ],
+    "dont_ka": [
+      "მოჩვენებითი საქმიანობა",
+      "ათი ტაბის გახსნა",
+      "უაზრო სქროლვა"
+    ],
+    "do": [
+      "Close One Task",
+      "Mute Notifications",
+      "Trim the List"
+    ],
+    "dont": [
+      "Fake Productivity",
+      "Ten Open Tabs",
+      "Mindless Scrolling"
+    ]
   },
   "neutral": {
-    "do": ["Natural Tempo", "Own Course", "Familiar Grooves"],
-    "dont": ["Waiting", "Inventing Drama", "Overreading Signs"],
-    "do_ka": ["ბუნებრივი ტემპი", "საკუთარი კურსი", "ნაცნობი კალაპოტი"],
-    "dont_ka": ["ფუჭი ლოდინი", "დრამის გამოგონება", "მინიშნებების ძებნა"]
+    "do_ka": [
+      "მშვიდი თანმიმდევრულობა",
+      "საკუთარი ტემპის დაჭერა",
+      "მიმდინარე საქმის მოლევა"
+    ],
+    "dont_ka": [
+      "ხელოვნური დრამა",
+      "სასწაულის ლოდინი",
+      "საბაბების ძებნა"
+    ],
+    "do": [
+      "Steady Consistency",
+      "Hold Your Pace",
+      "Clear Routine Work"
+    ],
+    "dont": [
+      "Manufactured Drama",
+      "Waiting for Miracles",
+      "Hunting Excuses"
+    ]
   }
 }

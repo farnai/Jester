@@ -1,10 +1,19 @@
 """
-Jester Voice Persona Guidelines & Jargon Enforcement Layer.
-Ensures consumer-facing copy remains witty, human, conversational, and free of astrological jargon.
+Jester Voice Persona Guidelines & Strict Guardrail Validator Layer.
+Enforces Royal Court Jester (სამეფო კარის მასხარა) literary & structural invariants:
+1. Zero astrology jargon, planet names, zodiac sign names, houses, or chart/map terms in prose.
+2. Zero parentheses (), asterisks *, emojis, or theatrical stage directions.
+3. Zero forbidden AI clichés and zero clinical/psychiatric labels.
+4. Explicit address_mode enforcement (you_singular | you_plural | third_person).
+5. Strict character range [min_chars .. max_chars] and DO/DON'T chip constraints (2-4 words, <=28 chars).
 """
+from dataclasses import dataclass, field
 import re
+from typing import Literal
 
-# Astrology terms strictly forbidden in consumer-facing copy
+AddressMode = Literal["you_singular", "you_plural", "third_person"]
+
+# Astrology terms strictly forbidden in consumer-facing copy (backward-compatible sets)
 FORBIDDEN_ASTROLOGY_JARGON_EN = {
     "conjunction",
     "opposition",
@@ -46,6 +55,130 @@ FORBIDDEN_ASTROLOGY_JARGON_KA = {
     "ასპექტი",
 }
 
+# Extended strict stems for V2 Royal Court Jester Master Prompt guardrails
+FORBIDDEN_STRICT_ASTRO_STEMS_KA = (
+    "კონიუნქცი",
+    "ოპოზიცი",
+    "ტრინ",
+    "კვადრატ",
+    "სექსტილ",
+    "სინასტრი",
+    "ტრანზიტ",
+    "პლაციდუს",
+    "ეფემერიდ",
+    "ნატალურ",
+    "ჰოროსკოპ",
+    "ასცენდენტ",
+    "ეკლიპტიკ",
+    "ასპექტ",
+    "ზოდიაქ",
+    "კოსმოს",
+    "კოსმიურ",
+    "პლანეტ",
+    "რეტროგრად",
+    "მერკურ",
+    "ვენერა",
+    "იუპიტერ",
+    "სატურნ",
+    "ნეპტუნ",
+    "პლუტონ",
+    "მშვილდოსან",
+    "მერწყულ",
+    "კირჩხიბ",
+)
+
+# Whole-word Georgian astrological terms (avoids false positives on ordinary root substrings)
+FORBIDDEN_STRICT_ASTRO_WORDS_KA = (
+    "მზე",
+    "მზის",
+    "მზეს",
+    "მთვარე",
+    "მთვარის",
+    "მთვარეს",
+    "მარსი",
+    "მარსის",
+    "მარსს",
+    "ურანი",
+    "ურანის",
+    "ვერძი",
+    "ვერძის",
+    "ვერძში",
+    "კურო",
+    "კუროს",
+    "კუროში",
+    "ტყუპები",
+    "ტყუპებში",
+    "ლომი",
+    "ლომში",
+    "ქალწული",
+    "ქალწულში",
+    "სასწორი",
+    "სასწორში",
+    "მორიელი",
+    "მორიელში",
+    "თხის რქა",
+    "თევზები",
+    "თევზებში",
+    "რუკა",
+    "რუკაში",
+    "რუკაზე",
+    "სახლი",
+    "სახლების",
+    "შეერთება",
+    "ორბი",
+    "ორბის",
+    "ორბით",
+)
+
+FORBIDDEN_CLICHES_KA = (
+    "ფაქტი ერთია",
+    "და ამას ვერაფერი შეცვლის",
+    "და ამას ვერანაირი",
+    "დღეს ცაზე",
+    "მიჰყევი გეგმას",
+    "მიჰყევი საკუთარ გეგმას",
+    "ყველაფერი კარგად იქნება",
+    "სამყარო გიგზავნის",
+    "ვარსკვლავები გირჩევენ",
+    "წარმოიდგინე სიტუაცია",
+    "კოსმიური ამინდ",
+    "ჩემო ბატონო",
+    "სულსწრაფო ბატონო",
+    "ქალბატონო",
+)
+
+FORBIDDEN_CLINICAL_TERMS_KA = (
+    "ნარცის",
+    "ბიპოლარულ",
+    "დეპრესი",
+    "ფსიქოპათ",
+    "სოციოპათ",
+    "ტრავმირებულ",
+    "ტრავმა",
+    "შიზოფრენ",
+)
+
+FORBIDDEN_STAGE_VERBS_KA = (
+    "იცინის",
+    "ოხრავს",
+    "თავს ხრის",
+    "თავს აქნევს",
+    "თვალს უკრავს",
+    "ტაშს უკრავს",
+    "იღიმის",
+)
+
+_EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+_GEORGIAN_WORD_BOUNDARY_FMT = r"(?<![ა-ჰ]){word}(?![ა-ჰ])"
+
+
+@dataclass(frozen=True)
+class JesterValidationResult:
+    is_valid: bool
+    char_count: int
+    word_count: int
+    violations: list[str] = field(default_factory=list)
+
 
 def find_astrology_jargon(text: str) -> list[str]:
     """
@@ -59,13 +192,15 @@ def find_astrology_jargon(text: str) -> list[str]:
     text_lower = text.lower()
 
     for term in FORBIDDEN_ASTROLOGY_JARGON_EN:
-        # Match whole word boundaries where possible
         pattern = r"\b" + re.escape(term) + r"\b"
         if re.search(pattern, text_lower):
             detected.append(term)
 
     for term in FORBIDDEN_ASTROLOGY_JARGON_KA:
-        if term.lower() in text_lower:
+        if term == "ორბი":
+            if re.search(r"(?<![ა-ჰ])ორბ(?:ი|ის|ით|ს)?(?![ა-ჰ])", text_lower):
+                detected.append(term)
+        elif term.lower() in text_lower:
             detected.append(term)
 
     return detected
@@ -87,13 +222,193 @@ def assert_no_jargon(text: str) -> None:
         raise ValueError(f"Prohibited astrology jargon detected in copy: {', '.join(found)}")
 
 
+def find_strict_astro_terms(text: str) -> list[str]:
+    """
+    Full V2 scanner catching astrological jargon, planet names, zodiac signs, and chart/house terms.
+    """
+    found = list(find_astrology_jargon(text))
+    low = text.lower()
+
+    for stem in FORBIDDEN_STRICT_ASTRO_STEMS_KA:
+        if stem in low and stem not in found:
+            found.append(stem)
+
+    for word in FORBIDDEN_STRICT_ASTRO_WORDS_KA:
+        pat = _GEORGIAN_WORD_BOUNDARY_FMT.format(word=re.escape(word))
+        if re.search(pat, low) and word not in found:
+            found.append(word)
+
+    return found
+
+
+def validate_address_mode(text: str, address_mode: AddressMode) -> list[str]:
+    """
+    Validates Georgian grammatical address consistency:
+    - you_singular: forbids 2nd-person plural pronouns/honorifics ('თქვენ', 'თქვენი', 'თქვენო')
+    - you_plural: forbids 2nd-person singular pronouns ('შენ', 'შენი', 'შენს')
+    - third_person: forbids both 2nd-person singular and plural direct pronouns
+    """
+    violations: list[str] = []
+    low = text.lower()
+
+    singular_pronouns = ("შენ", "შენი", "შენს", "შენგან", "შენთვის", "შენში")
+    plural_pronouns = ("თქვენ", "თქვენი", "თქვენს", "თქვენო", "თქვენგან", "თქვენთვის")
+
+    if address_mode == "you_singular":
+        for p in plural_pronouns:
+            if re.search(_GEORGIAN_WORD_BOUNDARY_FMT.format(word=re.escape(p)), low):
+                violations.append(f"address_mode(you_singular) violation: '{p}'")
+    elif address_mode == "you_plural":
+        for s in singular_pronouns:
+            if re.search(_GEORGIAN_WORD_BOUNDARY_FMT.format(word=re.escape(s)), low):
+                violations.append(f"address_mode(you_plural) violation: '{s}'")
+    elif address_mode == "third_person":
+        for pron in singular_pronouns + plural_pronouns:
+            if re.search(_GEORGIAN_WORD_BOUNDARY_FMT.format(word=re.escape(pron)), low):
+                violations.append(f"address_mode(third_person) violation: '{pron}'")
+
+    return violations
+
+
+def validate_jester_copy(
+    text: str,
+    *,
+    min_chars: int = 140,
+    max_chars: int = 270,
+    address_mode: AddressMode = "you_singular",
+    check_strict_astro: bool = True,
+) -> JesterValidationResult:
+    """
+    Runs the complete V2 Royal Court Jester automated quality gate on a Georgian copy block.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return JesterValidationResult(
+            is_valid=False,
+            char_count=0,
+            word_count=0,
+            violations=["empty_text"],
+        )
+
+    clean = text.strip()
+    char_count = len(clean)
+    word_count = len(clean.split())
+    violations: list[str] = []
+
+    # 1. Character bounds
+    if char_count < min_chars or char_count > max_chars:
+        violations.append(f"char_bounds({char_count} not in [{min_chars}..{max_chars}])")
+
+    # 2. Forbidden symbols & stage directions
+    for sym in ("(", ")", "*"):
+        if sym in clean:
+            violations.append(f"forbidden_symbol('{sym}')")
+    if _EMOJI_RE.search(clean):
+        violations.append("forbidden_emoji")
+    low = clean.lower()
+    for sv in FORBIDDEN_STAGE_VERBS_KA:
+        if re.search(_GEORGIAN_WORD_BOUNDARY_FMT.format(word=re.escape(sv)), low):
+            violations.append(f"stage_direction('{sv}')")
+
+    # 3. Astrological jargon & planet/sign names
+    astro_hits = find_strict_astro_terms(clean) if check_strict_astro else find_astrology_jargon(clean)
+    for hit in astro_hits:
+        violations.append(f"astro_jargon('{hit}')")
+
+    # 4. Forbidden clichés
+    for cliche in FORBIDDEN_CLICHES_KA:
+        if cliche in low:
+            violations.append(f"forbidden_cliche('{cliche}')")
+
+    # 5. Clinical / psychiatric labels
+    for clin in FORBIDDEN_CLINICAL_TERMS_KA:
+        if clin in low:
+            violations.append(f"clinical_label('{clin}')")
+
+    # 6. Address mode check
+    violations.extend(validate_address_mode(clean, address_mode))
+
+    return JesterValidationResult(
+        is_valid=len(violations) == 0,
+        char_count=char_count,
+        word_count=word_count,
+        violations=violations,
+    )
+
+
+def assert_valid_jester_copy(
+    text: str,
+    *,
+    min_chars: int = 140,
+    max_chars: int = 270,
+    address_mode: AddressMode = "you_singular",
+    check_strict_astro: bool = True,
+) -> JesterValidationResult:
+    """
+    Asserts that `text` passes all V2 Royal Court Jester guardrails or raises ValueError.
+    """
+    res = validate_jester_copy(
+        text,
+        min_chars=min_chars,
+        max_chars=max_chars,
+        address_mode=address_mode,
+        check_strict_astro=check_strict_astro,
+    )
+    if not res.is_valid:
+        raise ValueError(f"Jester copy failed guardrails ({'; '.join(res.violations)}): {text}")
+    return res
+
+
+def validate_dodont_chip(
+    chip: str,
+    *,
+    min_words: int = 2,
+    max_words: int = 4,
+    max_chars: int = 28,
+) -> JesterValidationResult:
+    """
+    Validates a Daily Energy DO / DON'T micro-action chip:
+    - 2 to 4 words
+    - <= 28 characters (fits 2-column mobile grid cleanly)
+    - Zero forbidden symbols, emojis, clichés, or astrological jargon
+    """
+    if not isinstance(chip, str) or not chip.strip():
+        return JesterValidationResult(False, 0, 0, ["empty_chip"])
+
+    clean = chip.strip()
+    char_count = len(clean)
+    words = clean.split()
+    word_count = len(words)
+    violations: list[str] = []
+
+    if word_count < min_words or word_count > max_words:
+        violations.append(f"chip_words({word_count} not in [{min_words}..{max_words}])")
+    if char_count > max_chars:
+        violations.append(f"chip_chars({char_count} > {max_chars})")
+
+    for sym in ("(", ")", "*"):
+        if sym in clean:
+            violations.append(f"forbidden_symbol('{sym}')")
+    if _EMOJI_RE.search(clean):
+        violations.append("forbidden_emoji")
+
+    for hit in find_strict_astro_terms(clean):
+        violations.append(f"astro_jargon('{hit}')")
+
+    return JesterValidationResult(
+        is_valid=len(violations) == 0,
+        char_count=char_count,
+        word_count=word_count,
+        violations=violations,
+    )
+
+
 class JesterVoicePersona:
     """
     Jester Brand Voice Constants & Guidelines.
     """
     NAME = "JESTER"
-    TONE = "smart_warm_ironic"
-    HUMOR_MODE = "observational_witty"
-    MAX_SENTENCES = 2
+    TONE = "royal_court_cynical_ironic"
+    HUMOR_MODE = "intellectual_sarcastic"
+    MAX_SENTENCES = 3
     LANGUAGE = "ka"
     NO_JARGON = True

@@ -106,43 +106,43 @@ INITIAL_GEORGIAN_DRAFTS: dict[str, str] = {
         "ორი სრულიად დამოუკიდებელი სამყარო ხართ, რომლებიც ერთმანეთს დროდადრო გადაკვეთენ და მერე ისევ საკუთარ ტრაექტორიაზე ბრუნდებიან. თავისუფლება კარგია, ოღონდ თუ საერთო არაფერი დაგრჩათ, ურთიერთობას რატომღა არქმევთ?"
     ),
     "daily_energy.confidence.elevated.v1": (
-        "დღეს შენი თავდაჯერება ოთახში შენზე ხუთი წუთით ადრე შემოდის. ენერგია იმდენია, რომ სხვების ნელი ტემპი შეურაცხყოფად გეჩვენება — გამოიყენე ეს მუხტი, ოღონდ სხვებსაც დაუტოვე ცოტა ჟანგბადი."
+        "თავდაჯერება საათობით გემატება და უკვე ისე იყურები, თითქოს ნებისმიერ დაბრკოლებას ერთი ხელის აქნევით გააქრობ. სიმარტივე ეგოს სასიამოვნოდ აბრუებს, ოღონდ ზედმეტ კომფორტში სიფხიზლეს ნუ დაკარგავ. სანამ გამარჯვებას წინასწარ იზეიმებ, იქნებ საქმე მართლა დაგეწყო?"
     ),
     "daily_energy.communication.direct.v1": (
-        "სიტყვებს დღეს პირდაპირ მიზანში ისვრი და დიპლომატია ზედმეტ თავის ტკივილად გეჩვენება. თქვი სათქმელი მკაფიოდ და გულწრფელად, ოღონდ შემთხვევით მოკავშირე არ გაგეპაროს სამიზნეში."
+        "ენამახვილობა და სისწრაფე ძალას იკრებს — არგუმენტებს ისე მარტივად აწყობ, რომ ნებისმიერ მოსაუბრეს ჩიხში მოამწყვდევ. ოღონდ სიტყვიერი უპირატესობით ტკბობაში საქმის არსი არ დაგეკარგოს. მართლა შეთანხმება გინდა, თუ უბრალოდ საკუთარი ინტელექტის დემონსტრირება გსიამოვნებს?"
     ),
     "daily_energy.focus.scattered.v1": (
-        "იდეები იმდენია, რომ ყურადღება იფანტება და ერთდროულად ყველაფრის კეთება გინდა. რაც უფრო მეტ დავალებას ეჭიდები, მით ნაკლები კეთდება — ჩართე „თვითმფრინავის რეჟიმი“, აირჩიე ერთი მთავარი ამოცანა და დანარჩენი გათიშე."
+        "თავში იდეები ერთმანეთს ასწრებს და ყურადღების გაფანტვა საღამომდე კიდევ უფრო გამწვავდება. ათ საქმეს ერთდროულად ეჭიდები და ქაოსს მრავალმხრივობას არქმევ, სინამდვილეში კი მთავარ რთულ ამოცანას გაურბიხარ. დაადუმებ ხმაურს, თუ ისევ ტაბების გახსნა-დახურვით დაიღლი თავს?"
     ),
     "daily_energy.creativity.exploration.v1": (
-        "რუტინა გგუდავს და გონება არასტანდარტულ გადახვევებს ითხოვს. შთაგონებას ნუ ელი მშვიდ ოთახში — გადაუხვიე ჩვეულ მარშრუტს და მიეცი თავს შეცდომის უფლება, შედევრი ყოველთვის ქაოსიდან იწყება."
+        "ჩვეული რუტინა ყელში გიჭერს და წარმოსახვა სულ უფრო თამამად გექაჩება არასტანდარტული გადახვევებისკენ. ეს მსუბუქი თავისუფლება მაცდურია, თუმცა მხოლოდ ოცნებაში ჩარჩენა შედევრს ვერ დადებს. გაბედავ ამ უცნაური ჩანაფიქრის ხორცშესხმას, თუ ისევ ფანტაზიად შეინახავ?"
     ),
     "daily_energy.clarity.strategic_patience.v1": (
-        "ილუზიები გაიფანტა და მშრალი ფაქტები გაშიშვლდა. აღმოაჩენ, რომ მთავარი პრობლემა თავად შენი გადადებული საქმეები იყო — ჩამოწერე გეგმა და გაასწორე თვალი რეალობას, დღეს თავის მოტყუება ორმაგად ძვირი ჯდება."
+        "ვარდისფერი ნისლი ნელ-ნელა იფანტება და მშრალი ფაქტები სულ უფრო მკაფიოდ ჩნდება შენს წინაშე, ჩემო დიდებულო სტრატეგო. აღმოჩნდა, რომ ეგრეთ წოდებული რთული დილემა სინამდვილეში სამი კვირის წინ გადადებული საქმეების გროვაა. გაუსწორებ თვალს სიმართლეს, თუ ახალ საბაბს მოძებნი?"
     ),
     "daily_energy.vitality.surging_drive.v1": (
-        "მუხტი გაქვს იმდენი, რომ სამი რევოლუციის ერთდროულად დაწყება გინდა. პირველივე რუტინულ დეტალზე ინტერესის დაკარგვის რისკი დიდია — მიმართე ეს ცეცხლი ერთ კონკრეტულ საქმეზე, თორემ უბრალოდ ლამაზად დაიწვები ცარიელ ცაზე."
+        "იმდენი ენერგია გიგროვდება, რომ მზად ხარ სამი რევოლუცია სადილამდე წამოიწყო და მერე მოწყენილობისგან დაიწუწუნო. ძალის მოზღვავება მშვენიერია, ოღონდ უმიზნო სირბილს წინსვლაში ნუ აურევ. მიაბი ეგ მუხტი ერთ რეალურ საქმეს, სანამ ფუჭ ფოიერვერკად გაფანტულა."
     ),
     "daily_energy.receptivity.emotional_pause.v1": (
-        "გარემოს ემოციურ მუხტს ღრუბელივით ისრუტავ და ცდილობ იყო „პროდუქტიული“, როცა რეალურად შენელება გჭირდება. დაწიე ტემპი და დაიცავი შენი საზღვრები — სამყარო შენს გარეშეც არ დაიქცევა რამდენიმე საათით."
+        "მგრძნობელობა ნელ-ნელა მატულობს და გარემოს უთქმელ განწყობებს სიტყვებზე ადრე იჭერ. ეს ჩუმი დაკვირვება დიდ უპირატესობას გაძლევს, თუ სხვის დარდს საკუთარ ზურგზე არ აიკიდებ. მოუსმინე ადამიანებს მშვიდად, მაგრამ გახსოვდეს, სად მთავრდება მათი ღელვა და იწყება შენი სივრცე."
     ),
     "daily_energy.restlessness.impulsive_edge.v1": (
-        "მოუსვენრობა გიპყრობს და რაღაცის სასწრაფოდ შეცვლა გინდა. ბრაზობ სხვების სიზანტეზე, როცა სინამდვილეში შენივე შიდა წნეხი გაწუხებს — მიეცი ამ მუხტს ფიზიკური დატვირთვა, ხიდების დაწვას ყოველთვის მოასწრებ."
+        "შიგნიდან ადრენალინი გჭამს და ისე იყურები, თითქოს გარშემო ყველამ პირი შეკრა შენს გასაღიზიანებლად — თანაც პიკი ჯერ წინ არის. სანამ ვინმესთან ხიდებს გადაწვავ ან იმპულსურ სისულელეს ჩაიდენ, ფიზიკურად დაიხარჯე. მართლა სამყარო გაღიზიანებს თუ საკუთარი მოუთმენლობა?"
     ),
     "daily_energy.social.magnetic_charm.v1": (
-        "ხალხი შენკენ მოიწევს და ყურადღების ცენტრში ყოფნა ძალისხმევის გარეშე გამოგდის. ყველას მოწონების მცდელობაში საკუთარ ინტერესებს ნუ გადადებ — გაიღიმე, დააკავშირე ადამიანები, მაგრამ ნუ დახარჯავ მთელ რესურსს სხვისი მოლოდინების გამართლებაზე."
+        "მომხიბვლელობა უშრომლად გეძლევა და გარშემომყოფთა ყურადღებაც საღამოსკენ სულ უფრო მეტად შენკენ გადმოიხრება. ოღონდ ყველასთვის სასურველი სტუმრის როლში ისე ნუ შეიჭრები, რომ საკუთარი სურვილები გზაში დაგრჩეს. სითბოს გასცემ თუ უბრალოდ მოწონების აპლოდისმენტებს აგროვებ?"
     ),
     "daily_energy.discipline.grounded_execution.v1": (
-        "რომანტიკა გვერდზე გადაიდო — დღეს მხოლოდ შედეგი და რიცხვები ითვლება. წუწუნებ, რომ ყველაფერი შენს კისერზეა, თუმცა სხვას საქმეს მაინც არ ანდობ — დაასრულე დაწყებული საქმე ეტაპობრივად, ჩვევა უფრო საიმედოა, ვიდრე მოტივაცია."
+        "ცივი ანგარიში და გამძლეობა ძალას იკრებს — დღეს შეგიძლია ისეთი მძიმე საქმეებიც კი დაძრა, რომლებსაც სხვები შორიდან უვლიან. ოღონდ ამ სიმკაცრეში საკუთარ თავს ციხის ზედამხედველად ნუ დაუდგები. შედეგს დებ თუ უბრალოდ უსიხარულო შრომით ამტკიცებ საკუთარ ღირსებას?"
     ),
     "daily_energy.introspection.deep_reset.v1": (
-        "ზედაპირული ხმაური გაღიზიანებს და თავს იკატუნებ, თითქოს ყველაფერი რიგზეა. შიგნით ძველი ილუზიების რემონტი მიდის — გაჩუმდი, ჩამოიშორე სოციალური ფასადი და მოუსმინე საკუთარ თავს."
+        "ზედაპირული საუბრები სულ უფრო აუტანელი ხდება და გონება ჯიუტად გითრევს იმ კითხვებისკენ, რომლებსაც კვირების განმავლობაში გაურბოდი. ეს შინაგანი სიჩუმე საშიში არ არის, თუ საკუთარ სიმართლეს არ შეუშინდები. რას აღმოაჩენ იქ, როცა გარე ხმაურს ბოლომდე ჩაუწევ?"
     ),
     "daily_energy.curiosity.spontaneous_pivot.v1": (
-        "ახალი იდეა თავში ელვასავით ჩაგივარდა და ძველ გეგმებს თავდაყირა აყენებს. ცნობისმოყვარეობა შესანიშნავია, სანამ ათ გახსნილ ტაბში არ დაიკარგები — მიჰყევი სპონტანურ იმპულსს, ოღონდ არ დაივიწყო, რატომ დაიწყე ეს გზა."
+        "ახალი ინტერესის ნაპერწკალი სწრაფად ღვივდება და მოულოდნელი აღმოჩენებისკენ გიბიძგებს იქ, სადაც სხვები მხოლოდ მოწყენილობას ხედავენ. გონების სისხარტე დღეს შენი მთავარი კოზირია, ოღონდ მხოლოდ თეორიულ აღფრთოვანებას ნუ დასჯერდები. აქცევ ამ ცნობისმოყვარეობას რეალურ ნაბიჯად?"
     ),
     "daily_energy.neutral.baseline.v1": (
-        "დღეს გარედან არანაირი ზედმეტი წნეხი არ გაწვება. ელი, რომ სამყარო რაიმე განსაკუთრებულ ნიშანს მოგცემს, თუმცა შენს ნაცვლად დღეს არავინ არაფერს გადაწყვეტს — მიჰყევი საკუთარ გეგმას ჩვეულ კალაპოტში."
+        "დღეს ვერც გარემოებებს დააბრალებ რამეს და ვერც იღბალს ამოეფარები — ჰორიზონტზე სრული სიმშვიდეა და მთელი პასუხისმგებლობა უხერხულად შენს ხელშია. საიდუმლო მინიშნებების ძებნას აზრი არ აქვს. საინტერესოა, რას მოიმოქმედებ, როცა ხელს საერთოდ არაფერი გიშლის?"
     ),
 }
 
@@ -208,9 +208,21 @@ class InMemoryContentStore(ContentStore):
         if seed_assets is None:
             self._load_corpus_fixture()
 
+        self._baseline_statuses: dict[str, ContentStatus] = {
+            aid: a.status for aid, a in self._assets.items()
+        }
+
     def _load_corpus_fixture(self) -> None:
         """Ingests large-scale content corpora from JSON fixtures if present."""
-        for filename in ("content_corpus.json", "mercury_corpus.json", "venus_corpus.json", "mars_corpus.json"):
+        for filename in (
+            "daily_energy_corpus.json",
+            "synastry_b3_corpus.json",
+            "surfaces_b3_corpus.json",
+            "content_corpus.json",
+            "mercury_corpus.json",
+            "venus_corpus.json",
+            "mars_corpus.json",
+        ):
             fixture_path = Path(__file__).parent / "data" / filename
             if fixture_path.exists():
                 try:
@@ -315,6 +327,59 @@ class InMemoryContentStore(ContentStore):
                         if item.get("metaphor_family"):
                             tags.append(f"metaphor:{item['metaphor_family']}")
                         item["tags"] = tags
+                        asset = ContentAsset(**item)
+                        self.save_asset(asset)
+            except Exception:
+                pass
+
+        # Ingest Batch 1A/1B/2A/4 Self corpora (Sun, Moon, Ascendant, Elements & Modalities)
+        for batch_stem, layer_default in (
+            ("batch_1a_sun", "identity"),
+            ("batch_1b_moon", "emotional"),
+            ("batch_2a_ascendant", "persona"),
+            ("batch_4_elements_modalities", "element"),
+        ):
+            b_path = Path(__file__).parent / "data" / "batches" / f"{batch_stem}.json"
+            if b_path.exists():
+                try:
+                    with open(b_path, "r", encoding="utf-8") as f:
+                        b_items = json.load(f)
+                    for item in b_items:
+                        aid = item.get("asset_id")
+                        if aid and aid not in self._assets:
+                            item["context"] = "self"
+                            item.setdefault("status", "approved")
+                            item.setdefault("priority", 200)
+                            item.setdefault("locale", "ka")
+                            item["tags"] = [
+                                batch_stem,
+                                f"layer:{item.get('layer', layer_default)}",
+                                f"depth:{item.get('depth', '')}",
+                            ]
+                            asset = ContentAsset(**item)
+                            self.save_asset(asset)
+                except Exception:
+                    pass
+
+        # Ingest Batch 6 US Relationship corpus (surface='us' -> relationship; surface='why' -> profile)
+        batch_6_path = Path(__file__).parent / "data" / "batches" / "batch_6_relationship.json"
+        if batch_6_path.exists():
+            try:
+                with open(batch_6_path, "r", encoding="utf-8") as f:
+                    batch_6_items = json.load(f)
+                for item in batch_6_items:
+                    aid = item.get("asset_id")
+                    if aid and aid not in self._assets:
+                        surf = item.get("surface", "us")
+                        item["context"] = "relationship" if surf == "us" else "profile"
+                        item.setdefault("status", "approved")
+                        item.setdefault("priority", 200)
+                        item.setdefault("locale", "ka")
+                        item["tags"] = [
+                            "batch_6",
+                            f"surface:{surf}",
+                            f"category:{item.get('category', '')}",
+                        ]
                         asset = ContentAsset(**item)
                         self.save_asset(asset)
             except Exception:
@@ -446,7 +511,14 @@ class ContentResolver:
                 target_id = fallback_v1
                 contract = INTERPRETATION_CONTRACTS.get(target_id)
 
-        contract_context = contract.context if contract else "relationship"
+        if contract:
+            contract_context = contract.context
+        elif target_id.startswith("daily_energy."):
+            contract_context = "daily_energy"
+        elif target_id.startswith("self."):
+            contract_context = "self"
+        else:
+            contract_context = "relationship"
         req_context = context or contract_context
 
         # Domain boundary protection:
@@ -568,6 +640,12 @@ class ContentResolver:
         # Sort pool deterministically by priority DESC, version DESC, asset_id ASC
         eligible_pool.sort(key=lambda x: (-x.priority, -x.version, x.asset_id))
 
+        # When curated V2 corpora (priority >= 200) or explicit copywriter overrides (priority >= 1000)
+        # exist in the eligible pool, restrict rotation strictly to the top priority tier.
+        if eligible_pool and eligible_pool[0].priority >= 200:
+            top_priority = eligible_pool[0].priority
+            eligible_pool = [c for c in eligible_pool if c.priority == top_priority]
+
         # 8. Deterministic variant selection using seed
         # Same (seed, interp_id, context) -> guaranteed same variant
         if len(eligible_pool) == 1 or not seed:
@@ -624,7 +702,16 @@ class ContentLibrary:
                 context=contract_context,
                 locale="ka",
             )
-            approved = next((a for a in assets if a.status == "approved" and not a.archived), None)
+            approved = next(
+                (
+                    a
+                    for a in assets
+                    if a.status == "approved"
+                    and not a.archived
+                    and ("approved_override" in a.tags or a.asset_id.startswith("ca_approved_"))
+                ),
+                None,
+            )
             final_text = approved.text if approved else None
             final_status: ContentStatus = "approved" if approved else "not_reviewed"
 
@@ -676,27 +763,26 @@ class ContentLibrary:
                     content_asset_id=f"legacy_final_{interpretation_id}",
                 )
 
-            # If legacy record exists and final status is not approved, fallback cleanly to AI Draft
-            resolved = self.resolver.resolve(interpretation_id=interpretation_id, locale="ka")
-            if resolved:
-                if legacy and legacy.final.status != "approved":
-                    resolved.content_status = "ai_draft"
-                return resolved
+            # If a legacy record exists (or vN -> v1 fallback) and final is unreviewed/empty,
+            # return the legacy draft slot with status='ai_draft'.
+            draft_rec = legacy
+            if not draft_rec and "." in interpretation_id:
+                base = interpretation_id.rsplit(".", 1)[0]
+                draft_rec = self._legacy_records.get(f"{base}.v1")
 
-            # Fallback to legacy draft slot if registered
-            if legacy and legacy.draft.text and legacy.draft.text.strip():
+            if draft_rec and draft_rec.draft.text and draft_rec.draft.text.strip():
                 return ResolvedInterpretation(
-                    id=interpretation_id,
-                    text=legacy.draft.text.strip(),
+                    id=draft_rec.interpretation_id,
+                    text=draft_rec.draft.text.strip(),
                     content_status="ai_draft",
                     language="ka",
                     locale="ka",
                     context="relationship",
                     source="ai",
-                    content_asset_id=f"legacy_draft_{interpretation_id}",
+                    content_asset_id=f"legacy_draft_{draft_rec.interpretation_id}",
                 )
 
-            return None
+            return self.resolver.resolve(interpretation_id=interpretation_id, locale="ka")
 
     def update_approved_copy(
         self,
@@ -757,12 +843,15 @@ class ContentLibrary:
         with self._lock:
             now = datetime.now(timezone.utc)
             # Delete any approved overrides created dynamically, and revert others
+            baseline = getattr(self.store, "_baseline_statuses", {})
             for a in self.store.list_assets(interpretation_id=interpretation_id, include_archived=True):
                 if a.asset_id.startswith("ca_approved_") or "approved_override" in a.tags:
                     self.store.delete_asset(a.asset_id)
                 elif a.status in ("approved", "winner"):
-                    a.status = "ai_draft"
-                    self.store.save_asset(a)
+                    target_status = baseline.get(a.asset_id, "ai_draft")
+                    if a.status != target_status:
+                        a.status = target_status
+                        self.store.save_asset(a)
 
             rec = self._legacy_records.get(interpretation_id)
             if not rec:
