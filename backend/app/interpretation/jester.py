@@ -10,6 +10,7 @@ Enforces Royal Court Jester (სამეფო კარის მასხა�
 from dataclasses import dataclass, field
 import re
 from typing import Literal
+import unicodedata
 
 AddressMode = Literal["you_singular", "you_plural", "third_person"]
 VolumeTier = Literal["surface_short", "deep_monologue", "weekly_expanded"]
@@ -280,6 +281,23 @@ def validate_address_mode(text: str, address_mode: AddressMode) -> list[str]:
     return violations
 
 
+def find_foreign_script_chars(text: str) -> list[str]:
+    """Return any non-Georgian, non-ASCII-Latin letters (e.g. Hebrew, Cyrillic, Arabic, CJK, Greek)."""
+    if not text:
+        return []
+    hits: list[str] = []
+    for ch in text:
+        if not unicodedata.category(ch).startswith("L"):
+            continue
+        cp = ord(ch)
+        if cp < 128:
+            continue  # Basic ASCII Latin allowed for occasional identifiers/brands
+        if 0x10A0 <= cp <= 0x10FF or 0x1C90 <= cp <= 0x1CBF:
+            continue  # Georgian Mkhedruli / Mtavruli / Asomtavruli
+        hits.append(ch)
+    return hits
+
+
 def validate_jester_copy(
     text: str,
     *,
@@ -352,6 +370,11 @@ def validate_jester_copy(
 
     # 6. Address mode check
     violations.extend(validate_address_mode(clean, address_mode))
+
+    # 7. Script purity check — strictly forbid foreign/non-Georgian scripts (Hebrew, Cyrillic, Arabic, CJK, etc.)
+    foreign_hits = find_foreign_script_chars(clean)
+    if foreign_hits:
+        violations.append(f"foreign_script('{''.join(foreign_hits[:8])}')")
 
     return JesterValidationResult(
         is_valid=len(violations) == 0,

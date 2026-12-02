@@ -65,6 +65,16 @@ To prevent unsafe or harmful outputs, the prompt engine enforces this hierarchy:
 
 **Safety Invariant**: JESTER must never become cruel, abusive, degrading, or fatalistic. "JESTER Voice" must never be used as an excuse for harmful, harassing, or psychologically damaging content.
 
+### 📏 JESTER Brand Voice & Content Engine v2.0
+Canonical specification: [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) (enforced programmatically in `backend/app/interpretation/jester.py` and `backend/app/interpretation/prompts.py`; `177/177` registered contracts `approved`):
+- **3-Tier Volume Hierarchy:**
+  - `surface_short` (**140–270 chars**, 1 paragraph): `Daily Energy` main card, `ShareCardModal` (`share_quote <= 250`), `Discovery Presence`, `Notifications`.
+  - `weekly_expanded` (**350–650 chars**, 1–2 paragraphs): `Weekly Energy` (`theme`, `reflection`, `focus`).
+  - `deep_monologue` (**650–1,150 chars**, 2–3 paragraphs + `share_quote <= 250`): `ME` 7-Layer Catalog and `US / Deep Analysis`.
+- **Mandatory 4-Stage Narrative Arc:** Every consumer text follows **1. Hook → 2. The Core Contrast + 1 vivid metaphor → 3. Deepening (logical ego trap) → 4. The Closer (sarcastic verdict & provocative question)** (full 2–3 paragraphs for `deep_monologue`, compressed 4-step form for `surface_short`), never dry descriptive prose.
+- **Astro-Mathematical Translation Principle:** Readings translate Swiss Ephemeris aspects (`conjunction`, `opposition`, `square`, `trine`, `sextile`), transit phase (`is_applying`), and planetary collisions into sharp behavioral psychology — with zero astro jargon, zero `()`/`*` stage directions, zero foreign-script leaks, and strict gender-neutral `address_mode` (`you_singular` | `you_plural` | `third_person`).
+- **Safety Override (`0%` Sarcasm):** Sarcasm is strictly disabled (`0%`) on safety, moderation, blocking, account deletion, auth, and critical error surfaces.
+
 ### 🛡️ User Data & System Safety Boundary
 AI agents, automated test runners, and coding assistants operating on JESTER must strictly adhere to the mandatory **CRITICAL — User Data Protection** policy in `AGENTS.md`. Under no circumstances may an agent delete or reset existing users in `auth.users`, records in `public.profiles`, `public.birth_data`, `public.wallets`, `public.wallet_transactions`, or `public.entitlements`. Test execution or bug fixing never constitutes approval for data deletion.
 

@@ -42,6 +42,7 @@ RESOLVED USER COPY (Safe, jargon-free, rendering-ready JSON)
 5. **Archived Isolation**: Archived assets are strictly and permanently excluded from resolution.
 6. **Zero Jargon Invariant**: Consumer copy contains 0% technical astrology jargon (*conjunction, trine, orb, synastry, etc.*).
 7. **Stateless Frontend Contract**: The client application receives rendered user copy. It contains zero astrology rules or interpretation logic.
+8. **Brand Voice & Content Engine v2.0**: All copy conforms to [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) and is validated by [`backend/app/interpretation/jester.py`](../backend/app/interpretation/jester.py) and [`backend/app/interpretation/prompts.py`](../backend/app/interpretation/prompts.py) (`177/177` contracts `approved`): `surface_short` (`140–270` chars), `weekly_expanded` (`350–650` chars, 1–2 paragraphs), `deep_monologue` (`650–1,150` chars, 2–3 paragraphs + `share_quote <= 250`), astro-mathematical translation without astro jargon, gender-neutral `address_mode`, and `0%` sarcasm on safety/moderation/critical error screens.
 
 ---
 
@@ -59,7 +60,8 @@ class ContentAsset(BaseModel):
     context: str = "relationship"          # Product context (relationship, daily_energy, friendship, etc.)
     tone: str = "witty"                    # Voice persona (witty, playful, soft, bold, savage, romantic)
     persona: str = "jester"                # Brand persona
-    text: str                              # Consumer-facing prose (zero jargon)
+    text: str                              # Consumer-facing prose (zero jargon; follows 3-tier volume policy)
+    share_quote: str | None = None         # Standalone <=250 char ShareCardModal quote for deep_monologue assets
     status: ContentStatus = "ai_draft"     # draft, ai_draft, review, approved, experimental, winner, archived
     version: int = 1                       # Monotonic copy version
     priority: int = 100                    # Editorial weight / priority override

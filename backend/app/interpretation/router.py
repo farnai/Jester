@@ -19,6 +19,7 @@ from backend.app.interpretation.weekly_energy import (
     TEMPORARY_WALLET_NOTICE_KA,
     WEEKLY_ENERGY_STAR_COST,
     get_weekly_energy_content,
+    get_weekly_peak_description_ka,
     is_weekly_energy_unlocked,
     record_weekly_energy_unlock,
     _WEEKLY_CACHE,
@@ -640,7 +641,19 @@ async def get_weekly_energy_interpretation(
             "reflection": content["reflection_ka"],
             "focus": content["focus_ka"],
         }
-        significant_periods_payload = [p.to_dict() for p in weekly_result.significant_periods]
+        # Map each peak day to its Jester-voiced psychological description (zero astro jargon)
+        signal_arch_by_label = {}
+        if weekly_result.dominant_transit:
+            signal_arch_by_label[weekly_result.dominant_transit.context_label_ka] = weekly_result.dominant_transit.archetype_id
+        for sup in weekly_result.supporting_transits:
+            signal_arch_by_label[sup.context_label_ka] = sup.archetype_id
+
+        significant_periods_payload = []
+        for p in weekly_result.significant_periods:
+            p_dict = p.to_dict()
+            peak_arch = signal_arch_by_label.get(p.transit_label_ka, weekly_result.active_archetype)
+            p_dict["significance_description_ka"] = get_weekly_peak_description_ka(peak_arch, p.aspect_type)
+            significant_periods_payload.append(p_dict)
         basis_payload = {
             "primary_transit": weekly_result.dominant_transit.to_dict() if weekly_result.dominant_transit else None,
             "supporting_transits": [t.to_dict() for t in weekly_result.supporting_transits],

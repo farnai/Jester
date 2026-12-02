@@ -57,6 +57,16 @@ The **JESTER AI Context System V1** defines the controlled, deterministic contex
 5. **Sanctity of Private Communication:** Private direct message text is **never mined, tokenized, or ingested** into JESTER AI for behavioral intelligence or user profiling.
 6. **Minimum Necessary Context:** Every AI request receives solely the minimum structured payload required for that specific product surface.
 
+### JESTER Brand Voice & Content Engine v2.0
+Canonical voice and length governance lives in [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) and is programmatically enforced by [`backend/app/interpretation/jester.py`](../backend/app/interpretation/jester.py) and [`backend/app/interpretation/prompts.py`](../backend/app/interpretation/prompts.py) (`177/177` contracts `approved`):
+- **3-Tier Volume Hierarchy:**
+  - `surface_short` (**140–270 chars**, 1 paragraph): `Daily Energy`, `ShareCardModal` (`share_quote <= 250`), `Discovery Presence`, `Notifications`.
+  - `weekly_expanded` (**350–650 chars**, 1–2 paragraphs): `Weekly Energy` (`theme`, `reflection`, `focus`).
+  - `deep_monologue` (**650–1,150 chars**, 2–3 paragraphs + `share_quote <= 250`): `ME` 7-Layer Catalog and `US / Deep Analysis`.
+- **Mandatory 4-Stage Narrative Arc:** Every consumer text follows the 4-step arc defined in [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) (**1. Hook → 2. The Core Contrast + 1 vivid metaphor → 3. Deepening / logical ego trap → 4. The Closer verdict & provocative question**) — full 2–3 paragraphs for `deep_monologue`, compressed 4-step form for `surface_short`, never dry descriptive prose.
+- **Astro-Mathematical Translation Principle:** Copy translates Swiss Ephemeris aspect geometry (`conjunction`, `opposition`, `square`, `trine`, `sextile`), transit phase (`is_applying`), and planetary collision into concrete behavioral psychology — with zero astro jargon, zero `()`/`*` stage directions, zero foreign-script characters, and strict gender-neutral `address_mode` (`you_singular` | `you_plural` | `third_person`).
+- **Safety Override (`0%` Sarcasm):** Sarcasm is strictly disabled on safety, moderation, blocking, account deletion, auth, and critical error screens.
+
 ---
 
 ## 2. Current-State Audit & Forensic Gap Analysis
@@ -68,7 +78,7 @@ A comprehensive audit of the repository and documentation was conducted to recon
 | **Prompt Assembly** | `prompts.py` builds hardcoded prompts strictly for single `InterpretationContract` signals and Deep Analysis blocks ([`backend/app/interpretation/prompts.py`](../backend/app/interpretation/prompts.py)). | High-level domain invariants documented in [`docs/AI.md`](AI.md). | Unified `ContextAssemblerService` generating strongly typed, validated `JesterAiContextV1` across 7 distinct product surfaces. |
 | **Data Scope & Sourcing** | `/v1/compare` and `/people/{id}/why` fetch only birth data and synastry signals ([`backend/app/comparisons/router.py`](../backend/app/comparisons/router.py)). | Multi-domain context (Interests, Values, Lifestyle, Social, Comm, Intent, Prompts) documented across V1 specs. | Centralized multi-domain context assembly joining declared human truth, safe astrology, and aggregated behavioral signals. |
 | **Declared vs. Inferred** | No distinction exists in runtime prompt structures; signals are passed as raw flat strings. | Conceptually distinguished in [`INTEREST_SYSTEM_V1_SPEC.md`](INTEREST_SYSTEM_V1_SPEC.md) and [`BEHAVIORAL_INTELLIGENCE_SYSTEM_V1_SPEC.md`](BEHAVIORAL_INTELLIGENCE_SYSTEM_V1_SPEC.md). | Explicit structural separation directly inside the context contract (`declared` vs. `observed_affinities` vs. `inferred_signals`). |
-| **Safety Filtering** | Basic jargon regex check in `jester.py` ([`backend/app/interpretation/jester.py`](../backend/app/interpretation/jester.py)). | High-level privacy invariants in [`docs/SECURITY.md`](SECURITY.md). | Deterministic `ContextSafetyGate` that validates context payloads and fails closed before LLM invocation. |
+| **Safety Filtering** | Deterministic guardrail validator in `jester.py` ([`backend/app/interpretation/jester.py`](../backend/app/interpretation/jester.py)) enforcing 3-tier volume bounds, zero astro jargon, `address_mode`, foreign-script blocking, and `share_quote <= 250`. | High-level privacy invariants in [`docs/SECURITY.md`](SECURITY.md) and Brand Voice v2.0 in [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md). | Deterministic `ContextSafetyGate` that validates context payloads and fails closed before LLM invocation. |
 | **Conflict Resolution** | Ad-hoc or undefined when signals conflict. | Stated conceptually ("declared outranks inferred"). | Formally codified conflict resolution rules engine with deterministic priority arbitration. |
 
 ---

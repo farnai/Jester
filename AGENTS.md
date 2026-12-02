@@ -219,6 +219,15 @@ Birth Data → Swiss Ephemeris → deterministic signals → semantic meaning �
 
 Do not alter deterministic math to improve wording, hard-code product voice into calculation modules, or invent astrological meaning beyond supported signals. If AI-generated language is introduced, clearly preserve the boundary between deterministic facts and generated language.
 
+## JESTER Brand Voice & Content Engine v2.0
+
+When authoring or editing **any Georgian UI copy, character reply, content corpus, semantic contract, or AI chat prompt**, agents MUST:
+
+1. **Follow `docs/JESTER_TONE_OF_VOICE.md` and automatically apply the mandatory 4-Stage Narrative Arc (4-ეტაპიანი დრამატურგიული სქემა)** — never write dry, flat, or descriptive prose:
+   - **1. კაუჭი (Hook / პროვოკაციული შესავალი)** → **2. მთავარი დიაგნოზი / პარადოქსი (The Core Contrast + 1 მძაფრი მეტაფორა)** → **3. გაშლა და ჩაღრმავება (ლოგიკური ხაფანგი, 2–3 აბზაცი `deep_monologue`-ში)** → **4. სარკასტული ფინალი და კითხვა (The Closer)**.
+   - Apply the full 2–3 paragraph arc for `deep_monologue` (`650–1,150`), the mid-form arc for `weekly_expanded` (`350–650`), and the compressed 4-step arc for `surface_short` (`140–270`, plus `share_quote <= 250`), with astro-mathematical translation (zero astro jargon), gender-neutral `address_mode`, and `0%` sarcasm on safety/moderation/critical error screens.
+2. **Validate programmatically** with `backend/app/interpretation/jester.py` (`validate_jester_copy` / `validate_share_quote` / `find_foreign_script_chars`) and keep `177/177` registered interpretation contracts `approved`.
+
 ## Interpretation / Content Lifecycle
 
 The deterministic interpretation contracts, signal mappings, resolver, and repository corpus exist. Do not label the whole interpretation layer a stub. Conversely, do not claim external LLM generation, persistent CMS/content management, automated authoring, transit-generated narrative, or production editorial lifecycle unless implemented.
@@ -268,7 +277,7 @@ Use docs as a routing system, not as equally authoritative copies of reality:
 - Backend/API: `ARCHITECTURE.md`, `API.md`, source routes/models.
 - Astrology/Synastry: `ASTROLOGY_ENGINE.md`, `SYNASTRY_V1_SPEC.md`, engine/tests.
 - Database/security: `DATABASE.md`, `SECURITY.md`, migrations.
-- Interpretation: `AI.md`, interpretation/content documents, source.
+- Interpretation: `docs/JESTER_TONE_OF_VOICE.md` (canonical Brand Voice & Content Engine v2.0), `AI.md`, interpretation/content documents, source.
 - Design Explorations: `docs/JESTER_DESIGN_EXPLORATION.md` (proposals, visual mood, UI exploration).
 - Audits & History: `docs/archive/` (`docs/archive/audits/`, `docs/archive/historical/`, `docs/archive/design/`) as historical evidence snapshots.
 - AI Control Plane: `.jester/` (task lifecycle state, orchestration metadata, execution reports, verification artifacts, and lightweight pointers; never duplicates canonical specifications under `docs/`).

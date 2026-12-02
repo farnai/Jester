@@ -130,10 +130,10 @@ export function HomePersonalInsights({
               <h2 id="home-insights-heading" className="home-section-title">
                 გაიცანი საკუთარი თავი
               </h2>
-              <span className="home-badge home-layer-count-badge">7 ასტროლოგიური შრე</span>
+              <span className="home-badge home-layer-count-badge">7 ფსიქოლოგიური შრე</span>
             </div>
             <p className="home-section-subtitle">
-              შენი პიროვნების 7 ასტროლოგიური შრე
+              სიმართლე ნიღბის გარეშე: ეგო, სიყვარული, ჩრდილი და შენი პირადი ინსტრუქცია
             </p>
           </div>
 
@@ -220,9 +220,9 @@ export function HomePersonalInsights({
                           <div className="home-layer-locked-box">
                             <div className="home-layer-locked-icon">🔒</div>
                             <div className="home-layer-locked-details">
-                              <h4 className="home-layer-locked-heading">შრის სრული ანალიზი დახურულია</h4>
+                              <h4 className="home-layer-locked-heading">ეს შრე ჯერ დახურულია</h4>
                               <p className="home-layer-locked-text">
-                                ეს შრე მოიცავს {layer.items.length} ასტრონომიულ პოზიციასა და ინტერპრეტაციას. განბლოკე 5 ვარსკვლავით მუდმივი წვდომისთვის.
+                                შიგნით {layer.items.length} ღრმა პორტრეტი გელოდება — ნიღბისა და შელამაზების გარეშე. გახსენი 5 ვარსკვლავით სამუდამოდ.
                               </p>
                             </div>
                             <button

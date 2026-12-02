@@ -420,8 +420,8 @@ export function HomeDailyEnergy({
                         <HomeIcon kind="lock" />
                       </div>
                       <div className="home-weekly-locked-title-group">
-                        <h2 className="home-daily-title">კვირის ენერგია</h2>
-                        <span className="home-weekly-locked-badge">დახურული Preview</span>
+                        <h2 className="home-daily-title">კვირის სცენარი და განაჩენი</h2>
+                        <span className="home-weekly-locked-badge">დახურულია</span>
                       </div>
                     </div>
 
@@ -464,7 +464,7 @@ export function HomeDailyEnergy({
                 {weeklyData.is_unlocked && weeklyData.interpretation && (
                   <div className="home-weekly-unlocked-body">
                     <div className="home-daily-body">
-                      <h2 className="home-daily-title">კვირის ენერგია</h2>
+                      <h2 className="home-daily-title">კვირის სცენარი და განაჩენი</h2>
                       <blockquote className="home-daily-quote">
                         „{weeklyData.interpretation.quote}“
                       </blockquote>
@@ -475,7 +475,7 @@ export function HomeDailyEnergy({
                       <div className="home-weekly-point-card">
                         <div className="home-point-header">
                           <span className="home-point-num">01</span>
-                          <strong className="home-point-title">კვირის ძირითადი თემა</strong>
+                          <strong className="home-point-title">რა თამაში მიდის ამ კვირაში</strong>
                         </div>
                         <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.theme}</p>
                       </div>
@@ -483,7 +483,7 @@ export function HomeDailyEnergy({
                       <div className="home-weekly-point-card">
                         <div className="home-point-header">
                           <span className="home-point-num">02</span>
-                          <strong className="home-point-title">თვითრეფლექსია</strong>
+                          <strong className="home-point-title">უხერხული კითხვა სარკესთან</strong>
                         </div>
                         <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.reflection}</p>
                       </div>
@@ -491,7 +491,7 @@ export function HomeDailyEnergy({
                       <div className="home-weekly-point-card">
                         <div className="home-point-header">
                           <span className="home-point-num">03</span>
-                          <strong className="home-point-title">სად მიმართო ფოკუსი</strong>
+                          <strong className="home-point-title">სად არ გაფლანგო ძალა</strong>
                         </div>
                         <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.focus}</p>
                       </div>
@@ -501,18 +501,26 @@ export function HomeDailyEnergy({
                     {weeklyData.significant_periods && weeklyData.significant_periods.length > 0 && (
                       <div className="home-weekly-periods-block">
                         <h3 className="home-periods-title">
-                          <span>მნიშვნელოვანი პერიოდები (პიკური დღეები)</span>
+                          <span>კვირის მახეები და პიკური დღეები</span>
                         </h3>
                         <div className="home-periods-list">
-                          {weeklyData.significant_periods.map((sp, idx) => (
-                            <div key={idx} className="home-period-item">
-                              <div className="home-period-top">
-                                <span className="home-period-day-badge">{sp.day_name_ka}</span>
-                                <span className="home-period-transit">{sp.transit_label_ka}</span>
+                          {weeklyData.significant_periods.map((sp, idx) => {
+                            const isHardPeak = sp.aspect_type === 'square' || sp.aspect_type === 'opposition';
+                            const peakToneLabel = isHardPeak
+                              ? 'მაღალი წნევა · გამოცდა'
+                              : sp.aspect_type === 'conjunction'
+                                ? 'კვირის პიკური მუხტი'
+                                : 'მწვანე შუქი · უპირატესობა';
+                            return (
+                              <div key={idx} className="home-period-item">
+                                <div className="home-period-top">
+                                  <span className="home-period-day-badge">{sp.day_name_ka}</span>
+                                  <span className="home-period-transit">{peakToneLabel}</span>
+                                </div>
+                                <p className="home-period-desc">{sp.significance_description_ka}</p>
                               </div>
-                              <p className="home-period-desc">{sp.significance_description_ka}</p>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}

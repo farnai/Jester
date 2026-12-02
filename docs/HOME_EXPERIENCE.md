@@ -14,6 +14,7 @@ Home is the authenticated front door to self-understanding, people discovery, an
 ## Interaction and Presentation
 
 - Approved warm paper surfaces, carrot orange actions with charcoal labels, and restrained rounded photo framing. No fake match percentages.
+- **Brand Voice & Content Engine v2.0:** All Georgian consumer copy on Home (`Daily Energy`, `Weekly Energy`, `ME` 7-Layer Catalog, `Discovery Presence`) follows [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) and is validated by `backend/app/interpretation/jester.py` (`surface_short` `140–270`, `weekly_expanded` `350–650`, `deep_monologue` `650–1,150` + `share_quote <= 250` for `ShareCardModal`, `0%` sarcasm on safety/moderation/error states; `177/177` contracts `approved`).
 - Self-hosted Noto Sans Georgian; minimum 12px labels and line-height of at least 1.55 in Home's editorial stylesheet.
 - Daily/verdict and personal-facet tabs support arrow keys, Home/End, roving focus and named panels. Keyboard focus remains visible on the carousel region and controls. Reduced-motion preferences disable transitions.
 - Loading, empty, error/retry and clipboard feedback remain local to the affected section. Failed requests never fabricate zero counts, people, scores or observations.

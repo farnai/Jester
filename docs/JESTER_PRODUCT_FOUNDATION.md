@@ -154,6 +154,8 @@ JESTER uses AI strictly as a **stylistic translator and voice engine**, never as
   - Diagnostic / clinical labels
 - **Zero Hallucination of Compatibility:**  
   AI models are architecturally barred from inventing astrological positions, calculating scores, or deciding whether two people are compatible.
+- **Brand Voice & Content Engine v2.0:**  
+  Canonical tone, guardrails, and the 3-tier volume policy (`surface_short` `140–270`, `weekly_expanded` `350–650`, `deep_monologue` `650–1,150` + `share_quote <= 250`, astro-mathematical translation without jargon, `address_mode`, and `0%` sarcasm on safety/moderation/critical error screens) are governed by [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) and enforced by `backend/app/interpretation/jester.py` and `backend/app/interpretation/prompts.py` (`177/177` contracts `approved`).
 
 ---
 

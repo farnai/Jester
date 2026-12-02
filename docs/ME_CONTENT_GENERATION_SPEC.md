@@ -274,6 +274,13 @@ PHASE E: THE JESTER FINAL VERDICTS
 
 ## 11. EXACT CONTENT GENERATION BATCH TEMPLATE
 
+> **Brand Voice & Content Engine v2.0 Supersession (`docs/JESTER_TONE_OF_VOICE.md`):**
+> Active production `ME` 7-Layer Catalog readings (`backend/app/interpretation/data/me_deep_monologues.json`) follow the canonical **3-Tier Volume Policy** enforced by `backend/app/interpretation/jester.py` and `backend/app/interpretation/prompts.py` (`177/177` contracts `approved`):
+> - `deep_monologue` (**650–1,150 chars**, 2–3 paragraphs, 4-part dramaturgy) + `share_quote` (**`<= 250` chars**) for all `ME` 7-Layer cards and `US / Deep Analysis`.
+> - `weekly_expanded` (**350–650 chars**, 1–2 paragraphs) for `Weekly Energy` (`theme`, `reflection`, `focus`).
+> - `surface_short` (**140–270 chars**, 1 paragraph) for `Daily Energy`, `ShareCardModal`, `Discovery Presence`, and `Notifications`.
+> - Astro-mathematical translation (`conjunction`/`opposition`/`square`/`trine`/`sextile`, `is_applying`) with zero astro jargon, zero `()`/`*`, zero foreign-script leaks, gender-neutral `address_mode`, and `0%` sarcasm on safety/moderation/critical errors.
+
 When authoring or generating assets for a unit, the prompt/spec must follow this exact schema:
 
 ```yaml

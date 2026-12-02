@@ -5,6 +5,7 @@ from backend.app.interpretation.jester import validate_jester_copy
 from backend.app.interpretation.weekly_energy import (
     WEEKLY_ARCHETYPES_DATA,
     get_weekly_energy_content,
+    get_weekly_peak_description_ka,
 )
 
 FORBIDDEN_JARGON = [
@@ -94,4 +95,11 @@ def test_weekly_energy_corpus_meets_weekly_expanded_tier():
                     address_mode="you_singular",
                 )
                 assert res.is_valid, f"{arch_id}.{vkey} {field} failed: {res.violations}"
+
+    # Verify all 13 archetypes x hard/soft peak-day Jester descriptions pass guardrails
+    for arch_id in EXPECTED_ARCHETYPES:
+        for asp in ("square", "trine"):
+            peak_txt = get_weekly_peak_description_ka(arch_id, asp)
+            p_res = validate_jester_copy(peak_txt, min_chars=80, max_chars=240, address_mode="you_singular")
+            assert p_res.is_valid, f"Peak {arch_id}:{asp} failed: {p_res.violations}"
 

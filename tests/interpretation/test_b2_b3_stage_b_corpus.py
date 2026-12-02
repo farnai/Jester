@@ -12,6 +12,7 @@ from backend.app.interpretation.contracts import INTERPRETATION_CONTRACTS
 from backend.app.interpretation.engine import InterpretationEngine
 from backend.app.interpretation.jester import (
     VOLUME_TIER_BOUNDS,
+    find_foreign_script_chars,
     validate_jester_copy,
     validate_share_quote,
 )
@@ -215,3 +216,24 @@ def test_three_tier_volume_policy_me_deep_monologues_and_share_quotes():
     assert validate_jester_copy(res.text, volume_tier="deep_monologue", address_mode="you_plural").is_valid
     assert res.share_quote is not None
     assert validate_share_quote(res.share_quote, address_mode="you_plural").is_valid
+
+
+def test_zero_foreign_script_characters_across_all_corpora():
+    """Every JSON corpus under backend/app/interpretation/data must contain zero foreign-script letters (Hebrew, Cyrillic, Arabic, CJK, etc.)."""
+    # Validator itself must reject foreign script leaks
+    bad = validate_jester_copy(
+        "უსაფრთხოების შიში გაიძულებს ყველაფერს ჩაეჭიდო და შინაგანი მבקრიტიკებელი არასდროს ჩუმდება — ეს სატესტო წინადადება საკმარისია სიგრძისთვის და ვალიდატორმა უნდა დაბლოკოს.",
+        min_chars=80,
+        max_chars=270,
+        address_mode="you_singular",
+    )
+    assert not bad.is_valid
+    assert any("foreign_script" in v for v in bad.violations)
+
+    corruptions: list[tuple[str, str]] = []
+    for json_path in sorted(DATA_DIR.rglob("*.json")):
+        raw = json_path.read_text(encoding="utf-8")
+        hits = find_foreign_script_chars(raw)
+        if hits:
+            corruptions.append((json_path.name, "".join(hits[:10])))
+    assert corruptions == [], f"Found foreign-script characters in corpora: {corruptions}"
