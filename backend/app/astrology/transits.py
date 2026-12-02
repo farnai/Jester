@@ -203,12 +203,45 @@ def load_daily_energy_tags() -> dict[str, dict[str, Any]]:
 DAILY_ENERGY_GUIDANCE: dict[str, dict[str, Any]] = load_daily_energy_tags()
 
 
-def get_daily_guidance(archetype_id: str, locale: str = "en") -> dict[str, list[str]]:
+def get_daily_guidance(
+    archetype_id: str,
+    locale: str = "en",
+    *,
+    transit_planet: str | None = None,
+    natal_point: str | None = None,
+    aspect_type: str | None = None,
+    is_hard_aspect: bool | None = None,
+) -> dict[str, list[str]]:
     """
-    Returns deterministic curated 3 DO and 3 DON'T content tags for any archetype.
-    Zero LLM generation, zero random selection, pure static content data.
+    Returns deterministic curated 3 DO and 3 DON'T content tags.
+    When a real transit planet (or natal point) is present, selects strictly planet-scoped
+    chips (`by_planet[planet][hard|soft]`) so every chip matches the active astronomical domain.
+    Falls back to the archetype's curated chips when no real transit is supplied.
     """
     data = load_daily_energy_tags()
+
+    by_planet = data.get("by_planet")
+    if isinstance(by_planet, dict) and (transit_planet or natal_point):
+        tp = (transit_planet or "").lower().strip()
+        np = (natal_point or "").lower().strip()
+        planet_key = tp if tp in by_planet else (np if np in by_planet else None)
+        if planet_key:
+            hard_flag = (
+                bool(is_hard_aspect)
+                if is_hard_aspect is not None
+                else (aspect_type or "").lower().strip() in ("square", "opposition")
+            )
+            mode_key = "hard" if hard_flag else "soft"
+            planet_bucket = by_planet[planet_key].get(mode_key) or {}
+            if locale == "ka":
+                do_tags = planet_bucket.get("do_ka") or planet_bucket.get("do", [])
+                dont_tags = planet_bucket.get("dont_ka") or planet_bucket.get("dont", [])
+            else:
+                do_tags = planet_bucket.get("do", [])
+                dont_tags = planet_bucket.get("dont", [])
+            if do_tags and dont_tags:
+                return {"do": list(do_tags), "dont": list(dont_tags)}
+
     arch_data = data.get(archetype_id.lower(), data.get("neutral", {}))
 
     if locale == "ka":

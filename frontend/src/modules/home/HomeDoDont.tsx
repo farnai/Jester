@@ -13,7 +13,7 @@ export function HomeDoDont({ doItems, dontItems, isLoading, isError }: HomeDoDon
 
   if (isLoading) {
     return (
-      <section className="home-section home-dodont-section" aria-label="გააკეთე და მოერიდე">
+      <section className="home-section home-dodont-section" aria-label="იხეირე და არ მიჰქარო">
         <div className="home-card home-dodont-card">
           <div className="home-section-header">
             <div className="home-skeleton-line title" />
@@ -48,9 +48,9 @@ export function HomeDoDont({ doItems, dontItems, isLoading, isError }: HomeDoDon
       <div className="home-card home-dodont-card">
         <div className="home-section-header">
           <h2 id="home-dodont-heading" className="home-section-title">
-            გააკეთე / მოერიდე
+            იხეირე / არ მიჰქარო
           </h2>
-          <p className="home-section-subtitle">დღის ენერგიიდან გამომდინარე ფოკუსი და რისკები</p>
+          <p className="home-section-subtitle">დღის მთავარი ფოკუსი და სარისკო მახეები</p>
         </div>
 
         <div className="home-dodont-grid">
@@ -60,7 +60,7 @@ export function HomeDoDont({ doItems, dontItems, isLoading, isError }: HomeDoDon
               <span className="home-do-icon" aria-hidden="true">
                 ✓
               </span>
-              <h3 className="home-do-title">რა გააკეთო (DO)</h3>
+              <h3 className="home-do-title">იხეირე</h3>
             </div>
             <ul className="home-dodont-list home-do-list">
               {finalDos.map((item, idx) => (
@@ -78,7 +78,7 @@ export function HomeDoDont({ doItems, dontItems, isLoading, isError }: HomeDoDon
               <span className="home-dont-icon" aria-hidden="true">
                 ✕
               </span>
-              <h3 className="home-dont-title">რას მოერიდო (DON'T)</h3>
+              <h3 className="home-dont-title">არ მიჰქარო</h3>
             </div>
             <ul className="home-dodont-list home-dont-list">
               {finalDonts.map((item, idx) => (

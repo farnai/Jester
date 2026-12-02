@@ -284,5 +284,467 @@
       "Waiting for Miracles",
       "Hunting Excuses"
     ]
+  },
+  "by_planet": {
+    "sun": {
+      "soft": {
+        "do_ka": [
+          "გაბედე პირველი ნაბიჯი",
+          "აიღე მთავარი როლი",
+          "დაამტკიცე საქმით"
+        ],
+        "dont_ka": [
+          "ნაადრევი ტრიუმფი",
+          "ტაშზე დამოკიდებულება",
+          "მოდუნებული ეგო"
+        ],
+        "do": [
+          "Take the Lead",
+          "Make First Move",
+          "Prove by Action"
+        ],
+        "dont": [
+          "Premature Victory",
+          "Chasing Applause",
+          "Lazy Confidence"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დათმე ცარიელი სიამაყე",
+          "მოისმინე კრიტიკა",
+          "შეინარჩუნე ღირსება"
+        ],
+        "dont_ka": [
+          "ეგოთი დაჯახება",
+          "სხვების გადათელვა",
+          "ბრმა სიჯიუტე"
+        ],
+        "do": [
+          "Drop Empty Pride",
+          "Hear the Critique",
+          "Keep Your Dignity"
+        ],
+        "dont": [
+          "Ego Collision",
+          "Steamrolling Others",
+          "Blind Stubbornness"
+        ]
+      }
+    },
+    "moon": {
+      "soft": {
+        "do_ka": [
+          "ენდე პირველ შეგრძნებას",
+          "დაიცავი პირადი სიმშვიდე",
+          "მოუსმინე შინაგან რიტმს"
+        ],
+        "dont_ka": [
+          "სხვისი დარდის აკიდება",
+          "კომფორტში ჩაძინება",
+          "ძველი წყენის გათბობა"
+        ],
+        "do": [
+          "Trust Your Gut",
+          "Guard Your Peace",
+          "Follow Inner Rhythm"
+        ],
+        "dont": [
+          "Carrying Others Pain",
+          "Comfort Inertia",
+          "Reheating Old Hurt"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაასახელე რას გრძნობ",
+          "აიღე ემოციური პაუზა",
+          "გაავლე მყარი საზღვარი"
+        ],
+        "dont_ka": [
+          "ემოციურ ფონზე პასუხი",
+          "ჩუმი გაბუტვა",
+          "დრამის აფეთქება"
+        ],
+        "do": [
+          "Name Your Feeling",
+          "Take Emotional Pause",
+          "Set Firm Boundary"
+        ],
+        "dont": [
+          "Reactive Replies",
+          "Silent Sulking",
+          "Emotional Blowup"
+        ]
+      }
+    },
+    "mercury": {
+      "soft": {
+        "do_ka": [
+          "ჩამოაყალიბე ზუსტი აზრი",
+          "დასვი პირდაპირი კითხვა",
+          "დახურე ძველი მიმოწერა"
+        ],
+        "dont_ka": [
+          "ათ საქმეზე გაფანტვა",
+          "ზედმეტი სიტყვაუხვობა",
+          "დეტალის გამოტოვება"
+        ],
+        "do": [
+          "State Sharp Point",
+          "Ask Direct Question",
+          "Clear Old Threads"
+        ],
+        "dont": [
+          "Ten Open Tabs",
+          "Endless Rambling",
+          "Skipping Key Detail"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "გადაამოწმე ყველა ფაქტი",
+          "მოუსმინე ბოლომდე",
+          "დაწერე მკაფიო პასუხი"
+        ],
+        "dont_ka": [
+          "სიტყვის გაწყვეტინება",
+          "კამათი კამათისთვის",
+          "მწარე წამოცდენა"
+        ],
+        "do": [
+          "Verify Every Fact",
+          "Listen to End",
+          "Write Clear Reply"
+        ],
+        "dont": [
+          "Cutting People Off",
+          "Arguing for Sport",
+          "Reckless Snark"
+        ]
+      }
+    },
+    "venus": {
+      "soft": {
+        "do_ka": [
+          "გახსენი გულწრფელი სითბო",
+          "დააფასე სანდო სიახლოვე",
+          "აირჩიე ხარისხიანი დრო"
+        ],
+        "dont_ka": [
+          "ყველას მაამებლობა",
+          "ყალბი ქათინაურები",
+          "სურვილების დამალვა"
+        ],
+        "do": [
+          "Share Real Warmth",
+          "Value True Closeness",
+          "Choose Quality Time"
+        ],
+        "dont": [
+          "People Pleasing",
+          "Fake Compliments",
+          "Hiding Your Desire"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "თქვი პირდაპირ სურვილი",
+          "დაიცავი ჯანსაღი ბალანსი",
+          "შეამოწმე რეალური ქცევა"
+        ],
+        "dont_ka": [
+          "ცალმხრივი კომპრომისი",
+          "სიმპათიის გამოცდა",
+          "ძვირადღირებული კაპრიზი"
+        ],
+        "do": [
+          "Voice Your Desire",
+          "Guard Fair Balance",
+          "Check Real Actions"
+        ],
+        "dont": [
+          "One-Sided Compromise",
+          "Testing Affection",
+          "Costly Impulse"
+        ]
+      }
+    },
+    "mars": {
+      "soft": {
+        "do_ka": [
+          "გაარღვიე რთული საქმე",
+          "დაიხარჯე ფიზიკურად",
+          "იმოქმედე პირდაპირ"
+        ],
+        "dont_ka": [
+          "ძალების გადაფასება",
+          "უმიზნო სირბილი",
+          "სტარტზე გადაწვა"
+        ],
+        "do": [
+          "Break Hard Task",
+          "Burn Energy Physically",
+          "Act Directly Now"
+        ],
+        "dont": [
+          "Overestimating Stamina",
+          "Aimless Hustle",
+          "Early Burnout"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაითვალე ათამდე",
+          "მიაბი ბრაზი საქმეს",
+          "მართე იმპულსი"
+        ],
+        "dont_ka": [
+          "ცხელ გულზე აფეთქება",
+          "ხიდების გადაწვა",
+          "უაზრო პროვოკაცია"
+        ],
+        "do": [
+          "Count to Ten",
+          "Channel Your Anger",
+          "Steer the Impulse"
+        ],
+        "dont": [
+          "Hot-Headed Blowup",
+          "Burning Bridges",
+          "Pointless Provocation"
+        ]
+      }
+    },
+    "jupiter": {
+      "soft": {
+        "do_ka": [
+          "დაისახე დიდი მიზანი",
+          "გამოიყენე თამამი შანსი",
+          "გააფართოვე მასშტაბი"
+        ],
+        "dont_ka": [
+          "ცარიელი დაპირებები",
+          "ფუჭი თავდაჯერება",
+          "რისკის დაუფასებლობა"
+        ],
+        "do": [
+          "Aim Bigger Today",
+          "Seize Bold Chance",
+          "Expand Your Scale"
+        ],
+        "dont": [
+          "Empty Promises",
+          "Hollow Overconfidence",
+          "Ignoring Real Risk"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაადგინე რეალური ზღვარი",
+          "გაზომე შენი რესურსი",
+          "შეკვეცე ზედმეტი გეგმა"
+        ],
+        "dont_ka": [
+          "ყველაფერზე თანხმობა",
+          "გადაჭარბებული ტრაბახი",
+          "ბრმა ოპტიმიზმი"
+        ],
+        "do": [
+          "Set Real Limits",
+          "Measure Your Capacity",
+          "Trim Excess Plans"
+        ],
+        "dont": [
+          "Saying Yes Always",
+          "Loud Bragging",
+          "Blind Optimism"
+        ]
+      }
+    },
+    "saturn": {
+      "soft": {
+        "do_ka": [
+          "მიჰყევი მყარ გეგმას",
+          "დახურე მძიმე ვალდებულება",
+          "ჩაყარე მყარი საფუძველი"
+        ],
+        "dont_ka": [
+          "ზედმეტი სიმკაცრე",
+          "დასვენების გაუქმება",
+          "ცივი გულგრილობა"
+        ],
+        "do": [
+          "Follow Solid Plan",
+          "Close Heavy Duty",
+          "Lay Firm Foundation"
+        ],
+        "dont": [
+          "Harsh Self-Control",
+          "Canceling Rest",
+          "Cold Detachment"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაყავი საქმე ნაბიჯებად",
+          "გადაანაწილე ტვირთი",
+          "გაუსწორე შიშს თვალი"
+        ],
+        "dont_ka": [
+          "თვითგვემა და კრიტიკა",
+          "წამებულის პოზა",
+          "შიშისგან გაქვავება"
+        ],
+        "do": [
+          "Break Into Steps",
+          "Delegate the Load",
+          "Face Your Fear"
+        ],
+        "dont": [
+          "Harsh Self-Critique",
+          "Martyr Posture",
+          "Freezing in Fear"
+        ]
+      }
+    },
+    "uranus": {
+      "soft": {
+        "do_ka": [
+          "სცადე ახალი მიდგომა",
+          "დაარღვიე ძველი შაბლონი",
+          "მიენდე სიახლეს"
+        ],
+        "dont_ka": [
+          "ძველ ჩარჩოში ჩარჩენა",
+          "უმიზეზო ფორიაქი",
+          "ქაოსური გაფანტვა"
+        ],
+        "do": [
+          "Try Fresh Approach",
+          "Break Old Pattern",
+          "Welcome the New"
+        ],
+        "dont": [
+          "Stuck in Routine",
+          "Restless Static",
+          "Chaotic Scatter"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაამშვიდე ნერვული ტემპი",
+          "შეცვალე ტაქტიკა მშვიდად",
+          "შეამოწმე რისკი წინასწარ"
+        ],
+        "dont_ka": [
+          "ჯიბრზე დანგრევა",
+          "ნაჩქარევი გაწყვეტა",
+          "უაზრო ამბოხი"
+        ],
+        "do": [
+          "Calm Nervous Pace",
+          "Pivot With Poise",
+          "Check Risk First"
+        ],
+        "dont": [
+          "Spiteful Wrecking",
+          "Rash Cutoff",
+          "Pointless Rebellion"
+        ]
+      }
+    },
+    "neptune": {
+      "soft": {
+        "do_ka": [
+          "ენდე შემოქმედებით ალღოს",
+          "გადმოიტანე იდეა ფურცელზე",
+          "დაუკვირდი ქვეტექსტს"
+        ],
+        "dont_ka": [
+          "ღრუბლებში გაფრენა",
+          "საზღვრების გაქრობა",
+          "მუზის უსასრულო ლოდინი"
+        ],
+        "do": [
+          "Trust Creative Flair",
+          "Put Idea Down",
+          "Read the Subtext"
+        ],
+        "dont": [
+          "Drifting in Clouds",
+          "Blurring Boundaries",
+          "Waiting for Muse"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "დაეყრდენი მშრალ ფაქტებს",
+          "დააზუსტე ყველა პირობა",
+          "დაუბრუნდი რეალობას"
+        ],
+        "dont_ka": [
+          "ვარდისფერი ილუზია",
+          "თავის მოტყუება",
+          "ნისლში გაქრობა"
+        ],
+        "do": [
+          "Use Cold Facts",
+          "Clarify Every Term",
+          "Return to Ground"
+        ],
+        "dont": [
+          "Rosy Illusions",
+          "Self-Deception",
+          "Fading in Fog"
+        ]
+      }
+    },
+    "pluto": {
+      "soft": {
+        "do_ka": [
+          "ჩაიხედე საქმის არსში",
+          "გაუშვი ძველი ბალასტი",
+          "გამოიყენე ღრმა ფოკუსი"
+        ],
+        "dont_ka": [
+          "ფარული კონტროლი",
+          "ზედმეტი ეჭვიანობა",
+          "წარსულის ქექვა"
+        ],
+        "do": [
+          "See Core Truth",
+          "Drop Old Weight",
+          "Use Deep Focus"
+        ],
+        "dont": [
+          "Hidden Control",
+          "Obsessive Jealousy",
+          "Digging Old Past"
+        ]
+      },
+      "hard": {
+        "do_ka": [
+          "გაუშვი ზედმეტი სადავე",
+          "აღიარე ფარული მოტივი",
+          "აირჩიე ღია საუბარი"
+        ],
+        "dont_ka": [
+          "ძალაუფლების თამაში",
+          "ცივი მანიპულაცია",
+          "ულტიმატუმის დაყენება"
+        ],
+        "do": [
+          "Loosen Your Grip",
+          "Own Hidden Motive",
+          "Choose Open Talk"
+        ],
+        "dont": [
+          "Power Games",
+          "Cold Manipulation",
+          "Issuing Ultimatums"
+        ]
+      }
+    }
   }
 }

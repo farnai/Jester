@@ -459,7 +459,16 @@ async def get_daily_energy_interpretation(
 
     # Find current archetype info
     curr_arch = next((a for a in DAILY_ENERGY_ARCHETYPES if a["id"] == effective_energy_type), DAILY_ENERGY_ARCHETYPES[0])
-    guidance = get_daily_guidance(effective_energy_type, locale=locale)
+    if primary_transit:
+        guidance = get_daily_guidance(
+            effective_energy_type,
+            locale=locale,
+            transit_planet=primary_transit.get("transit_planet"),
+            natal_point=primary_transit.get("natal_point"),
+            aspect_type=primary_transit.get("aspect_type"),
+        )
+    else:
+        guidance = get_daily_guidance(effective_energy_type, locale=locale)
 
     if primary_transit:
         detection_mode = "real_transit"

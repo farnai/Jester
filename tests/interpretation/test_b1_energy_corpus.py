@@ -160,6 +160,27 @@ def test_b1_daily_energy_corpus_full_guardrail_audit():
             cres = validate_dodont_chip(chip, min_words=2, max_words=4, max_chars=28)
             assert cres.is_valid, f"Chip '{chip}' ({aid}) failed guardrails: {cres.violations}"
 
+    # Validate all 10 planets x hard/soft transit-bound chips (120 Georgian chips)
+    planets = ("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+    for planet in planets:
+        for aspect in ("trine", "square"):
+            pg = get_daily_guidance(
+                "neutral",
+                locale="ka",
+                transit_planet=planet,
+                aspect_type=aspect,
+            )
+            assert len(pg["do"]) == 3 and len(pg["dont"]) == 3
+            for chip in pg["do"] + pg["dont"]:
+                cres = validate_dodont_chip(chip, min_words=2, max_words=4, max_chars=28)
+                assert cres.is_valid, f"Planet chip '{chip}' ({planet}:{aspect}) failed: {cres.violations}"
+
+    # Hard vs soft distinction on the same planet
+    merc_soft = get_daily_guidance("clarity", locale="ka", transit_planet="mercury", aspect_type="trine")
+    merc_hard = get_daily_guidance("clarity", locale="ka", transit_planet="mercury", aspect_type="square")
+    assert merc_soft["do"] != merc_hard["do"]
+    assert merc_soft["dont"] != merc_hard["dont"]
+
 
 def test_b1_weekly_energy_corpus_full_guardrail_audit():
     assert len(WEEKLY_ARCHETYPES_VARIANTS) == 13
