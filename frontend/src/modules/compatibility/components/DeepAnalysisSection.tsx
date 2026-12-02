@@ -92,16 +92,25 @@ export const DeepAnalysisSection: React.FC<DeepAnalysisSectionProps> = ({
                   </Badge>
                 </div>
 
-                <p
+                <div
                   style={{
-                    margin: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.65rem",
                     fontSize: "0.92rem",
                     color: "var(--jester-primitive-slate-700, #334155)",
-                    lineHeight: 1.6,
+                    lineHeight: 1.65,
                   }}
                 >
-                  {block.resolved_text}
-                </p>
+                  {(block.resolved_text || "")
+                    .split(/\n\n+/)
+                    .filter(Boolean)
+                    .map((paragraph, pIdx) => (
+                      <p key={pIdx} style={{ margin: 0 }}>
+                        {paragraph}
+                      </p>
+                    ))}
+                </div>
               </Card>
             );
           })}

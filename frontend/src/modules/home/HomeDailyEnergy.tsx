@@ -477,7 +477,7 @@ export function HomeDailyEnergy({
                           <span className="home-point-num">01</span>
                           <strong className="home-point-title">კვირის ძირითადი თემა</strong>
                         </div>
-                        <p className="home-point-text">{weeklyData.interpretation.theme}</p>
+                        <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.theme}</p>
                       </div>
 
                       <div className="home-weekly-point-card">
@@ -485,7 +485,7 @@ export function HomeDailyEnergy({
                           <span className="home-point-num">02</span>
                           <strong className="home-point-title">თვითრეფლექსია</strong>
                         </div>
-                        <p className="home-point-text">{weeklyData.interpretation.reflection}</p>
+                        <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.reflection}</p>
                       </div>
 
                       <div className="home-weekly-point-card">
@@ -493,7 +493,7 @@ export function HomeDailyEnergy({
                           <span className="home-point-num">03</span>
                           <strong className="home-point-title">სად მიმართო ფოკუსი</strong>
                         </div>
-                        <p className="home-point-text">{weeklyData.interpretation.focus}</p>
+                        <p className="home-point-text" style={{ whiteSpace: 'pre-line' }}>{weeklyData.interpretation.focus}</p>
                       </div>
                     </div>
 

@@ -12,6 +12,16 @@ import re
 from typing import Literal
 
 AddressMode = Literal["you_singular", "you_plural", "third_person"]
+VolumeTier = Literal["surface_short", "deep_monologue", "weekly_expanded"]
+
+# Authoritative 3-Tier Volume Policy bounds: (min_chars, max_chars, min_paragraphs, max_paragraphs)
+VOLUME_TIER_BOUNDS: dict[VolumeTier, tuple[int, int, int, int]] = {
+    "surface_short": (140, 270, 1, 1),
+    "weekly_expanded": (350, 650, 1, 2),
+    "deep_monologue": (650, 1150, 2, 3),
+}
+
+SHARE_QUOTE_MAX_CHARS = 250
 
 # Astrology terms strictly forbidden in consumer-facing copy (backward-compatible sets)
 FORBIDDEN_ASTROLOGY_JARGON_EN = {
@@ -273,13 +283,15 @@ def validate_address_mode(text: str, address_mode: AddressMode) -> list[str]:
 def validate_jester_copy(
     text: str,
     *,
-    min_chars: int = 140,
-    max_chars: int = 270,
+    min_chars: int | None = None,
+    max_chars: int | None = None,
+    volume_tier: VolumeTier | None = None,
     address_mode: AddressMode = "you_singular",
     check_strict_astro: bool = True,
 ) -> JesterValidationResult:
     """
     Runs the complete V2 Royal Court Jester automated quality gate on a Georgian copy block.
+    Supports the 3-tier volume policy (`surface_short`, `weekly_expanded`, `deep_monologue`).
     """
     if not isinstance(text, str) or not text.strip():
         return JesterValidationResult(
@@ -289,14 +301,28 @@ def validate_jester_copy(
             violations=["empty_text"],
         )
 
+    tier_min_p, tier_max_p = (1, 10)
+    if volume_tier is not None:
+        t_min_c, t_max_c, tier_min_p, tier_max_p = VOLUME_TIER_BOUNDS[volume_tier]
+        eff_min = t_min_c if min_chars is None else min_chars
+        eff_max = t_max_c if max_chars is None else max_chars
+    else:
+        eff_min = 140 if min_chars is None else min_chars
+        eff_max = 270 if max_chars is None else max_chars
+
     clean = text.strip()
     char_count = len(clean)
     word_count = len(clean.split())
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", clean) if p.strip()]
     violations: list[str] = []
 
-    # 1. Character bounds
-    if char_count < min_chars or char_count > max_chars:
-        violations.append(f"char_bounds({char_count} not in [{min_chars}..{max_chars}])")
+    # 1. Character bounds & paragraph structure
+    if char_count < eff_min or char_count > eff_max:
+        violations.append(f"char_bounds({char_count} not in [{eff_min}..{eff_max}])")
+    if volume_tier is not None and not (tier_min_p <= len(paragraphs) <= tier_max_p):
+        violations.append(
+            f"paragraph_bounds({len(paragraphs)} not in [{tier_min_p}..{tier_max_p}] for {volume_tier})"
+        )
 
     # 2. Forbidden symbols & stage directions
     for sym in ("(", ")", "*"):
@@ -332,6 +358,25 @@ def validate_jester_copy(
         char_count=char_count,
         word_count=word_count,
         violations=violations,
+    )
+
+
+def validate_share_quote(
+    quote: str,
+    *,
+    min_chars: int = 80,
+    max_chars: int = SHARE_QUOTE_MAX_CHARS,
+    address_mode: AddressMode = "you_singular",
+) -> JesterValidationResult:
+    """
+    Validates a standalone ShareCardModal quote (max 250 chars, 1 paragraph) paired with a deep_monologue block.
+    """
+    return validate_jester_copy(
+        quote,
+        min_chars=min_chars,
+        max_chars=max_chars,
+        address_mode=address_mode,
+        check_strict_astro=True,
     )
 
 

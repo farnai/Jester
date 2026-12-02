@@ -329,6 +329,7 @@ export interface ResolvedInterpretationModel {
   title?: string;
   hook?: string;
   source?: string;
+  share_quote?: string | null;
 }
 
 export interface DailyEnergyArchetype {
@@ -550,6 +551,7 @@ export interface PersonalCatalogItem {
   label: string;
   sign_badge?: string;
   text?: string | null;
+  share_quote?: string | null;
   is_locked?: boolean;
   aspect?: string;
   orb?: number;
@@ -606,6 +608,7 @@ export interface DeepAnalysisBlock {
   interpretation_id: string;
   dimension: string;
   resolved_text: string;
+  share_quote?: string | null;
   evidence_aspects: string[];
   content_status: string;
   content_asset_id?: string;

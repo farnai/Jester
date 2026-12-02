@@ -882,6 +882,7 @@ class InterpretationEngine:
                         interpretation_id=resolved.id,
                         dimension=dim,
                         resolved_text=resolved.text,
+                        share_quote=resolved.share_quote,
                         evidence_aspects=sig.get("source_aspects") or [],
                         content_status=resolved.content_status,
                         content_asset_id=resolved.content_asset_id,

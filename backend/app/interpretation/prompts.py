@@ -7,10 +7,16 @@ The LLM must never calculate astrological coordinates or invent celestial placem
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
-from backend.app.interpretation.jester import AddressMode, FORBIDDEN_CLICHES_KA
+from backend.app.interpretation.jester import (
+    AddressMode,
+    FORBIDDEN_CLICHES_KA,
+    SHARE_QUOTE_MAX_CHARS,
+    VOLUME_TIER_BOUNDS,
+    VolumeTier,
+)
 from backend.app.interpretation.models import InterpretationContract
 
-NarrativeMode = Literal["compressed_3_step", "full_4_step"]
+NarrativeMode = Literal["compressed_3_step", "full_4_step", "deep_monologue", "weekly_expanded"]
 
 ADDRESS_MODE_RULES_KA: dict[AddressMode, str] = {
     "you_singular": (
@@ -34,11 +40,13 @@ class AstroSemanticPromptInput(BaseModel):
     Supports both two-body geometric aspects (Transits, Synastry, Natal Aspects)
     and single-body / elemental / modal placements via `placement_modifier`.
     """
-    block_type: str = Field(description="Surface/block identifier, e.g. daily_energy, weekly_quote, me_medium, synastry")
-    min_chars: int = Field(default=140, ge=20)
-    max_chars: int = Field(default=270, ge=40)
+    block_type: str = Field(description="Surface/block identifier, e.g. daily_energy, weekly_expanded, me_deep_monologue, us_deep_analysis")
+    volume_tier: VolumeTier = "surface_short"
+    min_chars: int | None = Field(default=None, ge=20)
+    max_chars: int | None = Field(default=None, ge=40)
     narrative_mode: NarrativeMode = "compressed_3_step"
     address_mode: AddressMode = "you_singular"
+    require_share_quote: bool = False
 
     body_a: str = Field(description="Active planet, transit planet, or primary element/modality")
     body_b: str | None = Field(default=None, description="Target natal point or partner planet (None for single placements)")
@@ -126,18 +134,26 @@ JESTER_MASTER_PROMPT_TEMPLATE = """შენ ხარ JESTER-ის ასტ�
 
 ---
 
-### 3. რიტორიკული დრამატურგია (Narrative Arc)
+### 3. რიტორიკული დრამატურგია და 3-დონიანი მოცულობის პოლიტიკა (Volume Policy)
 
-#### რეჟიმი `full_4_step` (280 – 500 სიმბოლო):
-1. კაუჭი: პროვოკაციული მიმართვა ან პირდაპირი გამოწვევა და ეგოს ილუზიის დარღვევა.
-2. პლანეტარული პარადოქსი: კონკრეტული მექანიკა + 1 მძაფრი, ცხოვრებისეული მეტაფორა.
-3. ფსიქოლოგიური ჩაღრმავება: სად იჭედება თავდაცვის რეფლექსი ან ორმაგი სტანდარტი.
-4. ფინალი და ღია კითხვა: მოკლე, მწარე დასკვნა და კითხვა.
-
-#### რეჟიმი `compressed_3_step` (140 – 270 სიმბოლო):
+#### დონე 1 — `surface_short` (140 – 270 სიმბოლო, 1 აბზაცი):
+გამოიყენება: `Daily Energy` მთავარი ქარდი, `ShareCardModal` (`share_quote`, მაქს. 250 სიმბოლო), `Discovery` ჰუკი, `Notifications`.
 1. პროვოკაციული დაკვირვება: ეგოს დაჭერა კონკრეტულ ქცევაზე.
 2. პარადოქსი და მეტაფორა: მექანიკის გახსნა.
 3. სარკასტული ვერდიქტი ან კითხვა: მწარე წერტილი.
+
+#### დონე 2 — `weekly_expanded` (350 – 650 სიმბოლო, 1–2 აბზაცი):
+გამოიყენება: `Weekly Energy`-ის `theme`, `reflection` და `focus` ბლოკები.
+გახსენი კვირის ფსიქოლოგიური დინამიკა, მისი მთავარი ხაფანგი და კონკრეტული ქცევითი არჩევანი ყოველგვარი ლირიკული წყლის გარეშე.
+
+#### დონე 3 — `deep_monologue` (650 – 1,150 სიმბოლო, 2–3 აბზაცი):
+გამოიყენება: `ME` 7-ფენიანი კატალოგი (ყველა პლანეტა, სინთეზი, ჩრდილი, ნატალური ასპექტები) და `US / Deep Analysis`-ის 4 განზომილება.
+სავალდებულო 4-ეტაპიანი სტრუქტურა:
+1. პროვოკაციული შესავალი: ეგოს ფასადის მყისიერი დარღვევა და ინტელექტუალური კაუჭი.
+2. ასტრო-ფსიქოლოგიური პარადოქსი და მეტაფორა: მექანიკის თარგმნა ცოცხალ, მწვავე ცხოვრებისეულ კონტრასტში.
+3. ღრმა ქცევითი ანალიზი (სად იჭედება ეგო): დეტალური გაშიფვრა — რა თავდაცვის რეფლექსი, ორმაგი სტანდარტი ან ურთიერთობის ხაფანგი მეორდება რეალურ ცხოვრებაში.
+4. სარკასტული დასკვნა და ღია კითხვა: მკვეთრი ფინალური ვერდიქტი და დამაფიქრებელი ღია კითხვა.
+- გასაზიარებელი ციტატა (`share_quote`): {share_quote_instruction}
 
 ---
 
@@ -147,7 +163,7 @@ JESTER_MASTER_PROMPT_TEMPLATE = """შენ ხარ JESTER-ის ასტ�
 3. ნული სიმბოლო და რემარკა: აკრძალულია ფრჩხილები, ასტერისკები, ემოჯები და თეატრალური მოქმედების აღწერა.
 4. აკრძალული კლიშეები: {forbidden_cliches}
 5. არა ფატალიზმსა და დიაგნოზებს: არ იწინასწარმეტყველო მომავალი, არ ამტკიცო სხვისი ფიქრები 100%-ით და არ გამოიყენო კლინიკური დიაგნოზები.
-6. სიმბოლოების მკაცრი ლიმიტი: პასუხი ზუსტად უნდა ჯდებოდეს [{min_chars} .. {max_chars}] სიმბოლოს შუალედში.
+6. სიმბოლოების და აბზაცების მკაცრი ლიმიტი: დონე `{volume_tier}` — ტექსტი ზუსტად უნდა ჯდებოდეს [{min_chars} .. {max_chars}] სიმბოლოს შუალედში.
 
 დააბრუნე მხოლოდ საბოლოო ქართული ტექსტი, შესავლისა და ბრჭყალების გარეშე."""
 
@@ -156,6 +172,9 @@ def build_astro_semantic_jester_prompt(payload: AstroSemanticPromptInput) -> str
     """
     Renders the complete Master Astro-Semantic JESTER prompt for a structured mathematical signal.
     """
+    tier_min, tier_max, _, _ = VOLUME_TIER_BOUNDS[payload.volume_tier]
+    eff_min = payload.min_chars if payload.min_chars is not None else tier_min
+    eff_max = payload.max_chars if payload.max_chars is not None else tier_max
     address_rule = ADDRESS_MODE_RULES_KA[payload.address_mode]
     syn_scores = (
         f"Overall={payload.overall_score}, Harmony={payload.harmony}, "
@@ -166,11 +185,17 @@ def build_astro_semantic_jester_prompt(payload: AstroSemanticPromptInput) -> str
     supporting = ", ".join(payload.supporting_signals) if payload.supporting_signals else "none"
     meanings = ", ".join(payload.human_meaning) if payload.human_meaning else "none"
     cliches = ", ".join(f"„{c}“" for c in FORBIDDEN_CLICHES_KA)
+    share_quote_instruction = (
+        f"დაამატე ცალკე `share_quote` (მაქს. {SHARE_QUOTE_MAX_CHARS} სიმბოლო, 1 მწარე ციტატა) ShareCardModal-ის 1080×1080 კანვასისთვის."
+        if (payload.require_share_quote or payload.volume_tier == "deep_monologue")
+        else "ამ ბლოკისთვის ცალკე `share_quote` არ არის საჭირო."
+    )
 
     return JESTER_MASTER_PROMPT_TEMPLATE.format(
         block_type=payload.block_type,
-        min_chars=payload.min_chars,
-        max_chars=payload.max_chars,
+        volume_tier=payload.volume_tier,
+        min_chars=eff_min,
+        max_chars=eff_max,
         narrative_mode=payload.narrative_mode,
         address_mode=payload.address_mode,
         address_rule=address_rule,
@@ -184,6 +209,7 @@ def build_astro_semantic_jester_prompt(payload: AstroSemanticPromptInput) -> str
         synastry_scores=syn_scores,
         human_meaning=meanings,
         forbidden_cliches=cliches,
+        share_quote_instruction=share_quote_instruction,
     )
 
 

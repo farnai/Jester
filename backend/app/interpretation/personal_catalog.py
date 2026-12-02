@@ -19,6 +19,19 @@ _ME_LAYERS_PATH = Path(__file__).resolve().parent / "data" / "me_layers_corpus.j
 with open(_ME_LAYERS_PATH, "r", encoding="utf-8") as _fh:
     _ME_LAYERS_CORPUS: dict[str, Any] = json.load(_fh)
 
+_ME_DEEP_PATH = Path(__file__).resolve().parent / "data" / "me_deep_monologues.json"
+with open(_ME_DEEP_PATH, "r", encoding="utf-8") as _fh:
+    _ME_DEEP_MONOLOGUES: dict[str, Any] = json.load(_fh)
+
+
+def _pick_deep(section: str, key: str, fallback_key: str) -> tuple[str, str]:
+    """Return (deep_monologue_text, share_quote) from the curated ME deep monologue corpus."""
+    bucket = _ME_DEEP_MONOLOGUES.get(section, {})
+    entry = bucket.get(key) or bucket.get(fallback_key)
+    if isinstance(entry, dict):
+        return entry.get("text", ""), entry.get("share_quote", "")
+    return "", ""
+
 GEORGIAN_SIGNS = {
     "aries": "ვერძი", "taurus": "კურო", "gemini": "ტყუპები", "cancer": "კირჩხიბი",
     "leo": "ლომი", "virgo": "ქალწული", "libra": "სასწორი", "scorpio": "მორიელი",
@@ -133,10 +146,10 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 1: ვინ ხარ სინამდვილეში (Who You Truly Are)
     # ----------------------------------------------------
-    sun_text = resolve_text(f"self.identity.sun_{sun}.v1")
-    moon_text = resolve_text(f"self.emotional.moon_{moon}.v1")
-    rising_text = resolve_text(f"self.persona.rising_{rising}.v1") if has_exact_time and rising else ""
-    synthesis_text = resolve_text(f"self.synthesis.element_dynamic.{sun_el}_{moon_el}.v1")
+    sun_text, sun_quote = _pick_deep("sun", sun, "aries")
+    moon_text, moon_quote = _pick_deep("moon", moon, "aries")
+    rising_text, rising_quote = _pick_deep("rising", rising, "aries") if has_exact_time and rising else ("", "")
+    synthesis_text, synthesis_quote = _pick_deep("synthesis", f"{sun_el}_{moon_el}", "fire_fire")
 
     layer_1_items = [
         {
@@ -145,7 +158,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(sun, sun),
             "label": "ცნობიერი ეგო და მოტივაცია",
             "sign_badge": f"მზე {GEORGIAN_SIGNS_LOCATIVE.get(sun, sun)}",
-            "text": sun_text or _ME_LAYERS_CORPUS["self_sabotage"][f"{mod}_{sun_el}"]
+            "text": sun_text or resolve_text(f"self.identity.sun_{sun}.v1"),
+            "share_quote": sun_quote or None,
         },
         {
             "id": "moon_emotional",
@@ -153,7 +167,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(moon, moon),
             "label": "ემოციური მოთხოვნილებები და შინაგანი სამყარო",
             "sign_badge": f"მთვარე {GEORGIAN_SIGNS_LOCATIVE.get(moon, moon)}",
-            "text": moon_text or _ME_LAYERS_CORPUS["anger_style"][f"{moon_el}_{mod}"]
+            "text": moon_text or resolve_text(f"self.emotional.moon_{moon}.v1"),
+            "share_quote": moon_quote or None,
         }
     ]
 
@@ -164,16 +179,19 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(rising, rising),
             "label": "სოციალური ნიღაბი და პირველი შთაბეჭდილება",
             "sign_badge": f"ასცენდენტი {GEORGIAN_SIGNS_LOCATIVE.get(rising, rising)}",
-            "text": rising_text or _ME_LAYERS_CORPUS["decision_making"][f"{mod}_{elem}"]
+            "text": rising_text or resolve_text(f"self.persona.rising_{rising}.v1"),
+            "share_quote": rising_quote or None,
         })
     else:
+        rm_entry = _ME_DEEP_MONOLOGUES.get("rising_missing", {})
         layer_1_items.append({
             "id": "rising_missing",
             "point": "ასცენდენტი",
             "sign": "უცნობია",
             "label": "სოციალური ნიღაბი (მოითხოვს ზუსტ დროს)",
             "sign_badge": "დაბადების დრო უცნობია",
-            "text": _ME_LAYERS_CORPUS["rising_missing"]
+            "text": rm_entry.get("text") or _ME_LAYERS_CORPUS["rising_missing"],
+            "share_quote": rm_entry.get("share_quote") or None,
         })
 
     if synthesis_text:
@@ -183,7 +201,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": f"{GEORGIAN_ELEMENTS.get(sun_el, sun_el)} × {GEORGIAN_ELEMENTS.get(moon_el, moon_el)}",
             "label": "მზე-მთვარის შინაგანი ურთიერთქმედება",
             "sign_badge": f"{GEORGIAN_ELEMENTS.get(sun_el, sun_el)} / {GEORGIAN_ELEMENTS.get(moon_el, moon_el)}",
-            "text": synthesis_text
+            "text": synthesis_text,
+            "share_quote": synthesis_quote or None,
         })
 
     layers.append({
@@ -201,8 +220,9 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 2: როგორ აზროვნებ (How You Think)
     # ----------------------------------------------------
-    merc_text = resolve_text(f"self.cognition.mercury_{mercury}.v1")
+    merc_text, merc_quote = _pick_deep("mercury", mercury, sun)
     decision_key = f"{mod}_{mercury_el}"
+    dec_text, dec_quote = _pick_deep("decision_making", decision_key, "cardinal_fire")
     layer_2_items = [
         {
             "id": "mercury_cognition",
@@ -210,7 +230,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(mercury, mercury),
             "label": "აზროვნებისა და კომუნიკაციის სტილი",
             "sign_badge": f"მერკური {GEORGIAN_SIGNS_LOCATIVE.get(mercury, mercury)}",
-            "text": merc_text or _ME_LAYERS_CORPUS["decision_making"][decision_key]
+            "text": merc_text or resolve_text(f"self.cognition.mercury_{mercury}.v1"),
+            "share_quote": merc_quote or None,
         },
         {
             "id": "decision_making",
@@ -218,9 +239,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_MODALITIES.get(mod, mod),
             "label": "როგორ იღებ გადაწყვეტილებებს და კამათობ",
             "sign_badge": f"მოდალობა: {GEORGIAN_MODALITIES.get(mod, mod)}",
-            "text": _ME_LAYERS_CORPUS["decision_making"].get(
-                decision_key, _ME_LAYERS_CORPUS["decision_making"]["cardinal_fire"]
-            )
+            "text": dec_text,
+            "share_quote": dec_quote or None,
         }
     ]
     layers.append({
@@ -238,7 +258,9 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 3: როგორ გიყვარს (How You Love)
     # ----------------------------------------------------
-    venus_text = resolve_text(f"self.relation.venus_{venus}.v1")
+    venus_text, venus_quote = _pick_deep("venus", venus_key, "aries")
+    passion_text, passion_quote = _pick_deep("mars_passion", mars_key, "aries")
+    turnoff_text, turnoff_quote = _pick_deep("relationship_turnoffs", venus_key, "aries")
     layer_3_items = [
         {
             "id": "venus_attraction",
@@ -246,7 +268,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(venus, venus),
             "label": "მიზიდულობის კოდი და სიყვარულის ენა",
             "sign_badge": f"ვენერა {GEORGIAN_SIGNS_LOCATIVE.get(venus, venus)}",
-            "text": venus_text or _ME_LAYERS_CORPUS["relationship_turnoffs"].get(venus_key, _ME_LAYERS_CORPUS["relationship_turnoffs"]["aries"])
+            "text": venus_text or resolve_text(f"self.relation.venus_{venus}.v1"),
+            "share_quote": venus_quote or None,
         },
         {
             "id": "mars_passion",
@@ -254,9 +277,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(mars, mars),
             "label": "ვნება და ნადირობის ინსტინქტი",
             "sign_badge": f"მარსი {GEORGIAN_SIGNS_LOCATIVE.get(mars, mars)}",
-            "text": _ME_LAYERS_CORPUS["mars_passion"].get(
-                mars_key, _ME_LAYERS_CORPUS["mars_passion"]["aries"]
-            )
+            "text": passion_text,
+            "share_quote": passion_quote or None,
         },
         {
             "id": "relationship_turnoffs",
@@ -264,9 +286,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(venus, venus),
             "label": "რა კლავს სიმპათიას ურთიერთობაში",
             "sign_badge": "გამაღიზიანებელი ქცევები",
-            "text": _ME_LAYERS_CORPUS["relationship_turnoffs"].get(
-                venus_key, _ME_LAYERS_CORPUS["relationship_turnoffs"]["aries"]
-            )
+            "text": turnoff_text,
+            "share_quote": turnoff_quote or None,
         }
     ]
     layers.append({
@@ -284,8 +305,9 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 4: როგორ მოქმედებ (How You Act)
     # ----------------------------------------------------
-    mars_text = resolve_text(f"self.action.mars_{mars}.v1")
+    mars_text, mars_quote = _pick_deep("mars", mars_key, "aries")
     anger_key = f"{mars_el}_{mod}"
+    anger_text, anger_quote = _pick_deep("anger_style", anger_key, "fire_cardinal")
     layer_4_items = [
         {
             "id": "mars_action",
@@ -293,7 +315,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(mars, mars),
             "label": "მოტივაცია, ენერგია და მიზნისკენ სწრაფვა",
             "sign_badge": f"მარსი {GEORGIAN_SIGNS_LOCATIVE.get(mars, mars)}",
-            "text": mars_text or _ME_LAYERS_CORPUS["anger_style"].get(anger_key, _ME_LAYERS_CORPUS["anger_style"]["fire_cardinal"])
+            "text": mars_text or resolve_text(f"self.action.mars_{mars}.v1"),
+            "share_quote": mars_quote or None,
         },
         {
             "id": "anger_style",
@@ -301,9 +324,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_ELEMENTS.get(mars_el, mars_el),
             "label": "ბრაზის გამოხატვა და სირთულეების გადალახვა",
             "sign_badge": f"სტიქია: {GEORGIAN_ELEMENTS.get(mars_el, mars_el)}",
-            "text": _ME_LAYERS_CORPUS["anger_style"].get(
-                anger_key, _ME_LAYERS_CORPUS["anger_style"]["fire_cardinal"]
-            )
+            "text": anger_text,
+            "share_quote": anger_quote or None,
         }
     ]
     layers.append({
@@ -321,6 +343,10 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 5: შენი ჩრდილოვანი მხარე (Your Shadow Side)
     # ----------------------------------------------------
+    sat_text, sat_quote = _pick_deep("saturn_fears", saturn_key, "capricorn")
+    pluto_text, pluto_quote = _pick_deep("pluto_control", f"{pluto_el}_{moon_el}", "water_water")
+    nep_text, nep_quote = _pick_deep("neptune_escapism", f"{neptune_el}_{venus_el}", "water_water")
+    sab_text, sab_quote = _pick_deep("self_sabotage", f"{mod}_{elem}", "cardinal_fire")
     layer_5_items = [
         {
             "id": "saturn_fears",
@@ -328,9 +354,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(saturn, saturn) if saturn else "შეზღუდვა",
             "label": "სატურნი: შიშები, შეზღუდვები და თვითკრიტიკა",
             "sign_badge": f"სატურნი {GEORGIAN_SIGNS_LOCATIVE.get(saturn, saturn)}" if saturn else "სატურნი",
-            "text": _ME_LAYERS_CORPUS["saturn_fears"].get(
-                saturn_key, _ME_LAYERS_CORPUS["saturn_fears"]["capricorn"]
-            )
+            "text": sat_text,
+            "share_quote": sat_quote or None,
         },
         {
             "id": "pluto_control",
@@ -338,9 +363,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(pluto, pluto) if pluto else "კონტროლი",
             "label": "პლუტონი: კონტროლი, ეჭვიანობა და ტრანსფორმაცია",
             "sign_badge": f"პლუტონი {GEORGIAN_SIGNS_LOCATIVE.get(pluto, pluto)}" if pluto else "პლუტონი",
-            "text": _ME_LAYERS_CORPUS["pluto_control"].get(
-                f"{pluto_el}_{moon_el}", _ME_LAYERS_CORPUS["pluto_control"]["water_water"]
-            )
+            "text": pluto_text,
+            "share_quote": pluto_quote or None,
         },
         {
             "id": "neptune_escapism",
@@ -348,9 +372,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_SIGNS.get(neptune, neptune) if neptune else "ილუზია",
             "label": "ნეპტუნი: გაქცევის მექანიზმები და ილუზიები",
             "sign_badge": f"ნეპტუნი {GEORGIAN_SIGNS_LOCATIVE.get(neptune, neptune)}" if neptune else "ნეპტუნი",
-            "text": _ME_LAYERS_CORPUS["neptune_escapism"].get(
-                f"{neptune_el}_{venus_el}", _ME_LAYERS_CORPUS["neptune_escapism"]["water_water"]
-            )
+            "text": nep_text,
+            "share_quote": nep_quote or None,
         },
         {
             "id": "self_sabotage",
@@ -358,9 +381,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": "პატერნი",
             "label": "გაუცნობიერებელი თვითსაბოტაჟის ხაფანგი",
             "sign_badge": "ფსიქოლოგიური პატერნი",
-            "text": _ME_LAYERS_CORPUS["self_sabotage"].get(
-                f"{mod}_{elem}", _ME_LAYERS_CORPUS["self_sabotage"]["cardinal_fire"]
-            )
+            "text": sab_text,
+            "share_quote": sab_quote or None,
         }
     ]
     layers.append({
@@ -396,10 +418,7 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
                 b2_ka = GEORGIAN_BODIES.get(b2, b2.upper())
                 asp_ka = GEORGIAN_ASPECT_NAMES.get(asp.aspect_type, asp.aspect_type)
                 aspect_lookup_key = f"{pair_slug}_{asp.aspect_type}"
-                desc = _ME_LAYERS_CORPUS["natal_aspects"].get(
-                    aspect_lookup_key,
-                    _ME_LAYERS_CORPUS["natal_aspects"][f"{pair_slug}_conjunction"],
-                )
+                desc, desc_quote = _pick_deep("natal_aspects", aspect_lookup_key, f"{pair_slug}_conjunction")
 
                 detected_aspect_items.append({
                     "id": f"aspect_{b1}_{b2}_{asp.aspect_type}",
@@ -407,17 +426,20 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
                     "sign": f"დაშორება {asp.actual_distance:.1f}°",
                     "label": f"{b1_ka}–{b2_ka}-ს {asp_ka}",
                     "sign_badge": f"{asp_ka} · ორბისი {asp.orb_diff:.1f}°",
-                    "text": desc
+                    "text": desc,
+                    "share_quote": desc_quote or None,
                 })
 
     if not detected_aspect_items:
+        clear_text, clear_quote = _pick_deep("aspect_clear", elem, "fire")
         detected_aspect_items.append({
             "id": "aspect_clear",
             "point": "ჰარმონიული რუკა",
             "sign": "აქტიური დაძაბულობის გარეშე",
             "label": "დაძაბული ასპექტების არარსებობა",
             "sign_badge": "ჰარმონიული ბალანსი",
-            "text": _ME_LAYERS_CORPUS["aspect_clear"].get(elem, _ME_LAYERS_CORPUS["aspect_clear"]["fire"])
+            "text": clear_text,
+            "share_quote": clear_quote or None,
         })
 
     layers.append({
@@ -435,10 +457,11 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
     # ----------------------------------------------------
     # LAYER 7: შენი პირადი სახელმძღვანელო (Your Personal Manual)
     # ----------------------------------------------------
-    elem_text = resolve_text(f"self.element.{elem}_dominant.v1")
-    mod_text = resolve_text(f"self.modality.{mod}_dominant.v1")
-    verdict_text = resolve_text(f"self.verdict.archetype_{mod}_{elem}.v1")
     manual_key = f"{mod}_{elem}"
+    elem_text, elem_quote = _pick_deep("element_dominant", elem, "fire")
+    mod_text, mod_quote = _pick_deep("modality_dominant", mod, "cardinal")
+    verdict_text, verdict_quote = _pick_deep("core_verdict", manual_key, "cardinal_fire")
+    manual_text, manual_quote = _pick_deep("user_manual", manual_key, "cardinal_fire")
 
     layer_7_items = [
         {
@@ -447,7 +470,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_ELEMENTS.get(elem, elem),
             "label": "წამყვანი სტიქია და ენერგიის საწვავი",
             "sign_badge": f"{GEORGIAN_ELEMENTS.get(elem, elem)} დომინანტი",
-            "text": elem_text or _ME_LAYERS_CORPUS["aspect_clear"].get(elem, _ME_LAYERS_CORPUS["aspect_clear"]["fire"])
+            "text": elem_text or resolve_text(f"self.element.{elem}_dominant.v1"),
+            "share_quote": elem_quote or None,
         },
         {
             "id": "modality_dominant",
@@ -455,7 +479,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": GEORGIAN_MODALITIES.get(mod, mod),
             "label": "ცხოვრების დინამიკა და მოქმედების ტემპი",
             "sign_badge": f"{GEORGIAN_MODALITIES.get(mod, mod)} მოდალობა",
-            "text": mod_text or _ME_LAYERS_CORPUS["decision_making"].get(manual_key, _ME_LAYERS_CORPUS["decision_making"]["cardinal_fire"])
+            "text": mod_text or resolve_text(f"self.modality.{mod}_dominant.v1"),
+            "share_quote": mod_quote or None,
         },
         {
             "id": "core_verdict",
@@ -463,7 +488,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": f"{GEORGIAN_MODALITIES.get(mod, mod)} {GEORGIAN_ELEMENTS.get(elem, elem)}",
             "label": "ცხოვრების მთავარი ვერდიქტი და არქეტიპი",
             "sign_badge": "მაკრო ვერდიქტი",
-            "text": verdict_text or _ME_LAYERS_CORPUS["self_sabotage"].get(manual_key, _ME_LAYERS_CORPUS["self_sabotage"]["cardinal_fire"])
+            "text": verdict_text or resolve_text(f"self.verdict.archetype_{mod}_{elem}.v1"),
+            "share_quote": verdict_quote or None,
         },
         {
             "id": "user_manual",
@@ -471,9 +497,8 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
             "sign": "User Manual",
             "label": "როგორ უნდა მოგექცნენ სხვები (ინსტრუქცია)",
             "sign_badge": "მომხმარებლის სახელმძღვანელო",
-            "text": _ME_LAYERS_CORPUS["user_manual"].get(
-                manual_key, _ME_LAYERS_CORPUS["user_manual"]["cardinal_fire"]
-            )
+            "text": manual_text,
+            "share_quote": manual_quote or None,
         }
     ]
 
@@ -500,11 +525,12 @@ def get_personal_catalog(user_id: uuid.UUID, db: psycopg.Connection, locale: str
         l["star_cost"] = layer_cost
 
         if not is_unlocked:
-            # Mask paid text in locked layers to prevent leak over the wire
+            # Mask paid text and share_quote in locked layers to prevent leak over the wire
             sanitized_items = []
             for item in l.get("items", []):
                 item_copy = dict(item)
                 item_copy["text"] = None
+                item_copy["share_quote"] = None
                 item_copy["is_locked"] = True
                 sanitized_items.append(item_copy)
             l["items"] = sanitized_items

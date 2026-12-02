@@ -102,6 +102,7 @@ class ContentAsset(BaseModel):
     tone: str = "witty"
     persona: str = "jester"
     text: str
+    share_quote: str | None = None
     status: ContentStatus = "ai_draft"
     version: int = 1
     priority: int = 50
@@ -147,6 +148,7 @@ class ResolvedInterpretation(BaseModel):
 
     id: str
     text: str
+    share_quote: str | None = None
     content_status: ContentStatus = "ai_draft"
     language: str = "ka"
     content_asset_id: str | None = None
@@ -231,6 +233,7 @@ class DeepAnalysisBlock(BaseModel):
     interpretation_id: str
     dimension: str
     resolved_text: str
+    share_quote: str | None = None
     evidence_aspects: list[str] = Field(default_factory=list)
     content_status: ContentStatus = "ai_draft"
     content_asset_id: str | None = None

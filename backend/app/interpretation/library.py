@@ -658,6 +658,7 @@ class ContentResolver:
         return ResolvedInterpretation(
             id=target_id,
             text=chosen.text.strip(),
+            share_quote=chosen.share_quote.strip() if chosen.share_quote else None,
             content_status=chosen.status,
             language=chosen.locale,
             content_asset_id=chosen.asset_id,

@@ -10,8 +10,16 @@ from pathlib import Path
 from backend.app.compatibility.synastry import PLANET_PAIR_WEIGHTS
 from backend.app.interpretation.contracts import INTERPRETATION_CONTRACTS
 from backend.app.interpretation.engine import InterpretationEngine
-from backend.app.interpretation.jester import validate_jester_copy
+from backend.app.interpretation.jester import (
+    VOLUME_TIER_BOUNDS,
+    validate_jester_copy,
+    validate_share_quote,
+)
 from backend.app.interpretation.library import content_library
+from backend.app.interpretation.prompts import (
+    AstroSemanticPromptInput,
+    build_astro_semantic_jester_prompt,
+)
 
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "backend" / "app" / "interpretation" / "data"
 SIGNS = (
@@ -70,8 +78,15 @@ def test_b3_synastry_and_surfaces_guardrails_and_rotation():
     assert len(surf_assets) == 108
 
     for a in syn_assets:
-        res = validate_jester_copy(a["text"], min_chars=145, max_chars=280, address_mode="you_plural")
-        assert res.is_valid, f"{a['asset_id']} failed: {res.violations}"
+        res = validate_jester_copy(
+            a["text"],
+            volume_tier="deep_monologue",
+            address_mode="you_plural",
+        )
+        assert res.is_valid, f"{a['asset_id']} text failed: {res.violations}"
+        sq = a.get("share_quote") or ""
+        q_res = validate_share_quote(sq, address_mode="you_plural")
+        assert q_res.is_valid, f"{a['asset_id']} share_quote failed: {q_res.violations}"
 
     for a in surf_assets:
         ctx = a["context"]
@@ -142,3 +157,61 @@ def test_stage_b_unified_signal_resolution_and_symmetry():
 
     # 4. Hallucinated / unsupported signals still strictly return None
     assert engine.resolve_signal({"type": "pluto_conjunct_alien_comet"}) is None
+
+
+def test_three_tier_volume_policy_me_deep_monologues_and_share_quotes():
+    """Verify 3-tier volume policy, all 258 ME deep monologues, prompt builder, and DeepAnalysis share_quote."""
+    assert VOLUME_TIER_BOUNDS["surface_short"] == (140, 270, 1, 1)
+    assert VOLUME_TIER_BOUNDS["weekly_expanded"] == (350, 650, 1, 2)
+    assert VOLUME_TIER_BOUNDS["deep_monologue"] == (650, 1150, 2, 3)
+
+    # Reject a single-paragraph text even if length >= 650 when volume_tier="deep_monologue"
+    one_para = ("ეს არის გრძელი მონოლოგი, რომელიც ერთ აბზაცშია ჩაწერილი. " * 14).strip()
+    bad_para_res = validate_jester_copy(one_para, volume_tier="deep_monologue", address_mode="you_singular")
+    assert not bad_para_res.is_valid
+    assert any("paragraph_bounds" in v for v in bad_para_res.violations)
+
+    # Prompt builder injects 3-tier volume_tier and share_quote instruction
+    prompt = build_astro_semantic_jester_prompt(
+        AstroSemanticPromptInput(
+            block_type="me_layer_sun",
+            body_a="sun",
+            body_b="sun",
+            aspect_type="conjunction",
+            volume_tier="deep_monologue",
+            require_share_quote=True,
+            address_mode="you_singular",
+        )
+    )
+    assert "deep_monologue" in prompt
+    assert "share_quote" in prompt
+
+    # All 258 ME deep_monologue entries must pass deep_monologue + share_quote guardrails
+    me_deep = json.loads((DATA_DIR / "me_deep_monologues.json").read_text(encoding="utf-8"))
+    checked = 0
+    for section, payload in me_deep.items():
+        entries = [(section, payload)] if "text" in payload else [(f"{section}.{k}", v) for k, v in payload.items()]
+        for label, entry in entries:
+            checked += 1
+            r_text = validate_jester_copy(
+                entry["text"],
+                volume_tier="deep_monologue",
+                address_mode="you_singular",
+            )
+            assert r_text.is_valid, f"ME {label} text failed: {r_text.violations}"
+            r_quote = validate_share_quote(entry["share_quote"], address_mode="you_singular")
+            assert r_quote.is_valid, f"ME {label} share_quote failed: {r_quote.violations}"
+    assert checked == 258
+
+    # US / Deep Analysis resolution must expose deep_monologue text + <=250 share_quote
+    engine = InterpretationEngine()
+    res = engine.library.resolve(
+        "relationship.attraction.intense_magnetism.v1",
+        context="relationship",
+        locale="ka",
+        seed="deep-check",
+    )
+    assert res is not None
+    assert validate_jester_copy(res.text, volume_tier="deep_monologue", address_mode="you_plural").is_valid
+    assert res.share_quote is not None
+    assert validate_share_quote(res.share_quote, address_mode="you_plural").is_valid

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useWallet } from './useWallet';
 import './wallet.css';
 
@@ -11,13 +12,17 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
   const { wallet, transactions, transactionsLoading, pricing } = useWallet();
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -40,10 +45,10 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
     }
   };
 
-  return (
-    <div className="home-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title">
-      <div className="home-modal-backdrop" onClick={onClose} />
-      <div className="home-modal-card wallet-modal-card">
+  const modalNode = (
+    <div className="wallet-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title">
+      <div className="wallet-modal-backdrop" onClick={onClose} />
+      <div className="wallet-modal-card" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="wallet-modal-header">
           <div className="wallet-modal-header-info">
@@ -54,7 +59,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
           </div>
           <button
             type="button"
-            className="home-modal-close-btn"
+            className="wallet-modal-close-btn"
             onClick={onClose}
             aria-label="დახურვა"
           >
@@ -142,5 +147,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };
 

@@ -168,9 +168,6 @@ def test_b1_weekly_energy_corpus_full_guardrail_audit():
         "label_ka": (18, 40),
         "preview_teaser_ka": (90, 150),
         "quote_ka": (140, 245),
-        "theme_ka": (110, 220),
-        "reflection_ka": (110, 220),
-        "focus_ka": (110, 220),
     }
 
     seen_quotes: set[str] = set()
@@ -183,8 +180,11 @@ def test_b1_weekly_energy_corpus_full_guardrail_audit():
             seen_quotes.add(v["quote_ka"])
 
             for fname, (lo, hi) in field_bounds.items():
-                addr = "you_singular" if fname != "label_ka" else "you_singular"
-                res = validate_jester_copy(v[fname], min_chars=lo, max_chars=hi, address_mode=addr)
+                res = validate_jester_copy(v[fname], min_chars=lo, max_chars=hi, address_mode="you_singular")
+                assert res.is_valid, f"Weekly {arch_id}:{v['variant_key']}:{fname} failed: {res.violations}"
+
+            for fname in ("theme_ka", "reflection_ka", "focus_ka"):
+                res = validate_jester_copy(v[fname], volume_tier="weekly_expanded", address_mode="you_singular")
                 assert res.is_valid, f"Weekly {arch_id}:{v['variant_key']}:{fname} failed: {res.violations}"
 
 

@@ -253,14 +253,18 @@ export function HomePersonalInsights({
                                   <button
                                     type="button"
                                     className="home-card-share-btn"
-                                    onClick={() => setSharingCard({ layer, item: { ...item, text: item.text || '' } })}
+                                    onClick={() => setSharingCard({ layer, item: { ...item, text: item.share_quote || item.text || '' } })}
                                     title="ბარათის გაზიარება"
                                     aria-label={`ბარათის გაზიარება: ${item.label}`}
                                   >
                                     გაზიარება ↗
                                   </button>
                                 </div>
-                                <p className="home-item-text">{item.text}</p>
+                                <div className="home-item-text" style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                                  {(item.text || '').split(/\n\n+/).filter(Boolean).map((paragraph, pIdx) => (
+                                    <p key={pIdx} style={{ margin: 0 }}>{paragraph}</p>
+                                  ))}
+                                </div>
                               </div>
                             ))}
                           </div>
