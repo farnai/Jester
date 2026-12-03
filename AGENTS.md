@@ -225,7 +225,7 @@ When authoring or editing **any Georgian UI copy, character reply, content corpu
 
 1. **Follow `docs/JESTER_TONE_OF_VOICE.md` and automatically apply the mandatory 4-Stage Narrative Arc (4-ეტაპიანი დრამატურგიული სქემა)** — never write dry, flat, or descriptive prose:
    - **1. კაუჭი (Hook / პროვოკაციული შესავალი)** → **2. მთავარი დიაგნოზი / პარადოქსი (The Core Contrast + 1 მძაფრი მეტაფორა)** → **3. გაშლა და ჩაღრმავება (ლოგიკური ხაფანგი, 2–3 აბზაცი `deep_monologue`-ში)** → **4. სარკასტული ფინალი და კითხვა (The Closer)**.
-   - Apply the full 2–3 paragraph arc for `deep_monologue` (`650–1,150`), the mid-form arc for `weekly_expanded` (`350–650`), and the compressed 4-step arc for `surface_short` (`140–270`, plus `share_quote <= 250`), with astro-mathematical translation (zero astro jargon), gender-neutral `address_mode`, and `0%` sarcasm on safety/moderation/critical error screens.
+   - Apply the full 2–3 paragraph arc for `deep_monologue` (`650–1,150`), the mid-form arc for `weekly_expanded` (`350–650`), the compressed 4-step arc for `surface_short` (`140–270`, plus `share_quote <= 250`), and the 1-sentence em-dash formula for `daily_chip_detail` (`105–165`), with astro-mathematical translation (zero technical astro-jargon and zero fatalistic horoscope clichés, while ironic planet/sign references mocking ego excuses are permitted), gender-neutral `address_mode`, and `0%` sarcasm on safety/moderation/critical error screens.
 2. **Validate programmatically** with `backend/app/interpretation/jester.py` (`validate_jester_copy` / `validate_share_quote` / `find_foreign_script_chars`) and keep `177/177` registered interpretation contracts `approved`.
 
 ## Interpretation / Content Lifecycle

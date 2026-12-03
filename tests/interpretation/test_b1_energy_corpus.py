@@ -160,7 +160,7 @@ def test_b1_daily_energy_corpus_full_guardrail_audit():
             cres = validate_dodont_chip(chip, min_words=2, max_words=4, max_chars=28)
             assert cres.is_valid, f"Chip '{chip}' ({aid}) failed guardrails: {cres.violations}"
 
-    # Validate all 10 planets x hard/soft transit-bound chips (120 Georgian chips)
+    # Validate all 10 planets x hard/soft transit-bound chips (120 Georgian chips + 120 Jester details)
     planets = ("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
     for planet in planets:
         for aspect in ("trine", "square"):
@@ -171,9 +171,17 @@ def test_b1_daily_energy_corpus_full_guardrail_audit():
                 aspect_type=aspect,
             )
             assert len(pg["do"]) == 3 and len(pg["dont"]) == 3
-            for chip in pg["do"] + pg["dont"]:
-                cres = validate_dodont_chip(chip, min_words=2, max_words=4, max_chars=28)
-                assert cres.is_valid, f"Planet chip '{chip}' ({planet}:{aspect}) failed: {cres.violations}"
+            assert len(pg["do_items"]) == 3 and len(pg["dont_items"]) == 3
+            for item in pg["do_items"] + pg["dont_items"]:
+                cres = validate_dodont_chip(item["label"], min_words=2, max_words=4, max_chars=28)
+                assert cres.is_valid, f"Planet chip '{item['label']}' ({planet}:{aspect}) failed: {cres.violations}"
+                dres = validate_jester_copy(
+                    item["detail"],
+                    volume_tier="daily_chip_detail",
+                    address_mode="you_singular",
+                )
+                assert dres.is_valid, f"Planet chip detail '{item['label']}' ({planet}:{aspect}) failed: {dres.violations}"
+                assert " — " in item["detail"], f"Missing em-dash split in {item['label']}"
 
     # Hard vs soft distinction on the same planet
     merc_soft = get_daily_guidance("clarity", locale="ka", transit_planet="mercury", aspect_type="trine")

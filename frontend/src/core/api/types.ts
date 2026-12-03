@@ -354,6 +354,11 @@ export interface ActiveTransitSignal {
   context_label_ka: string;
 }
 
+export interface DailyGuidanceItem {
+  label: string;
+  detail: string;
+}
+
 export interface DailyEnergyResponse {
   date?: string;
   archetype?: string;
@@ -368,6 +373,8 @@ export interface DailyEnergyResponse {
   explanation?: string;
   do?: string[] | string;
   dont?: string[] | string;
+  do_items?: DailyGuidanceItem[];
+  dont_items?: DailyGuidanceItem[];
 }
 
 export interface SignificantPeriodModel {

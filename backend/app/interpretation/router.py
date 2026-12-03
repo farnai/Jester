@@ -494,6 +494,8 @@ async def get_daily_energy_interpretation(
         ),
         "do": guidance["do"],
         "dont": guidance["dont"],
+        "do_items": guidance.get("do_items", []),
+        "dont_items": guidance.get("dont_items", []),
     }
 
 

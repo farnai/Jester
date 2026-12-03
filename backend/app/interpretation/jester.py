@@ -13,10 +13,11 @@ from typing import Literal
 import unicodedata
 
 AddressMode = Literal["you_singular", "you_plural", "third_person"]
-VolumeTier = Literal["surface_short", "deep_monologue", "weekly_expanded"]
+VolumeTier = Literal["daily_chip_detail", "surface_short", "deep_monologue", "weekly_expanded"]
 
-# Authoritative 3-Tier Volume Policy bounds: (min_chars, max_chars, min_paragraphs, max_paragraphs)
+# Authoritative Volume Policy bounds: (min_chars, max_chars, min_paragraphs, max_paragraphs)
 VOLUME_TIER_BOUNDS: dict[VolumeTier, tuple[int, int, int, int]] = {
+    "daily_chip_detail": (105, 165, 1, 1),
     "surface_short": (140, 270, 1, 1),
     "weekly_expanded": (350, 650, 1, 2),
     "deep_monologue": (650, 1150, 2, 3),
@@ -66,7 +67,9 @@ FORBIDDEN_ASTROLOGY_JARGON_KA = {
     "ასპექტი",
 }
 
-# Extended strict stems for V2 Royal Court Jester Master Prompt guardrails
+# Extended technical astro-jargon stems strictly forbidden in consumer-facing prose.
+# Note: Planet and zodiac sign names are permitted in ironic ego-roasting context
+# (e.g., "მერკურს ნუ დააბრალებ..."), while horoscope/fatalism clichés remain strictly blocked.
 FORBIDDEN_STRICT_ASTRO_STEMS_KA = (
     "კონიუნქცი",
     "ოპოზიცი",
@@ -83,53 +86,11 @@ FORBIDDEN_STRICT_ASTRO_STEMS_KA = (
     "ეკლიპტიკ",
     "ასპექტ",
     "ზოდიაქ",
-    "კოსმოს",
-    "კოსმიურ",
-    "პლანეტ",
     "რეტროგრად",
-    "მერკურ",
-    "ვენერა",
-    "იუპიტერ",
-    "სატურნ",
-    "ნეპტუნ",
-    "პლუტონ",
-    "მშვილდოსან",
-    "მერწყულ",
-    "კირჩხიბ",
 )
 
-# Whole-word Georgian astrological terms (avoids false positives on ordinary root substrings)
+# Whole-word technical Georgian astrological terms (avoids false positives on ordinary root substrings)
 FORBIDDEN_STRICT_ASTRO_WORDS_KA = (
-    "მზე",
-    "მზის",
-    "მზეს",
-    "მთვარე",
-    "მთვარის",
-    "მთვარეს",
-    "მარსი",
-    "მარსის",
-    "მარსს",
-    "ურანი",
-    "ურანის",
-    "ვერძი",
-    "ვერძის",
-    "ვერძში",
-    "კურო",
-    "კუროს",
-    "კუროში",
-    "ტყუპები",
-    "ტყუპებში",
-    "ლომი",
-    "ლომში",
-    "ქალწული",
-    "ქალწულში",
-    "სასწორი",
-    "სასწორში",
-    "მორიელი",
-    "მორიელში",
-    "თხის რქა",
-    "თევზები",
-    "თევზებში",
     "რუკა",
     "რუკაში",
     "რუკაზე",
@@ -139,6 +100,14 @@ FORBIDDEN_STRICT_ASTRO_WORDS_KA = (
     "ორბი",
     "ორბის",
     "ორბით",
+)
+
+# Fatalistic / fortune-telling horoscope clichés where celestial bodies "advise" or "command" the user
+_HOROSCOPE_CLICHE_RE = re.compile(
+    r"(?:მზე|მთვარე|მერკური|ვენერა|მარსი|იუპიტერი|სატურნი|ურანი|ნეპტუნი|პლუტონი|"
+    r"პლანეტები|ვარსკვლავები|კოსმოსი|სამყარო)\s+"
+    r"(?:გირჩევს|გირჩევენ|გეუბნება|გეუბნებიან|გკარნახობს|გკარნახობენ|"
+    r"გიბიძგებს|გიბიძგებენ|გთხოვს|გთხოვენ|გიგზავნის|გიგზავნიან|გპირდება|გპირდებიან)"
 )
 
 FORBIDDEN_CLICHES_KA = (
@@ -358,10 +327,12 @@ def validate_jester_copy(
     for hit in astro_hits:
         violations.append(f"astro_jargon('{hit}')")
 
-    # 4. Forbidden clichés
+    # 4. Forbidden clichés & fatalistic horoscope commands
     for cliche in FORBIDDEN_CLICHES_KA:
         if cliche in low:
             violations.append(f"forbidden_cliche('{cliche}')")
+    for m in _HOROSCOPE_CLICHE_RE.finditer(low):
+        violations.append(f"horoscope_cliche('{m.group(0)}')")
 
     # 5. Clinical / psychiatric labels
     for clin in FORBIDDEN_CLINICAL_TERMS_KA:

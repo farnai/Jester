@@ -183,24 +183,61 @@ class ActiveTransitSignal:
 
 TAGS_FILE_PATH = Path(__file__).resolve().parent.parent / "interpretation" / "data" / "daily_energy_tags.json"
 _DAILY_ENERGY_TAGS_CACHE: dict[str, dict[str, Any]] | None = None
+_DAILY_ENERGY_TAGS_MTIME: float | None = None
 
 
 def load_daily_energy_tags() -> dict[str, dict[str, Any]]:
     """
     Loads curated static DO and DON'T tags from data/daily_energy_tags.json.
-    Ensures zero LLM generation, zero random selection, pure static content.
+    Auto-refreshes when the JSON file mtime changes so edits never serve stale cache.
     """
-    global _DAILY_ENERGY_TAGS_CACHE
-    if _DAILY_ENERGY_TAGS_CACHE is None:
-        if TAGS_FILE_PATH.exists():
+    global _DAILY_ENERGY_TAGS_CACHE, _DAILY_ENERGY_TAGS_MTIME
+    if TAGS_FILE_PATH.exists():
+        mtime = TAGS_FILE_PATH.stat().st_mtime
+        if _DAILY_ENERGY_TAGS_CACHE is None or _DAILY_ENERGY_TAGS_MTIME != mtime:
             with open(TAGS_FILE_PATH, "r", encoding="utf-8") as f:
                 _DAILY_ENERGY_TAGS_CACHE = json.load(f)
-        else:
-            _DAILY_ENERGY_TAGS_CACHE = {}
+            _DAILY_ENERGY_TAGS_MTIME = mtime
+    elif _DAILY_ENERGY_TAGS_CACHE is None:
+        _DAILY_ENERGY_TAGS_CACHE = {}
     return _DAILY_ENERGY_TAGS_CACHE
 
 
 DAILY_ENERGY_GUIDANCE: dict[str, dict[str, Any]] = load_daily_energy_tags()
+
+
+def _normalize_chip_list(raw_items: list[Any], fallback_detail: str = "") -> tuple[list[str], list[dict[str, str]]]:
+    """Normalize either str[] or {label, detail}[] into (labels, structured_items)."""
+    labels: list[str] = []
+    structured: list[dict[str, str]] = []
+    for entry in raw_items or []:
+        if isinstance(entry, dict):
+            lbl = str(entry.get("label") or "").strip()
+            det = str(entry.get("detail") or fallback_detail).strip()
+        else:
+            lbl = str(entry).strip()
+            det = fallback_detail.strip()
+        if lbl:
+            labels.append(lbl)
+            structured.append({"label": lbl, "detail": det})
+    return labels, structured
+
+
+_ARCHETYPE_DEFAULT_PLANET: dict[str, tuple[str, str]] = {
+    "confidence": ("sun", "soft"),
+    "clarity": ("mercury", "hard"),
+    "vitality": ("mars", "soft"),
+    "creativity": ("neptune", "soft"),
+    "communication": ("mercury", "soft"),
+    "social": ("venus", "soft"),
+    "introspection": ("pluto", "soft"),
+    "curiosity": ("uranus", "soft"),
+    "discipline": ("saturn", "soft"),
+    "receptivity": ("moon", "soft"),
+    "restlessness": ("mars", "hard"),
+    "focus": ("saturn", "hard"),
+    "neutral": ("sun", "soft"),
+}
 
 
 def get_daily_guidance(
@@ -211,9 +248,10 @@ def get_daily_guidance(
     natal_point: str | None = None,
     aspect_type: str | None = None,
     is_hard_aspect: bool | None = None,
-) -> dict[str, list[str]]:
+) -> dict[str, Any]:
     """
-    Returns deterministic curated 3 DO and 3 DON'T content tags.
+    Returns deterministic curated 3 DO and 3 DON'T content tags plus structured
+    `do_items` / `dont_items` (`{label, detail}`).
     When a real transit planet (or natal point) is present, selects strictly planet-scoped
     chips (`by_planet[planet][hard|soft]`) so every chip matches the active astronomical domain.
     Falls back to the archetype's curated chips when no real transit is supplied.
@@ -233,27 +271,48 @@ def get_daily_guidance(
             )
             mode_key = "hard" if hard_flag else "soft"
             planet_bucket = by_planet[planet_key].get(mode_key) or {}
-            if locale == "ka":
-                do_tags = planet_bucket.get("do_ka") or planet_bucket.get("do", [])
-                dont_tags = planet_bucket.get("dont_ka") or planet_bucket.get("dont", [])
-            else:
-                do_tags = planet_bucket.get("do", [])
-                dont_tags = planet_bucket.get("dont", [])
-            if do_tags and dont_tags:
-                return {"do": list(do_tags), "dont": list(dont_tags)}
+            raw_do = planet_bucket.get("do_ka") or planet_bucket.get("do", []) if locale == "ka" else planet_bucket.get("do", [])
+            raw_dont = planet_bucket.get("dont_ka") or planet_bucket.get("dont", []) if locale == "ka" else planet_bucket.get("dont", [])
+            do_labels, do_items = _normalize_chip_list(raw_do)
+            dont_labels, dont_items = _normalize_chip_list(raw_dont)
+            if do_labels and dont_labels:
+                return {
+                    "do": do_labels,
+                    "dont": dont_labels,
+                    "do_items": do_items,
+                    "dont_items": dont_items,
+                }
 
-    arch_data = data.get(archetype_id.lower(), data.get("neutral", {}))
+    arch_key = archetype_id.lower()
+    arch_data = data.get(arch_key, data.get("neutral", {}))
 
     if locale == "ka":
-        do_tags = arch_data.get("do_ka") or arch_data.get("do", [])
-        dont_tags = arch_data.get("dont_ka") or arch_data.get("dont", [])
+        raw_do = arch_data.get("do_ka") or arch_data.get("do", [])
+        raw_dont = arch_data.get("dont_ka") or arch_data.get("dont", [])
     else:
-        do_tags = arch_data.get("do", [])
-        dont_tags = arch_data.get("dont", [])
+        raw_do = arch_data.get("do", [])
+        raw_dont = arch_data.get("dont", [])
+
+    # Enrich archetype fallback labels with matching planet-scoped Jester details if available
+    do_labels, do_items = _normalize_chip_list(raw_do)
+    dont_labels, dont_items = _normalize_chip_list(raw_dont)
+    if locale == "ka" and isinstance(by_planet, dict):
+        p_key, m_key = _ARCHETYPE_DEFAULT_PLANET.get(arch_key, ("sun", "soft"))
+        p_bucket = by_planet.get(p_key, {}).get(m_key, {})
+        _, fallback_do_items = _normalize_chip_list(p_bucket.get("do_ka", []))
+        _, fallback_dont_items = _normalize_chip_list(p_bucket.get("dont_ka", []))
+        for idx, item in enumerate(do_items):
+            if not item["detail"] and idx < len(fallback_do_items):
+                item["detail"] = fallback_do_items[idx]["detail"]
+        for idx, item in enumerate(dont_items):
+            if not item["detail"] and idx < len(fallback_dont_items):
+                item["detail"] = fallback_dont_items[idx]["detail"]
 
     return {
-        "do": list(do_tags),
-        "dont": list(dont_tags),
+        "do": do_labels,
+        "dont": dont_labels,
+        "do_items": do_items,
+        "dont_items": dont_items,
     }
 
 

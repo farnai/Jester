@@ -55,10 +55,12 @@ export function HomePage() {
           onRetry={() => void daily.refetch()}
         />
 
-        {/* SECTION 2: გააკეთე / მოერიდე (Do & Don't) */}
+        {/* SECTION 2: იხეირე / არ მიჰქარო (Do & Don't) */}
         <HomeDoDont
           doItems={daily.data?.do}
           dontItems={daily.data?.dont}
+          doDetailItems={daily.data?.do_items}
+          dontDetailItems={daily.data?.dont_items}
           isLoading={daily.isLoading}
           isError={daily.isError}
         />

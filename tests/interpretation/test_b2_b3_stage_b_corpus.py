@@ -161,10 +161,37 @@ def test_stage_b_unified_signal_resolution_and_symmetry():
 
 
 def test_three_tier_volume_policy_me_deep_monologues_and_share_quotes():
-    """Verify 3-tier volume policy, all 258 ME deep monologues, prompt builder, and DeepAnalysis share_quote."""
+    """Verify volume policy tiers, ironic planet reference rule, horoscope cliché block, ME deep monologues, and DeepAnalysis share_quote."""
+    assert VOLUME_TIER_BOUNDS["daily_chip_detail"] == (105, 165, 1, 1)
     assert VOLUME_TIER_BOUNDS["surface_short"] == (140, 270, 1, 1)
     assert VOLUME_TIER_BOUNDS["weekly_expanded"] == (350, 650, 1, 2)
     assert VOLUME_TIER_BOUNDS["deep_monologue"] == (650, 1150, 2, 3)
+
+    # Ironic planet mention mocking ego excuses MUST pass
+    ironic_ok = validate_jester_copy(
+        "მერკურს ნუ დააბრალებ საკუთარ სიზარმაცეს — დეტალების გადამოწმება ახლა მოსაწყენია, მაგრამ ხვალ სხვისი შეცდომის გამოსწორება უფრო ძვირი დაგიჯდება.",
+        volume_tier="daily_chip_detail",
+        address_mode="you_singular",
+    )
+    assert ironic_ok.is_valid, f"Ironic planet reference should pass: {ironic_ok.violations}"
+
+    # Fatalistic horoscope cliché MUST fail
+    cliche_bad = validate_jester_copy(
+        "მერკური გირჩევს დღეს ფრთხილად იყო — ვარსკვლავები გკარნახობენ სწორ გზას და ყველაფერს მშვიდად დაალაგებ დღის ბოლომდე.",
+        volume_tier="daily_chip_detail",
+        address_mode="you_singular",
+    )
+    assert not cliche_bad.is_valid
+    assert any("horoscope_cliche" in v for v in cliche_bad.violations)
+
+    # Technical astro-jargon MUST still fail
+    jargon_bad = validate_jester_copy(
+        "დღეს კვადრატურა და ტრანზიტი გაიძულებს ფრთხილად იმოქმედო — ორბის სიზუსტე მაღალია და ზედმეტი ნაბიჯისგან თავი შეიკავე.",
+        volume_tier="daily_chip_detail",
+        address_mode="you_singular",
+    )
+    assert not jargon_bad.is_valid
+    assert any("astro_jargon" in v for v in jargon_bad.violations)
 
     # Reject a single-paragraph text even if length >= 650 when volume_tier="deep_monologue"
     one_para = ("ეს არის გრძელი მონოლოგი, რომელიც ერთ აბზაცშია ჩაწერილი. " * 14).strip()

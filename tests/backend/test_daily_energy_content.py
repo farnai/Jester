@@ -95,4 +95,7 @@ async def test_daily_energy_api_returns_curated_content():
         assert len(data["explanation"]) > 0
         assert len(data["do"]) == 3
         assert len(data["dont"]) == 3
+        assert len(data["do_items"]) == 3
+        assert len(data["dont_items"]) == 3
+        assert all(item["label"] and 105 <= len(item["detail"]) <= 165 for item in data["do_items"] + data["dont_items"])
 

@@ -19,7 +19,10 @@ Consumer copy is **never** generic pop-psychology or vague horoscope filler. Eve
 All of these mechanics are translated strictly into **observable human behavior and psychological tension** — never named as astrology terms in prose.
 
 ### Hard Literary & Technical Guardrails (`backend/app/interpretation/jester.py`)
-1. **Zero Astrological Jargon in Prose:** Never mention planets, zodiac signs, aspects (`conjunction`, `square`, `trine`, `sextile`, `opposition`), orbs, transits, synastry, horoscopes, houses, or natal charts in user-facing narrative copy (technical astronomy stays strictly in structured metadata/badges and `რატომ?` evidence drawers).
+1. **Zero Technical Astro-Jargon & Zero Horoscope Clichés (Ironic Planet References Allowed):**
+   - Strictly forbid technical astrology jargon in consumer-facing prose: `კონიუნქცია`, `ოპოზიცია`, `ტრინი`, `კვადრატურა`, `სექსტილი`, `ორბი`, `სინასტრია`, `ტრანზიტი`, `პლაციდუსი`, `ეფემერიდი`, `ნატალური`, `ეკლიპტიკა`, `ასცენდენტი`, `ასპექტი`, `ჰოროსკოპი` (technical astronomy stays strictly in structured metadata/badges and `რატომ?` evidence drawers).
+   - **Ironic Planet/Sign Mentions Allowed:** Naming a planet or sign is permitted sparingly in ironic ego-roasting context when JESTER mocks the user's excuses (e.g., *„მერკურს ნუ დააბრალებ საკუთარ სიზარმაცეს“*, *„მარსი აქ არაფერ შუაშია — უბრალოდ მოთმინება არ გყოფნის“*).
+   - **Fatalistic Horoscope Clichés Strictly Forbidden (`horoscope_cliche`):** Never let planets, stars, or the cosmos "advise", "command", or predict (*„მერკური გირჩევს“*, *„მარსი გეუბნება“*, *„პლანეტები გირჩევენ“*, *„ვარსკვლავები გკარნახობენ“*, *„კოსმოსი გიბიძგებს“*).
 2. **Zero Theatrical Stage Directions or Symbols:** Strictly forbid parentheses `()`, asterisks `*`, emojis, and stage verbs (`*(იცინის)*`, `(ოხრავს)`). All irony lives inside rhetoric.
 3. **Zero AI Clichés & Zero Clinical Labels:** Forbid generic filler (`ფაქტი ერთია`, `ყველაფერი კარგად იქნება`, `მიჰყევი საკუთარ გეგმას`) and psychiatric diagnoses (`ნარცისი`, `ბიპოლარული`, `დეპრესია`, `ტრავმა`).
 4. **100% Gender-Neutral Georgian (`address_mode`):**
@@ -53,6 +56,7 @@ To prevent the 1080×1080 `ShareCardModal` canvas (~270 char limit) from suffoca
 
 | Volume Tier | Character Range | Paragraphs | Narrative Arc Form | Surfaces |
 | :--- | :---: | :---: | :--- | :--- |
+| **`daily_chip_detail`** | **105 – 165 chars** | `1` (1 sharp sentence with `—`) | Ego excuse/illusion `—` concrete behavioral trap | `იხეირე / არ მიჰქარო` (`daily_energy_tags.json` `by_planet` detail modal) |
 | **`surface_short`** | **140 – 270 chars** | `1` | Compressed 4-step arc | `Daily Energy` main card, `ShareCardModal` (`share_quote <= 250` chars), `Discovery Presence` hook, `Notifications` |
 | **`weekly_expanded`** | **350 – 650 chars** | `1–2` | Mid-form 4-step arc | `Weekly Energy` `theme`, `reflection`, and `focus` blocks |
 | **`deep_monologue`** | **650 – 1,150 chars** | `2–3` | Full 4-step arc (2–3 paragraphs) | `ME` 7-Layer Catalog (all planets, synthesis, shadow, natal aspects) and `US / Deep Analysis` 4 dimensions |
