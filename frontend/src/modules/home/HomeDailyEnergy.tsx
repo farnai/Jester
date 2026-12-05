@@ -10,6 +10,19 @@ import { ShareCardModal } from './ShareCardModal';
 import { JesterAiChatPanel } from '../ai/JesterAiChatPanel';
 import { trackEvent } from '../../core/analytics/analytics';
 
+const ASPECT_TYPE_LABELS_KA: Record<string, string> = {
+  conjunction: 'შეერთება',
+  trine: 'ტრინი',
+  square: 'კვადრატი',
+  opposition: 'ოპოზიცია',
+  sextile: 'სექსტილი',
+};
+
+function formatAspectTypeKa(aspectType?: string | null): string {
+  if (!aspectType) return 'ასპექტი';
+  return ASPECT_TYPE_LABELS_KA[aspectType.toLowerCase()] || aspectType;
+}
+
 interface HomeDailyEnergyProps {
   data?: DailyEnergyResponse | null;
   isLoading: boolean;
@@ -277,7 +290,7 @@ export function HomeDailyEnergy({
               </p>
             </div>
 
-            {/* "რატომ / რის საფუძველზე?" Expandable Drawer */}
+            {/* "რატომ დღეს?" Expandable Drawer */}
             <div className="home-why-drawer">
               <button
                 type="button"
@@ -286,7 +299,7 @@ export function HomeDailyEnergy({
                 aria-expanded={whyExpanded}
                 aria-controls="home-why-details"
               >
-                <span>რატომ? (ასტრონომიული საფუძველი)</span>
+                <span>რატომ დღეს? · ასტრონომიული ფონი</span>
                 <span className={`home-chevron ${whyExpanded ? 'expanded' : ''}`} aria-hidden="true">
                   ▼
                 </span>
@@ -297,30 +310,30 @@ export function HomeDailyEnergy({
                   {primaryDailyTransit ? (
                     <div className="home-transit-breakdown">
                       <div className="home-transit-row">
-                        <span className="home-transit-prop">აქტიური ტრანზიტი:</span>
+                        <span className="home-transit-prop">მთავარი გავლენა:</span>
                         <strong className="home-transit-val">{primaryDailyTransit.context_label_ka}</strong>
                       </div>
                       <div className="home-transit-row">
-                        <span className="home-transit-prop">ასპექტი და ორბი:</span>
+                        <span className="home-transit-prop">კავშირი და ძალა:</span>
                         <span className="home-transit-val">
-                          {primaryDailyTransit.aspect_type} (ორბი: {primaryDailyTransit.orb_diff.toFixed(2)}°, სიძლიერე:{' '}
-                          {(primaryDailyTransit.aspect_strength * 100).toFixed(0)}%)
+                          {formatAspectTypeKa(primaryDailyTransit.aspect_type)} · სიზუსტე{' '}
+                          {primaryDailyTransit.orb_diff.toFixed(2)}° · ინტენსივობა{' '}
+                          {(primaryDailyTransit.aspect_strength * 100).toFixed(0)}%
                         </span>
                       </div>
                       <div className="home-transit-row">
-                        <span className="home-transit-prop">სტატუსი:</span>
+                        <span className="home-transit-prop">წყარო:</span>
                         <span className="home-transit-val">
                           {isDailyRealTransit
-                            ? '✓ შვეიცარიული ეფემერიდებით (Swiss Ephemeris) დადასტურებული რეალური ტრანზიტი'
-                            : '○ ნეიტრალური კოსმიური ფონი'}
+                            ? '✓ დადასტურებულია Swiss Ephemeris-ის რეალური ტრანზიტით'
+                            : '○ მშვიდი კოსმიური ფონი'}
                         </span>
                       </div>
                     </div>
                   ) : (
                     <div className="home-transit-breakdown">
                       <p className="home-transit-muted">
-                        ამ მომენტში შენს ნატალურ პლანეტებთან მჭიდრო ორბიანი ტრანზიტი არ ფიქსირდება. ნაჩვენებია დღის
-                        ზოგადი კოსმიური ფონი.
+                        დღეს ცაზე მკვეთრი შეჯახებები არ გაქვს — მშვიდი ფონია და რიტმს მთლიანად შენ კარნახობ.
                       </p>
                     </div>
                   )}
@@ -328,12 +341,14 @@ export function HomeDailyEnergy({
                   {/* Epistemic Boundary Notice */}
                   <div className="home-epistemic-notice">
                     <p>
-                      <strong>ასტრონომიული ფაქტი:</strong> პლანეტების ზუსტი ციური კოორდინატები, ასპექტები და ორბები
-                      გამოთვლილია მაღალი სიზუსტის Swiss Ephemeris ძრავით.
+                      <strong>ასტრონომია:</strong> ციფრები ჩვენი მოგონილი არ არის — პლანეტების დღევანდელი
+                      კოორდინატები და კუთხეები შვეიცარიული ეფემერიდების (Swiss Ephemeris) ზუსტი ძრავითაა
+                      გამოთვლილი.
                     </p>
                     <p>
-                      <strong>JESTER-ის ინტერპრეტაცია:</strong> ტექსტი, ფსიქოლოგიური შეფასება და ირონიული ტონი
-                      წარმოადგენს JESTER-ის საავტორო მოდელს და არა დოგმატურ წინასწარმეტყველებას.
+                      <strong>JESTER-ის თარგმანი:</strong> ეს არც მკითხაობაა და არც ბედისწერის განაჩენი — JESTER
+                      უბრალოდ ცივ გეომეტრიას ცოცხალ ფსიქოლოგიურ სარკედ თარგმნის, გადაწყვეტილება კი მაინც შენს
+                      ხელშია.
                     </p>
                   </div>
                 </div>
@@ -525,7 +540,7 @@ export function HomeDailyEnergy({
                       </div>
                     )}
 
-                    {/* "რატომ? — ასტრონომიული საფუძველი" Expandable Drawer */}
+                    {/* "რატომ ასეთი კვირა?" Expandable Drawer */}
                     <div className="home-why-drawer">
                       <button
                         type="button"
@@ -534,7 +549,7 @@ export function HomeDailyEnergy({
                         aria-expanded={weeklyWhyExpanded}
                         aria-controls="home-weekly-why-details"
                       >
-                        <span>რატომ? (დეტალური ასტრონომიული საფუძველი)</span>
+                        <span>რატომ ასეთი კვირა? · ასტრონომიული ფონი</span>
                         <span
                           className={`home-chevron ${weeklyWhyExpanded ? 'expanded' : ''}`}
                           aria-hidden="true"
@@ -548,31 +563,30 @@ export function HomeDailyEnergy({
                           {primaryWeeklyTransit ? (
                             <div className="home-transit-breakdown">
                               <div className="home-transit-row">
-                                <span className="home-transit-prop">დომინანტური ტრანზიტი:</span>
+                                <span className="home-transit-prop">მთავარი გავლენა:</span>
                                 <strong className="home-transit-val">
                                   {primaryWeeklyTransit.context_label_ka}
                                 </strong>
                               </div>
                               <div className="home-transit-row">
-                                <span className="home-transit-prop">პიკური სიზუსტე:</span>
+                                <span className="home-transit-prop">პიკური დღე:</span>
                                 <span className="home-transit-val">
-                                  {primaryWeeklyTransit.peak_day_ka} (მინიმალური ორბი:{' '}
-                                  {primaryWeeklyTransit.min_orb_diff.toFixed(2)}°)
+                                  {primaryWeeklyTransit.peak_day_ka} · სიზუსტე{' '}
+                                  {primaryWeeklyTransit.min_orb_diff.toFixed(2)}°
                                 </span>
                               </div>
                               <div className="home-transit-row">
-                                <span className="home-transit-prop">აქტიურობის ხანგრძლივობა:</span>
+                                <span className="home-transit-prop">რამდენ ხანს იგრძნობ:</span>
                                 <span className="home-transit-val">
-                                  ~{primaryWeeklyTransit.duration_days} დღე (ხანგრძლივობის კოეფიციენტი:{' '}
-                                  {primaryWeeklyTransit.duration_factor})
+                                  დაახლოებით {primaryWeeklyTransit.duration_days} დღე
                                 </span>
                               </div>
                             </div>
                           ) : (
                             <div className="home-transit-breakdown">
                               <p className="home-transit-muted">
-                                მიმდინარე კვირაში შენს ნატალურ პლანეტებთან მკვეთრი ასპექტები არ ფიქსირდება.
-                                ნაჩვენებია სტაბილური ბაზური ფონი.
+                                ამ კვირაში ცაზე მკვეთრი შეჯახებები არ გაქვს — მშვიდი, სტაბილური ფონია და მთელი ტემპი
+                                მხოლოდ შენს არჩევანზეა.
                               </p>
                             </div>
                           )}
@@ -580,11 +594,11 @@ export function HomeDailyEnergy({
                           {/* Epistemic Boundary Notice */}
                           <div className="home-epistemic-notice">
                             <p>
-                              <strong>ასტრონომიული ფაქტი:</strong>{' '}
+                              <strong>ასტრონომია:</strong>{' '}
                               {weeklyData.astrological_basis?.epistemic_astronomy}
                             </p>
                             <p>
-                              <strong>JESTER-ის ინტერპრეტაცია:</strong>{' '}
+                              <strong>JESTER-ის თარგმანი:</strong>{' '}
                               {weeklyData.astrological_basis?.epistemic_interpretation}
                             </p>
                           </div>
