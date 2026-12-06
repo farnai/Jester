@@ -120,3 +120,12 @@ the manifest-verified QA accounts, their private media, and their ignored creden
 Responsive artifacts cover 1440×900, 1280×800, 390×844 and 320×700. Visual approval remains
 with the Founder. Age enforcement, recommendation ranking, moderation and production
 deployment are outside this implementation.
+
+## Display aspect ratio & design system contract
+
+All frontend portrait photo surfaces (Discover cards, Home portrait cards, `/me` hero and
+thumbnails, Person Profile gallery and thumbnails, Onboarding photo preview) MUST use the
+single canonical portrait ratio `--jester-media-ratio-portrait` (`3 / 4`) and focal point
+`--jester-media-focal-portrait` (`center 20%`), while inline circular identity badges use
+`1 / 1` circular avatars (`Avatar`). See `docs/design/JESTER_MEDIA_DESIGN_SYSTEM_V1.md` and
+`frontend/src/ui/tokens/media.ts`.

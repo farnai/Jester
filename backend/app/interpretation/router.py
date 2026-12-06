@@ -4,7 +4,7 @@ Supports multi-asset authoring, status transitions, inventory inspection, and de
 """
 import uuid
 from datetime import date, datetime, timezone
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field
@@ -26,7 +26,8 @@ from backend.app.interpretation.weekly_energy import (
 )
 from backend.app.auth.dependencies import get_current_user, get_optional_user, require_adult_user, require_copywriter_or_admin
 from backend.app.auth.models import AuthenticatedUser
-from backend.app.compatibility.engine import CompatibilityEngine
+from backend.app.compatibility.engine import CompatibilityEngine, fetch_user_intent_slugs
+from backend.app.compatibility.synastry_v2 import build_context_lenses
 from backend.app.core.canonical import canonical_pair, canonical_pair_seed
 from backend.app.core.database import get_db, db_manager
 from backend.app.core.errors import ForbiddenException, JesterAPIException, PrivacySafeNotFoundException
@@ -257,6 +258,7 @@ class ComparePreviewRequest(BaseModel):
     source_user_id: uuid.UUID | None = None
     locale: str = "ka"
     tone: str | None = None
+    scoring_version: Literal["v1", "v2"] = "v1"
 
 
 DAILY_ENERGY_ARCHETYPES = [
@@ -969,18 +971,47 @@ async def compare_preview(
             cur.execute("SELECT * FROM public.astro_private WHERE user_id = %s;", (user_b,))
             placements_map[user_b] = cur.fetchone()
 
-    calc_result = compatibility_engine_instance.calculate(
-        person_a_id=user_a,
-        person_a_version=bd_a["data_version"],
-        person_a_precision=bd_a["birth_time_precision"],
-        person_a_placements=placements_map[user_a],
-        person_b_id=user_b,
-        person_b_version=bd_b["data_version"],
-        person_b_precision=bd_b["birth_time_precision"],
-        person_b_placements=placements_map[user_b],
-    )
-
+    use_v2 = payload.scoring_version == "v2"
     pair_seed = canonical_pair_seed(user_a, bd_a["data_version"], user_b, bd_b["data_version"])
+
+    if use_v2:
+        calc_result = compatibility_engine_instance.calculate_v2(
+            person_a_id=user_a,
+            person_a_version=bd_a["data_version"],
+            person_a_precision=bd_a["birth_time_precision"],
+            person_a_placements=placements_map[user_a],
+            person_b_id=user_b,
+            person_b_version=bd_b["data_version"],
+            person_b_precision=bd_b["birth_time_precision"],
+            person_b_placements=placements_map[user_b],
+        )
+        with db.cursor() as cur:
+            intent_map = fetch_user_intent_slugs(cur, source_id, target_id)
+        context_lenses = build_context_lenses(
+            dimensions=calc_result.dimensions,
+            friction_index=calc_result.friction_index,
+            signals=calc_result.signals,
+            house_themes=calc_result.house_themes,
+            source_intent_slugs=intent_map.get(source_id, set()),
+            target_intent_slugs=intent_map.get(target_id, set()),
+            seed=pair_seed,
+        )
+        friction_index: float | None = calc_result.friction_index
+        balance_label: str | None = calc_result.balance_label
+    else:
+        calc_result = compatibility_engine_instance.calculate(
+            person_a_id=user_a,
+            person_a_version=bd_a["data_version"],
+            person_a_precision=bd_a["birth_time_precision"],
+            person_a_placements=placements_map[user_a],
+            person_b_id=user_b,
+            person_b_version=bd_b["data_version"],
+            person_b_precision=bd_b["birth_time_precision"],
+            person_b_placements=placements_map[user_b],
+        )
+        context_lenses = []
+        friction_index = None
+        balance_label = None
 
     enriched_signals = interpretation_engine.resolve_signals(
         calc_result.signals,
@@ -1030,6 +1061,9 @@ async def compare_preview(
         "target_user_id": str(target_id),
         "score": calc_result.score,
         "dimensions": calc_result.dimensions,
+        "friction_index": friction_index,
+        "balance_label": balance_label,
+        "context_lenses": context_lenses,
         "signals": enriched_signals,
         "interpretation": primary_interp.model_dump(),
         "connection_invitation": conn_invitation.model_dump() if conn_invitation else None,

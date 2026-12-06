@@ -260,13 +260,18 @@ export const API = {
 
   // Comparisons / Compatibility
   compatibility: {
-    compare: (targetUserId: string) =>
+    compare: (targetUserId: string, scoringVersion: "v1" | "v2" = "v2") =>
       apiRequest<StructuredCompatibilityResponse>("/v1/compare", {
         method: "POST",
-        body: JSON.stringify({ target_user_id: targetUserId }),
+        body: JSON.stringify({
+          target_user_id: targetUserId,
+          scoring_version: scoringVersion,
+        }),
       }),
-    why: (targetUserId: string) =>
-      apiRequest<StructuredCompatibilityResponse>(`/v1/people/${targetUserId}/why`),
+    why: (targetUserId: string, scoringVersion: "v1" | "v2" = "v2") =>
+      apiRequest<StructuredCompatibilityResponse>(
+        `/v1/people/${targetUserId}/why?scoring_version=${scoringVersion}`
+      ),
   },
 
   // Messaging & Conversations
@@ -338,7 +343,10 @@ export const API = {
     comparePreview: (payload: ComparePreviewRequest) =>
       apiRequest<ComparePreviewResponse>("/v1/interpretations/compare-preview", {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          scoring_version: payload.scoring_version ?? "v2",
+        }),
       }),
     getContract: (interpretationId: string, locale: string = "ka") =>
       apiRequest<Record<string, any>>(`/v1/interpretations/${interpretationId}?locale=${locale}`),

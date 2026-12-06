@@ -85,6 +85,7 @@ class NatalInputPayload:
     planet_longitudes: dict[str, float]
     ascendant_longitude: float | None = None
     retrogrades: dict[str, bool] = field(default_factory=dict)
+    houses: list[float] | None = None
 
 
 @dataclass

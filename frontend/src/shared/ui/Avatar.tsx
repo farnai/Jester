@@ -64,6 +64,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           height: `${dimension}px`,
           borderRadius: "50%",
           objectFit: "cover",
+          objectPosition: "var(--jester-media-focal-portrait, center 20%)",
           border: "2px solid var(--jester-primitive-ink-inverse, #ffffff)",
           boxShadow: "var(--jester-shadow-avatar, 0 1px 3px rgba(0, 0, 0, 0.1))",
           boxSizing: "border-box",

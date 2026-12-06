@@ -90,10 +90,10 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--jester-media-ratio-portrait);
   position: relative;
   background: var(--jester-primitive-paper-card-alt, #F4EFEB);
-  border-radius: 18px;
+  border-radius: var(--jester-media-radius-card);
   overflow: hidden;
   box-shadow: 0 4px 18px color-mix(in srgb, var(--home-text-primary, #222630) 6%, transparent);
 }
@@ -115,7 +115,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: var(--jester-media-focal-portrait);
   display: block;
 }
 
@@ -192,9 +192,9 @@
 
 .person-thumb-btn {
   flex: 0 0 56px;
-  height: 74.6px;
-  aspect-ratio: 3 / 4;
-  border-radius: 10px;
+  height: auto;
+  aspect-ratio: var(--jester-media-ratio-portrait);
+  border-radius: var(--jester-media-radius-thumb);
   border: 2px solid transparent;
   padding: 0;
   background: var(--jester-primitive-border-divider, #F0EBE3);
@@ -217,7 +217,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: var(--jester-media-focal-portrait);
   display: block;
 }
 
@@ -437,6 +437,138 @@
   padding: 0;
 }
 
+.person-dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.person-dimension-item {
+  background: var(--home-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.person-dimension-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.person-dimension-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--home-text-primary);
+}
+
+.person-dimension-score {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.person-dimension-score.is-orange {
+  color: var(--jester-brand-orange-800);
+}
+
+.person-dimension-score.is-sage {
+  color: var(--jester-support-sage-ink);
+}
+
+.person-dimension-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--jester-border-soft);
+  overflow: hidden;
+}
+
+.person-dimension-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.35s ease;
+}
+
+.person-dimension-fill.is-orange {
+  background: var(--jester-brand-orange-500);
+}
+
+.person-dimension-fill.is-sage {
+  background: var(--jester-support-sage-500);
+}
+
+.person-compat-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.person-compat-balance-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--jester-surface-alt);
+  color: var(--jester-text-secondary);
+  border: 1px solid var(--jester-border-soft);
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+}
+
+.person-lenses-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 0 0 1.25rem;
+}
+
+.person-lens-mini {
+  background: var(--home-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.person-lens-mini.is-locked {
+  background: var(--jester-surface-alt);
+}
+
+.person-lens-mini-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.person-lens-mini-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--home-text-primary);
+}
+
+.person-lens-mini-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--jester-brand-orange-800);
+}
+
+.person-lens-mini.is-locked .person-lens-mini-tag {
+  color: var(--jester-text-secondary);
+}
+
+.person-lens-mini-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--jester-text-secondary);
+}
+
 .person-compat-footer {
   display: flex;
   justify-content: space-between;
@@ -515,7 +647,7 @@
   }
   .person-main-photo-stage {
     max-width: 100%;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: var(--jester-media-ratio-portrait);
     height: auto;
   }
   .person-hero-actions {
@@ -529,6 +661,12 @@
   .person-compat-footer {
     flex-direction: column;
     align-items: stretch;
+  }
+  .person-dimensions-grid {
+    grid-template-columns: 1fr;
+  }
+  .person-lenses-strip {
+    grid-template-columns: 1fr;
   }
   .person-compat-footer a {
     width: 100%;

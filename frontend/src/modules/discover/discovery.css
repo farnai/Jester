@@ -463,10 +463,10 @@
   box-shadow: var(--jester-shadow-auth-focus);
 }
 
-/* Fixed-Height Uniform Media Frame (Photo OR Clean Warm Monogram) */
+/* Canonical Portrait 3:4 Media Frame (Photo OR Clean Warm Monogram) */
 .discover-grid-media {
   position: relative;
-  height: 220px;
+  aspect-ratio: var(--jester-media-ratio-portrait);
   width: 100%;
   flex-shrink: 0;
   overflow: hidden;
@@ -506,7 +506,7 @@
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: var(--jester-media-focal-portrait);
 }
 
 .discover-grid-monogram {
@@ -777,7 +777,7 @@
   height: 56px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: var(--jester-media-focal-portrait);
   border: 2px solid var(--jester-surface-base);
   box-shadow: var(--jester-shadow-avatar);
   display: block;
@@ -888,6 +888,11 @@
   background: var(--jester-surface-card);
   border: 1px solid var(--jester-border-soft);
   border-radius: 20px;
+}
+
+.discover-skeleton-media {
+  aspect-ratio: var(--jester-media-ratio-portrait);
+  width: 100%;
 }
 
 .discover-skeleton-lines {

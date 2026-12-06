@@ -78,32 +78,33 @@ export const ProfilePhotoStep: React.FC<ProfilePhotoStepProps> = ({
         </div>
       )}
 
-      {/* Avatar Preview / Placeholder */}
+      {/* Canonical 3:4 Portrait Preview / Placeholder */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem", margin: "1rem 0" }}>
         {currentAvatar ? (
           <ProfileImage
             src={currentAvatar}
-            alt="Profile Avatar"
+            alt="პროფილის ფოტო"
             style={{
-              width: "120px",
-              height: "120px",
-              borderRadius: "50%",
+              width: "156px",
+              aspectRatio: "var(--jester-media-ratio-portrait, 3 / 4)",
+              borderRadius: "var(--jester-media-radius-card, 18px)",
               objectFit: "cover",
+              objectPosition: "var(--jester-media-focal-portrait, center 20%)",
               border: "3px solid var(--jester-color-onboard-action-edit, #6366f1)",
             }}
           />
         ) : (
           <div
             style={{
-              width: "120px",
-              height: "120px",
-              borderRadius: "50%",
+              width: "156px",
+              aspectRatio: "var(--jester-media-ratio-portrait, 3 / 4)",
+              borderRadius: "var(--jester-media-radius-card, 18px)",
               background: "var(--jester-primitive-slate-100)",
               border: "2px dashed var(--jester-primitive-slate-300, #cbd5e1)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "2rem",
+              fontSize: "2.25rem",
               color: "var(--jester-primitive-slate-400)",
             }}
           >

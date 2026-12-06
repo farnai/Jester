@@ -278,6 +278,7 @@ Use docs as a routing system, not as equally authoritative copies of reality:
 - Astrology/Synastry: `ASTROLOGY_ENGINE.md`, `SYNASTRY_V1_SPEC.md`, engine/tests.
 - Database/security: `DATABASE.md`, `SECURITY.md`, migrations.
 - Interpretation: `docs/JESTER_TONE_OF_VOICE.md` (canonical Brand Voice & Content Engine v2.0), `AI.md`, interpretation/content documents, source.
+- Design System: `docs/design/JESTER_COLOR_DESIGN_SYSTEM_V1.md` (color & light theme tokens), `docs/design/JESTER_MEDIA_DESIGN_SYSTEM_V1.md` (canonical `3:4` portrait & `1:1` avatar media formats).
 - Design Explorations: `docs/JESTER_DESIGN_EXPLORATION.md` (proposals, visual mood, UI exploration).
 - Audits & History: `docs/archive/` (`docs/archive/audits/`, `docs/archive/historical/`, `docs/archive/design/`) as historical evidence snapshots.
 - AI Control Plane: `.jester/` (task lifecycle state, orchestration metadata, execution reports, verification artifacts, and lightweight pointers; never duplicates canonical specifications under `docs/`).

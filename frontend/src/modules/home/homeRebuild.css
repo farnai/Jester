@@ -1063,10 +1063,10 @@
   height: 100%;
 }
 
-/* Photo Wrap: Explicit Portrait Aspect Ratio (3:4) */
+/* Photo Wrap: Canonical Portrait Aspect Ratio (3:4) */
 .home-person-photo-wrap {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--jester-media-ratio-portrait);
   position: relative;
   background: var(--jester-primitive-paper-card-alt, #F4EFEB);
   overflow: hidden;
@@ -1089,7 +1089,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: var(--jester-media-focal-portrait);
   display: block;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1267,7 +1267,7 @@
 
 .home-skeleton-avatar {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--jester-media-ratio-portrait);
   height: auto;
   background: var(--jester-primitive-paper-muted, #F0EBE3);
   animation: homePulse 1.5s infinite ease-in-out;

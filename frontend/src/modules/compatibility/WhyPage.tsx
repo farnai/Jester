@@ -47,10 +47,11 @@ export const WhyPage: React.FC = () => {
     retry: false,
   });
 
-  const { data: connections } = useQuery({
+  const connectionsQuery = useQuery({
     queryKey: ["connections"],
     queryFn: API.connections.list,
   });
+  const connections = connectionsQuery.data;
 
   const myConnection = connections?.find(
     (c) =>
@@ -69,9 +70,35 @@ export const WhyPage: React.FC = () => {
     }
   }
 
+  const connectionsSettled = !connectionsQuery.isPending || connectionsQuery.isError;
+
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["why-experience", targetId],
+    queryKey: ["why-experience", targetId, relState],
     queryFn: async () => {
+      const fetchPreview = async () => {
+        const preview = await API.interpretations.comparePreview({
+          target_user_id: targetId,
+          locale: "ka",
+        });
+        return {
+          score: preview.score,
+          interpretation: preview.interpretation,
+          connection_invitation: preview.connection_invitation,
+          conversation_starter_details: preview.conversation_starter_details,
+          data_quality: preview.data_quality,
+          signals: preview.signals || [],
+          best_topics: preview.best_topics || [],
+          conversation_starters: preview.conversation_starters || [],
+          deepAnalysis: preview.deep_analysis,
+          raw: preview,
+          isFullComparison: false,
+        };
+      };
+
+      if (relState !== "accepted") {
+        return fetchPreview();
+      }
+
       try {
         const res = await API.compatibility.why(targetId);
         return {
@@ -83,33 +110,18 @@ export const WhyPage: React.FC = () => {
           signals: res.signals || [],
           best_topics: res.best_topics || [],
           conversation_starters: res.conversation_starters || [],
+          deepAnalysis: res.deep_analysis,
           raw: res,
           isFullComparison: true,
         };
       } catch (err: any) {
         if (err.statusCode === 403 || err.status === 403) {
-          const preview = await API.interpretations.comparePreview({
-            target_user_id: targetId,
-            locale: "ka",
-          });
-          return {
-            score: preview.score,
-            interpretation: preview.interpretation,
-            connection_invitation: preview.connection_invitation,
-            conversation_starter_details: preview.conversation_starter_details,
-            data_quality: preview.data_quality,
-            signals: preview.signals || [],
-            best_topics: preview.best_topics || [],
-            conversation_starters: preview.conversation_starters || [],
-            deepAnalysis: preview.deep_analysis,
-            raw: preview,
-            isFullComparison: false,
-          };
+          return fetchPreview();
         }
         throw err;
       }
     },
-    enabled: !!targetId && relState !== "blocked",
+    enabled: !!targetId && connectionsSettled && relState !== "blocked",
     retry: false,
   });
 

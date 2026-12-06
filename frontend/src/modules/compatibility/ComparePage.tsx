@@ -13,6 +13,7 @@ import {
 import { RelationshipHeader } from "./components/RelationshipHeader";
 import { RelationshipHighlights } from "./components/RelationshipHighlights";
 import { DimensionCards } from "./components/DimensionCards";
+import { ContextLensesSection } from "./components/ContextLensesSection";
 import { DeepAnalysisSection } from "./components/DeepAnalysisSection";
 import { ConversationStarters } from "./components/ConversationStarters";
 import { RelationshipAction } from "./components/RelationshipAction";
@@ -26,6 +27,7 @@ export const ComparePage: React.FC = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [actionError, setActionError] = useState<string | null>(null);
+  const [scoringVersion, setScoringVersion] = useState<"v2" | "v1">("v2");
 
   const isValidUUID = UUID_REGEX.test(targetId);
 
@@ -45,10 +47,11 @@ export const ComparePage: React.FC = () => {
     enabled: !!user,
   });
 
-  const { data: connections } = useQuery({
+  const connectionsQuery = useQuery({
     queryKey: ["connections"],
     queryFn: API.connections.list,
   });
+  const connections = connectionsQuery.data;
 
   const myConnection = connections?.find(
     (c) =>
@@ -67,14 +70,49 @@ export const ComparePage: React.FC = () => {
     }
   }
 
+  const connectionsSettled = !connectionsQuery.isPending || connectionsQuery.isError;
+
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["compatibility-us", targetId],
+    queryKey: ["compatibility-us", targetId, relState, scoringVersion],
     queryFn: async () => {
+      const fetchPreview = async () => {
+        const preview = await API.interpretations.comparePreview({
+          target_user_id: targetId,
+          locale: "ka",
+          scoring_version: scoringVersion,
+        });
+        return {
+          score: preview.score,
+          dimensions: preview.dimensions,
+          friction_index: preview.friction_index ?? null,
+          balance_label: preview.balance_label ?? null,
+          context_lenses: preview.context_lenses ?? [],
+          interpretation: preview.interpretation,
+          connection_invitation: preview.connection_invitation,
+          signals: (preview.signals || []) as unknown as Signal[],
+          best_topics: preview.best_topics || [],
+          conversation_starters: preview.conversation_starters || [],
+          conversation_starter_details: preview.conversation_starter_details,
+          data_quality: preview.data_quality,
+          deep_analysis: preview.deep_analysis,
+          engine_version: preview.engine_version,
+          raw: preview,
+          isFullComparison: false,
+        };
+      };
+
+      if (relState !== "accepted") {
+        return fetchPreview();
+      }
+
       try {
-        const res = await API.compatibility.compare(targetId);
+        const res = await API.compatibility.compare(targetId, scoringVersion);
         return {
           score: res.score,
           dimensions: res.dimensions,
+          friction_index: res.friction_index ?? null,
+          balance_label: res.balance_label ?? null,
+          context_lenses: res.context_lenses ?? [],
           interpretation: res.interpretation,
           connection_invitation: res.connection_invitation,
           signals: (res.signals || []) as unknown as Signal[],
@@ -83,34 +121,18 @@ export const ComparePage: React.FC = () => {
           conversation_starter_details: res.conversation_starter_details,
           data_quality: res.data_quality,
           deep_analysis: res.deep_analysis,
+          engine_version: res.engine_version,
           raw: res,
           isFullComparison: true,
         };
       } catch (err: any) {
         if (err.statusCode === 403 || err.status === 403) {
-          const preview = await API.interpretations.comparePreview({
-            target_user_id: targetId,
-            locale: "ka",
-          });
-          return {
-            score: preview.score,
-            dimensions: preview.dimensions,
-            interpretation: preview.interpretation,
-            connection_invitation: preview.connection_invitation,
-            signals: (preview.signals || []) as unknown as Signal[],
-            best_topics: preview.best_topics || [],
-            conversation_starters: preview.conversation_starters || [],
-            conversation_starter_details: preview.conversation_starter_details,
-            data_quality: preview.data_quality,
-            deep_analysis: preview.deep_analysis,
-            raw: preview,
-            isFullComparison: false,
-          };
+          return fetchPreview();
         }
         throw err;
       }
     },
-    enabled: !!targetId && relState !== "blocked",
+    enabled: !!targetId && connectionsSettled && relState !== "blocked",
     retry: false,
   });
 
@@ -246,6 +268,55 @@ export const ComparePage: React.FC = () => {
         paddingBottom: "calc(3rem + env(safe-area-inset-bottom, 0px))",
       }}
     >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "0.75rem",
+        }}
+      >
+        <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--jester-text-secondary)" }}>
+          გამოთვლის მოდელი: {data.engine_version || scoringVersion.toUpperCase()}
+        </span>
+        <div
+          role="group"
+          aria-label="სინასტრიის მოდელის შედარება"
+          style={{
+            display: "inline-flex",
+            padding: "0.2rem",
+            borderRadius: "9999px",
+            border: "1px solid var(--jester-border-soft)",
+            backgroundColor: "var(--jester-surface-card)",
+            gap: "0.2rem",
+          }}
+        >
+          {(["v2", "v1"] as const).map((ver) => {
+            const active = scoringVersion === ver;
+            return (
+              <button
+                key={ver}
+                type="button"
+                onClick={() => setScoringVersion(ver)}
+                style={{
+                  border: "none",
+                  borderRadius: "9999px",
+                  padding: "0.35rem 0.8rem",
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  backgroundColor: active ? "var(--jester-brand-orange-500)" : "transparent",
+                  color: active ? "var(--jester-surface-card)" : "var(--jester-text-secondary)",
+                }}
+              >
+                {ver === "v2" ? "V2 ბეტა" : "V1 კლასიკური"}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <RelationshipHeader
         targetProfile={targetProfile}
         viewerProfile={viewerProfile}
@@ -259,7 +330,13 @@ export const ComparePage: React.FC = () => {
         signals={data.signals}
       />
 
-      <DimensionCards dimensions={data.dimensions} />
+      <DimensionCards
+        dimensions={data.dimensions}
+        frictionIndex={data.friction_index}
+        balanceLabel={data.balance_label}
+      />
+
+      <ContextLensesSection lenses={data.context_lenses} />
 
       <DeepAnalysisSection deepAnalysis={data.deep_analysis} />
 

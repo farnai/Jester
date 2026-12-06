@@ -28,11 +28,11 @@
 
 .social-portrait {
   position: relative;
-  aspect-ratio: 4 / 4.5;
-  max-height: 360px;
+  aspect-ratio: var(--jester-media-ratio-portrait);
+  max-height: 440px;
   background: var(--jester-surface-alt);
   border: 1px solid var(--jester-border-soft);
-  border-radius: 18px;
+  border-radius: var(--jester-media-radius-card);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -42,7 +42,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: var(--jester-media-focal-portrait);
 }
 
 .social-photo-empty {
@@ -93,11 +93,11 @@
 }
 
 .social-thumbnails button {
-  aspect-ratio: 1;
+  aspect-ratio: var(--jester-media-ratio-portrait);
   min-height: 0;
   border: 2px solid transparent;
   background: var(--jester-surface-alt);
-  border-radius: 10px;
+  border-radius: var(--jester-media-radius-thumb);
   padding: 2px;
   overflow: hidden;
   cursor: pointer;
@@ -112,6 +112,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--jester-media-focal-portrait);
   border-radius: 8px;
 }
 
@@ -353,8 +354,9 @@
 }
 
 .social-mini-photo {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  aspect-ratio: var(--jester-media-ratio-portrait);
+  height: auto;
   min-height: 0;
   border: 0;
   padding: 0;
@@ -455,8 +457,8 @@
   }
 
   .social-portrait {
-    max-height: 320px;
-    aspect-ratio: 4 / 4;
+    max-height: 400px;
+    aspect-ratio: var(--jester-media-ratio-portrait);
   }
 
   .social-photo-actions {

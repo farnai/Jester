@@ -357,7 +357,7 @@ export const DiscoverPage = () => {
           <div className="discover-skeleton-grid" role="status" aria-label="ადამიანები იტვირთება">
             {[0, 1, 2].map((idx) => (
               <div key={idx} className="discover-skeleton-card">
-                <Skeleton width="100%" height="220px" borderRadius="0px" />
+                <Skeleton className="discover-skeleton-media" width="100%" height="auto" borderRadius="0px" />
                 <div className="discover-skeleton-lines">
                   <Skeleton width="65%" height="1.35rem" />
                   <Skeleton width="45%" height="0.95rem" />

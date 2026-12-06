@@ -1,13 +1,15 @@
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends
+from typing import Literal
+from fastapi import APIRouter, Depends, Query
 import psycopg
 from psycopg.types.json import Jsonb
 
 from backend.app.auth.dependencies import get_current_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.astrology.natal import recalculate_user_astrology
-from backend.app.compatibility.engine import CompatibilityEngine
+from backend.app.compatibility.engine import CompatibilityEngine, fetch_user_intent_slugs
+from backend.app.compatibility.synastry_v2 import ENGINE_VERSION_V2, build_context_lenses
 from backend.app.core.database import get_db
 from backend.app.core.errors import ForbiddenException, JesterAPIException, PrivacySafeNotFoundException
 from backend.app.comparisons.models import CompareRequest, StructuredCompatibilityResponse
@@ -82,7 +84,8 @@ async def compare_users(
         prec_b = birth_info[user_b]["birth_time_precision"]
 
         # Check existing cached result
-        engine_ver = "synastry-v1.0.0"
+        use_v2 = payload.scoring_version == "v2"
+        engine_ver = ENGINE_VERSION_V2 if use_v2 else "synastry-v1.0.0"
         cur.execute(
             "SELECT * FROM public.compatibility_results WHERE user_a_id = %s AND user_b_id = %s;",
             (user_a, user_b),
@@ -91,7 +94,8 @@ async def compare_users(
 
         pair_seed = canonical_pair_seed(user_a, ver_a, user_b, ver_b)
         if (
-            existing
+            not use_v2
+            and existing
             and existing["user_a_birth_data_version"] == ver_a
             and existing["user_b_birth_data_version"] == ver_b
             and existing["engine_version"] == engine_ver
@@ -166,17 +170,44 @@ async def compare_users(
             cur.execute("SELECT * FROM public.astro_private WHERE user_id = %s;", (user_b,))
             astro_rows[user_b] = cur.fetchone()
 
-        # Run deterministic Synastry V1 Engine
-        calc_result = compatibility_engine.calculate(
-            person_a_id=user_a,
-            person_a_version=ver_a,
-            person_a_precision=prec_a,
-            person_a_placements=astro_rows[user_a],
-            person_b_id=user_b,
-            person_b_version=ver_b,
-            person_b_precision=prec_b,
-            person_b_placements=astro_rows[user_b],
-        )
+        # Run deterministic Synastry Engine (V1 or V2)
+        if use_v2:
+            calc_result = compatibility_engine.calculate_v2(
+                person_a_id=user_a,
+                person_a_version=ver_a,
+                person_a_precision=prec_a,
+                person_a_placements=astro_rows[user_a],
+                person_b_id=user_b,
+                person_b_version=ver_b,
+                person_b_precision=prec_b,
+                person_b_placements=astro_rows[user_b],
+            )
+            intent_map = fetch_user_intent_slugs(cur, user_a, user_b)
+            context_lenses = build_context_lenses(
+                dimensions=calc_result.dimensions,
+                friction_index=calc_result.friction_index,
+                signals=calc_result.signals,
+                house_themes=calc_result.house_themes,
+                source_intent_slugs=intent_map.get(current_user.id, set()),
+                target_intent_slugs=intent_map.get(payload.target_user_id, set()),
+                seed=pair_seed,
+            )
+            friction_index = calc_result.friction_index
+            balance_label = calc_result.balance_label
+        else:
+            calc_result = compatibility_engine.calculate(
+                person_a_id=user_a,
+                person_a_version=ver_a,
+                person_a_precision=prec_a,
+                person_a_placements=astro_rows[user_a],
+                person_b_id=user_b,
+                person_b_version=ver_b,
+                person_b_precision=prec_b,
+                person_b_placements=astro_rows[user_b],
+            )
+            context_lenses = []
+            friction_index = None
+            balance_label = None
 
         starters = interpretation_engine.resolve_conversation_starters(
             calc_result.signals, seed=pair_seed
@@ -248,6 +279,9 @@ async def compare_users(
             target_user_id=payload.target_user_id,
             score=calc_result.score,
             dimensions=calc_result.dimensions,
+            friction_index=friction_index,
+            balance_label=balance_label,
+            context_lenses=context_lenses,
             signals=enriched_signals,
             interpretation=primary_interpretation,
             connection_invitation=conn_invitation,
@@ -264,7 +298,12 @@ async def compare_users(
 @router.get("/people/{target_user_id}/why", response_model=StructuredCompatibilityResponse)
 async def get_why_this_person(
     target_user_id: uuid.UUID,
+    scoring_version: Literal["v1", "v2"] = Query("v1"),
     current_user: AuthenticatedUser = Depends(get_current_user),
     db: psycopg.Connection = Depends(get_db),
 ) -> StructuredCompatibilityResponse:
-    return await compare_users(payload=CompareRequest(target_user_id=target_user_id), current_user=current_user, db=db)
+    return await compare_users(
+        payload=CompareRequest(target_user_id=target_user_id, scoring_version=scoring_version),
+        current_user=current_user,
+        db=db,
+    )

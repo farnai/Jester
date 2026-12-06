@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -9,6 +9,7 @@ from backend.app.interpretation.models import DeepAnalysisPayload, ResolvedInter
 
 class CompareRequest(BaseModel):
     target_user_id: uuid.UUID
+    scoring_version: Literal["v1", "v2"] = "v1"
 
 
 class CompatibilitySignal(BaseModel):
@@ -27,6 +28,9 @@ class StructuredCompatibilityResponse(BaseModel):
     target_user_id: uuid.UUID
     score: float
     dimensions: dict[str, float] = Field(default_factory=dict)
+    friction_index: float | None = None
+    balance_label: str | None = None
+    context_lenses: list[dict[str, Any]] = Field(default_factory=list)
     signals: list[dict[str, Any]] = Field(default_factory=list)
     interpretation: ResolvedInterpretation | None = None
     connection_invitation: ResolvedInterpretation | None = None

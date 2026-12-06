@@ -243,11 +243,25 @@ export interface ConversationStarterDetail {
   selection_mode: string;
 }
 
+export interface RelationshipLens {
+  id: "friendship" | "collaboration" | "romance" | string;
+  title: string;
+  unlocked: boolean;
+  dynamic_tag: string;
+  headline: string | null;
+  summary: string | null;
+  gate_notice: string | null;
+  evidence_highlights: string[];
+}
+
 export interface StructuredCompatibilityResponse {
   id: string;
   target_user_id: string;
   score: number;
   dimensions: Dimensions;
+  friction_index?: number | null;
+  balance_label?: string | null;
+  context_lenses?: RelationshipLens[];
   signals: Signal[];
   best_topics: string[];
   conversation_starters: string[];
@@ -596,6 +610,7 @@ export interface ComparePreviewRequest {
   source_user_id?: string | null;
   locale?: string;
   tone?: string | null;
+  scoring_version?: "v1" | "v2";
 }
 
 export interface DiscoveryDeckPerson extends DiscoveryPerson {
@@ -645,6 +660,9 @@ export interface ComparePreviewResponse {
     attraction: number;
     growth_long_term: number;
   };
+  friction_index?: number | null;
+  balance_label?: string | null;
+  context_lenses?: RelationshipLens[];
   signals: Signal[];
   interpretation: ResolvedInterpretationModel;
   connection_invitation?: ResolvedInterpretationModel;

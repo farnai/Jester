@@ -78,6 +78,14 @@
 
   --nav-height-desktop: 60px;
   --nav-height-mobile: 64px;
+
+  /* Canonical Media & Image Format Tokens (JESTER Media Standard v1) */
+  --jester-media-ratio-portrait: 3 / 4;
+  --jester-media-ratio-avatar: 1 / 1;
+  --jester-media-focal-portrait: center 20%;
+  --jester-media-radius-card: 18px;
+  --jester-media-radius-thumb: 10px;
+  --jester-media-radius-avatar: 9999px;
 }
 
 body {

@@ -4,6 +4,8 @@ import { Dimensions } from "../../../core/api/types";
 
 interface DimensionCardsProps {
   dimensions?: Dimensions | null;
+  frictionIndex?: number | null;
+  balanceLabel?: string | null;
 }
 
 interface DimensionConfig {
@@ -17,28 +19,28 @@ interface DimensionConfig {
 const DIMENSIONS_CONFIG: DimensionConfig[] = [
   {
     key: "emotional_harmony",
-    title: "ემოციური კავშირი",
+    title: "ემოციური კომფორტი",
     icon: "🌊",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "communication",
-    title: "კომუნიკაცია & აზროვნება",
+    title: "დიალოგი & გაგება",
     icon: "💡",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "attraction",
-    title: "მიზიდულობა & ქიმია",
+    title: "მუხტი & ქიმია",
     icon: "🔥",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "growth_long_term",
-    title: "პიროვნული ზრდა",
+    title: "გამძლეობა & სტრუქტურა",
     icon: "🌱",
     accentColor: "var(--jester-support-sage-ink)",
     barColor: "var(--jester-support-sage-500)",
@@ -46,33 +48,64 @@ const DIMENSIONS_CONFIG: DimensionConfig[] = [
 ];
 
 const getQualitativeDescription = (value: number): string => {
-  if (value >= 80) return "თითქმის უსიტყვოდ ესმით ერთმანეთის — ზედმეტი ახსნა არ გჭირდებათ";
-  if (value >= 65) return "ძლიერი საერთო ბაზა, სადაც სითბოც არის და აზარტიც";
-  if (value >= 50) return "აქ იწყება მთავარი თამაში: განსხვავებები, რომლებიც ინტერესს აჩენს";
-  return "სხვადასხვა ტალღაზე ხართ — აქ მხოლოდ გულწრფელი მოთმინება მუშაობს";
+  if (value >= 75) return "მაღალი რეზონანსი — ერთმანეთს ბუნებრივად უგებთ და ტემპში ჯდებით";
+  if (value >= 58) return "ჯანსაღი ბაზა — არის საერთო საყრდენიც და ცოცხალი ინტერესიც";
+  if (value >= 42) return "შერეული დინამიკა — სხვადასხვა რიტმი, რომელიც შეთანხმებას ითხოვს";
+  return "დაბალი თანხვედრა — აქ სხვაობები მკაფიოდ იგრძნობა და მოთმინება სჭირდება";
 };
 
-export const DimensionCards: React.FC<DimensionCardsProps> = ({ dimensions }) => {
+export const DimensionCards: React.FC<DimensionCardsProps> = ({
+  dimensions,
+  frictionIndex,
+  balanceLabel,
+}) => {
   if (!dimensions || Object.keys(dimensions).length === 0) {
     return null;
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <div>
-        <h2
-          style={{
-            margin: "0 0 0.25rem 0",
-            fontSize: "1.15rem",
-            fontWeight: 700,
-            color: "var(--jester-text-primary)",
-          }}
-        >
-          ურთიერთობის 4 განზომილება
-        </h2>
-        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
-          როგორ ნაწილდება თქვენი ქიმია, დიალოგი და საერთო რიტმი.
-        </p>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          flexWrap: "wrap",
+          gap: "0.75rem",
+        }}
+      >
+        <div>
+          <h2
+            style={{
+              margin: "0 0 0.25rem 0",
+              fontSize: "1.15rem",
+              fontWeight: 700,
+              color: "var(--jester-text-primary)",
+            }}
+          >
+            ურთიერთობის 4 განზომილება
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
+            როგორ ნაწილდება კომფორტი, დიალოგი, მუხტი და გრძელვადიანი გამძლეობა.
+          </p>
+        </div>
+
+        {typeof frictionIndex === "number" && Number.isFinite(frictionIndex) && (
+          <span
+            style={{
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              padding: "0.3rem 0.75rem",
+              borderRadius: "9999px",
+              backgroundColor: "var(--jester-surface-alt)",
+              border: "1px solid var(--jester-border-soft)",
+              color: "var(--jester-text-primary)",
+            }}
+          >
+            ხახუნის ინდექსი: {Math.round(frictionIndex)}%
+            {balanceLabel ? ` · ${balanceLabel}` : ""}
+          </span>
+        )}
       </div>
 
       <div

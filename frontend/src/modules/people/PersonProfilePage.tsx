@@ -68,10 +68,10 @@ function PersonProfile({ targetId }: { targetId: string }) {
     (c) => c.status === 'blocked' && (c.user_a_id === targetId || c.user_b_id === targetId)
   );
 
-  // 6. Compare Preview (First Sight)
+  // 6. Compare Preview (First Sight - Synastry V2)
   const preview = useQuery({
-    queryKey: ['compare-preview', targetId],
-    queryFn: () => API.interpretations.comparePreview({ target_user_id: targetId, locale: 'ka' }),
+    queryKey: ['compare-preview', targetId, 'v2'],
+    queryFn: () => API.interpretations.comparePreview({ target_user_id: targetId, locale: 'ka', scoring_version: 'v2' }),
     enabled: !!profile.data && !profile.error && !isSelf && !blocked,
     retry: false,
   });
@@ -106,6 +106,21 @@ function PersonProfile({ targetId }: { targetId: string }) {
 
   const compareScore = preview.data?.score;
   const compareHook = preview.data?.interpretation?.text;
+  const compareDimensions = preview.data?.dimensions;
+  const compareFriction = preview.data?.friction_index;
+  const compareBalanceLabel = preview.data?.balance_label;
+  const compareLenses = preview.data?.context_lenses || [];
+
+  const DIMENSION_PREVIEW_ITEMS: Array<{
+    key: keyof NonNullable<typeof compareDimensions>;
+    label: string;
+    tone: 'orange' | 'sage';
+  }> = [
+    { key: 'emotional_harmony', label: 'ემოციური კომფორტი', tone: 'orange' },
+    { key: 'communication', label: 'დიალოგი & გაგება', tone: 'orange' },
+    { key: 'attraction', label: 'მუხტი & ქიმია', tone: 'orange' },
+    { key: 'growth_long_term', label: 'გამძლეობა & სტრუქტურა', tone: 'sage' },
+  ];
 
   return (
     <div className="person-profile-container" lang="ka">
@@ -277,9 +292,16 @@ function PersonProfile({ targetId }: { targetId: string }) {
               <h2 className="person-section-heading">ჩვენი კავშირი</h2>
             </div>
             {typeof compareScore === 'number' && Number.isFinite(compareScore) && (
-              <span className="person-compat-score-pill">
-                თანხვედრა <strong>{Math.round(compareScore)}</strong>
-              </span>
+              <div className="person-compat-pills">
+                {compareBalanceLabel && typeof compareFriction === 'number' && (
+                  <span className="person-compat-balance-pill">
+                    ხახუნი {Math.round(compareFriction)}% · {compareBalanceLabel}
+                  </span>
+                )}
+                <span className="person-compat-score-pill">
+                  თანხვედრა <strong>{Math.round(compareScore)}</strong>
+                </span>
+              </div>
             )}
           </div>
 
@@ -298,9 +320,57 @@ function PersonProfile({ targetId }: { targetId: string }) {
             <p className="person-compat-status">შედარების წინასწარი ხედვა ამჟამად მიუწვდომელია.</p>
           )}
 
+          {compareDimensions && (
+            <div className="person-dimensions-grid" aria-label="ურთიერთობის 4 განზომილება">
+              {DIMENSION_PREVIEW_ITEMS.map((dim) => {
+                const rawVal = compareDimensions[dim.key];
+                const pct = typeof rawVal === 'number' && Number.isFinite(rawVal)
+                  ? Math.max(0, Math.min(100, Math.round(rawVal)))
+                  : 50;
+                return (
+                  <div key={dim.key} className="person-dimension-item">
+                    <div className="person-dimension-top">
+                      <span className="person-dimension-label">{dim.label}</span>
+                      <strong className={`person-dimension-score is-${dim.tone}`}>{pct}%</strong>
+                    </div>
+                    <div className="person-dimension-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={dim.label}>
+                      <div
+                        className={`person-dimension-fill is-${dim.tone}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {compareLenses.length > 0 && (
+            <div className="person-lenses-strip" aria-label="კავშირის კონტექსტები">
+              {compareLenses.map((lens) => (
+                <div
+                  key={lens.id}
+                  className={`person-lens-mini ${lens.unlocked ? 'is-open' : 'is-locked'}`}
+                >
+                  <div className="person-lens-mini-top">
+                    <span className="person-lens-mini-title">{lens.title}</span>
+                    <span className="person-lens-mini-tag">
+                      {lens.unlocked ? lens.dynamic_tag : '🔒 დახურულია'}
+                    </span>
+                  </div>
+                  <p className="person-lens-mini-text">
+                    {lens.unlocked
+                      ? lens.headline || lens.summary
+                      : lens.gate_notice}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="person-compat-footer">
             <p className="person-compat-note">
-              ეს საუბრის დასაწყისია. სრული „ჩვენი კავშირი“ იხსნება კავშირის მიღების შემდეგ.
+              ასპექტების დაშლა და საუბრის დასაწყებები სრულ შედარებაშია.
             </p>
               <Link to={`/compare/${targetId}`} className="home-btn home-btn-primary">
                 დეტალური შედარება ↗
