@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { API } from "../../core/api/endpoints";
 import { useAuth } from "../../core/auth/useAuth";
+import { refreshSocial } from "../../core/realtime/SocialSync";
 import { ProfileResponse, Signal } from "../../core/api/types";
 import {
   Skeleton,
@@ -24,29 +25,26 @@ export const ComparePage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const isValidUUID = UUID_REGEX.test(targetId);
 
-  // If no target ID or invalid format -> Redirect to Discover
   if (!targetId || !isValidUUID) {
     return <Navigate to="/discover" replace />;
   }
 
-  // 1. Fetch Target Profile for contextual identity
   const { data: targetProfile, error: targetProfileError } = useQuery({
     queryKey: ["profile", targetId],
     queryFn: () => API.profiles.getProfileById(targetId),
     retry: false,
   });
 
-  // 2. Fetch Own Profile for ME + YOU dual header
   const { data: viewerProfile } = useQuery<ProfileResponse>({
     queryKey: ["profile", "me"],
     queryFn: API.profiles.getMyProfile,
     enabled: !!user,
   });
 
-  // 3. Fetch Connections to determine relationship state & privacy
   const { data: connections } = useQuery({
     queryKey: ["connections"],
     queryFn: API.connections.list,
@@ -69,8 +67,6 @@ export const ComparePage: React.FC = () => {
     }
   }
 
-  // 4. Fetch Relationship Intelligence (US / Compatibility)
-  // Product Decision #2: Uses safe comparePreview for unconnected discovery users
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["compatibility-us", targetId],
     queryFn: async () => {
@@ -118,47 +114,58 @@ export const ComparePage: React.FC = () => {
     retry: false,
   });
 
-  // Mutations
+  const invalidateConnectionCaches = () => {
+    setActionError(null);
+    refreshSocial(queryClient);
+    queryClient.invalidateQueries({ queryKey: ["connections"] });
+    queryClient.invalidateQueries({ queryKey: ["discovery-deck"] });
+    queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
+    queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+  };
+
   const connectMutation = useMutation({
     mutationFn: () => API.connections.create(targetId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["connections"] });
-      queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
-      queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+    onSuccess: invalidateConnectionCaches,
+    onError: (err: Error) => {
+      setActionError(err.message || "კავშირის მოთხოვნა ვერ გაიგზავნა.");
     },
   });
 
   const transitionMutation = useMutation({
     mutationFn: (action: "accept" | "decline" | "block" | "remove") => {
-      if (!myConnection) throw new Error("No active connection ID");
+      if (!myConnection) throw new Error("კავშირი მიუწვდომელია.");
       return API.connections.transition(myConnection.id, action);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["connections"] });
-      queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
-      queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+    onSuccess: invalidateConnectionCaches,
+    onError: (err: Error) => {
+      setActionError(err.message || "მოქმედება ვერ შესრულდა. სცადე ხელახლა.");
     },
   });
 
   const handleOpenChat = async () => {
+    setActionError(null);
     try {
       const conv = await API.conversations.createOrGetDirect(targetId);
       navigate(`/chat/${conv.id}`);
     } catch (err: any) {
-      alert(err.message || "პირდაპირი მიმოწერის გასახსნელად საჭიროა დადასტურებული კავშირი.");
+      setActionError(
+        err?.message || "პირადი ჩატის გასახსნელად საჭიროა დადასტურებული კავშირი."
+      );
     }
   };
 
   const handleSendStarterToChat = async (starterText: string) => {
+    setActionError(null);
     try {
       const conv = await API.conversations.createOrGetDirect(targetId);
       navigate(`/chat/${conv.id}?starter=${encodeURIComponent(starterText)}`);
     } catch (err: any) {
-      alert(err.message || "პირდაპირი მიმოწერის გასახსნელად საჭიროა დადასტურებული კავშირი.");
+      setActionError(
+        err?.message || "პირადი ჩატის გასახსნელად საჭიროა დადასტურებული კავშირი."
+      );
     }
   };
 
-  // Privacy invariant: If blocked or 404/403, render privacy-safe not-found
   if (relState === "blocked") {
     return <PrivacySafeNotFoundState message="პროფილი ან ურთიერთობის მონაცემები ვერ მოიძებნა." />;
   }
@@ -181,13 +188,12 @@ export const ComparePage: React.FC = () => {
   if (isLoading) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", maxWidth: "860px", margin: "0 auto" }}>
-        {/* Header Skeleton */}
         <div
           style={{
-            backgroundColor: "var(--jester-primitive-white, #ffffff)",
-            border: "1px solid var(--jester-primitive-slate-200, #e2e8f0)",
-            borderRadius: "16px",
-            padding: "1.75rem 1.5rem",
+            backgroundColor: "var(--jester-surface-card)",
+            border: "1px solid var(--jester-border-soft)",
+            borderRadius: "18px",
+            padding: "1.5rem",
             display: "flex",
             flexDirection: "column",
             gap: "1rem",
@@ -206,14 +212,12 @@ export const ComparePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Highlights Skeleton */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           <Skeleton width="200px" height="1.2rem" />
           <Skeleton width="100%" height="80px" borderRadius="12px" />
           <Skeleton width="100%" height="70px" borderRadius="12px" />
         </div>
 
-        {/* Dimensions Skeleton */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           <Skeleton width="220px" height="1.2rem" />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "0.85rem" }}>
@@ -239,10 +243,9 @@ export const ComparePage: React.FC = () => {
         gap: "1.75rem",
         maxWidth: "860px",
         margin: "0 auto",
-        paddingBottom: "3rem",
+        paddingBottom: "calc(3rem + env(safe-area-inset-bottom, 0px))",
       }}
     >
-      {/* A. RELATIONAL HEADER */}
       <RelationshipHeader
         targetProfile={targetProfile}
         viewerProfile={viewerProfile}
@@ -251,23 +254,15 @@ export const ComparePage: React.FC = () => {
         interpretation={data.interpretation}
       />
 
-
-
-      {/* B. WHAT STANDS OUT */}
       <RelationshipHighlights
         interpretation={data.interpretation}
         signals={data.signals}
       />
 
-
-
-      {/* C. FOUR RELATIONSHIP DIMENSIONS */}
       <DimensionCards dimensions={data.dimensions} />
 
-      {/* D. DEEPER LAYER (Deep Analysis with Progressive Disclosure) */}
       <DeepAnalysisSection deepAnalysis={data.deep_analysis} />
 
-      {/* E. SHARED TOPICS & CONVERSATION STARTERS */}
       <ConversationStarters
         bestTopics={data.best_topics}
         conversationStarters={data.conversation_starters}
@@ -275,9 +270,6 @@ export const ComparePage: React.FC = () => {
         onSendToChat={handleSendStarterToChat}
       />
 
-
-
-      {/* F. TERMINAL ACTION */}
       <RelationshipAction
         targetName={targetName}
         relState={relState}
@@ -287,6 +279,7 @@ export const ComparePage: React.FC = () => {
         onOpenChat={handleOpenChat}
         isConnecting={connectMutation.isPending}
         isTransitioning={transitionMutation.isPending}
+        errorMessage={actionError}
       />
     </div>
   );

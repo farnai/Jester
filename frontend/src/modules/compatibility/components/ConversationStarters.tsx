@@ -68,15 +68,15 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
         <h2
           style={{
             margin: "0 0 0.25rem 0",
-            fontSize: "1.15rem",
-            fontWeight: 700,
-            color: "var(--jester-primitive-slate-900, #0f172a)",
+            fontSize: "1.18rem",
+            fontWeight: 800,
+            color: "var(--jester-text-primary)",
           }}
         >
           საუბრის იდეები
         </h2>
-        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-          ინსაითი, რომელიც შეგიძლიათ გამოიყენოთ დიალოგის დასაწყებად.
+        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
+          კითხვები და თემები, რომლებითაც მარტივად გახსნი საუბარს.
         </p>
       </div>
 
@@ -91,13 +91,13 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
                 variant="default"
                 size="md"
                 style={{
-                  backgroundColor: "var(--jester-primitive-slate-50, #f8fafc)",
-                  border: "1px solid var(--jester-primitive-slate-200, #e2e8f0)",
-                  color: "var(--jester-primitive-slate-700, #334155)",
-                  fontWeight: 500,
+                  backgroundColor: "var(--jester-surface-alt)",
+                  border: "1px solid var(--jester-border-soft)",
+                  color: "var(--jester-text-primary)",
+                  fontWeight: 600,
                 }}
               >
-                💬 {label}
+                {label}
               </Badge>
             );
           })}
@@ -112,8 +112,8 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
               key={i}
               padded
               style={{
-                backgroundColor: "var(--jester-primitive-white, #ffffff)",
-                border: "1px solid var(--jester-primitive-slate-100, #f1f5f9)",
+                backgroundColor: "var(--jester-surface-card)",
+                border: "1px solid var(--jester-border-soft)",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
@@ -122,9 +122,8 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
               <div
                 style={{
                   fontSize: "0.95rem",
-                  color: "var(--jester-primitive-slate-800, #1e293b)",
-                  lineHeight: 1.55,
-                  fontStyle: "italic",
+                  color: "var(--jester-text-primary)",
+                  lineHeight: 1.6,
                 }}
               >
                 „{starter}“
@@ -135,6 +134,7 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
                   display: "flex",
                   justifyContent: "flex-end",
                   alignItems: "center",
+                  flexWrap: "wrap",
                   gap: "0.5rem",
                 }}
               >
@@ -142,9 +142,9 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={() => handleCopy(starter, i)}
-                  style={{ fontSize: "0.8rem", padding: "0.35rem 0.75rem" }}
+                  style={{ fontSize: "0.82rem", padding: "0.4rem 0.85rem" }}
                 >
-                  {copiedIndex === i ? "დაკოპირდა! ✓" : "📋 ტექსტის კოპირება"}
+                  {copiedIndex === i ? "დაკოპირდა ✓" : "კოპირება"}
                 </Button>
 
                 {isConnected && onSendToChat && (
@@ -152,9 +152,9 @@ export const ConversationStarters: React.FC<ConversationStartersProps> = ({
                     variant="brand"
                     size="sm"
                     onClick={() => onSendToChat(starter)}
-                    style={{ fontSize: "0.8rem", padding: "0.35rem 0.75rem" }}
+                    style={{ fontSize: "0.82rem", padding: "0.4rem 0.85rem" }}
                   >
-                    💬 ჩატში გადატანა
+                    ჩატში გაგზავნა
                   </Button>
                 )}
               </div>

@@ -797,16 +797,16 @@ async def resolve_natal_profile_interpretations(
 
     results: list[dict[str, Any]] = []
     dimension_titles = {
-        "self.identity": "იდენტობა და არსი",
-        "self.emotional": "ემოციური სამყარო",
-        "self.persona": "სოციალური ნიღაბი და პირველი შთაბეჭდილება",
-        "self.cognition": "აზროვნება და კომუნიკაცია (მერკური)",
-        "self.relation": "მიზიდულობა და ურთიერთობა (ვენერა)",
-        "self.action": "ენერგია და მოქმედება (მარსი)",
+        "self.identity": "ვინ ხარ სინამდვილეში",
+        "self.emotional": "შინაგანი ამინდი და ემოციები",
+        "self.persona": "პირველი შთაბეჭდილება",
+        "self.cognition": "როგორ აზროვნებ და ლაპარაკობ",
+        "self.relation": "მიზიდულობა და სიყვარულის ენა",
+        "self.action": "როგორ მოქმედებ და უტევ",
         "self.element": "დომინანტური სტიქია",
-        "self.modality": "ცხოვრების დინამიკა და მოდალობა",
-        "self.synthesis": "მზე-მთვარის სინთეზი",
-        "self.verdict": "ცხოვრების ვერდიქტი",
+        "self.modality": "შენი ცხოვრების ტემპი",
+        "self.synthesis": "გარეგანი და შინაგანი კონტრასტი",
+        "self.verdict": "JESTER-ის მთავარი დასკვნა",
     }
 
     for res in resolved_list:

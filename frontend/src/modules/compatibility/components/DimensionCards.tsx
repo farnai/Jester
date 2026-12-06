@@ -46,10 +46,10 @@ const DIMENSIONS_CONFIG: DimensionConfig[] = [
 ];
 
 const getQualitativeDescription = (value: number): string => {
-  if (value >= 80) return "ბუნებრივი და ძლიერი თანხვედრა";
-  if (value >= 65) return "კარგი ბალანსი და ურთიერთგაგება";
-  if (value >= 50) return "საინტერესო დინამიკური განსხვავებები";
-  return "ინდივიდუალური მიდგომები და განსხვავებული ტემპი";
+  if (value >= 80) return "თითქმის უსიტყვოდ ესმით ერთმანეთის — ზედმეტი ახსნა არ გჭირდებათ";
+  if (value >= 65) return "ძლიერი საერთო ბაზა, სადაც სითბოც არის და აზარტიც";
+  if (value >= 50) return "აქ იწყება მთავარი თამაში: განსხვავებები, რომლებიც ინტერესს აჩენს";
+  return "სხვადასხვა ტალღაზე ხართ — აქ მხოლოდ გულწრფელი მოთმინება მუშაობს";
 };
 
 export const DimensionCards: React.FC<DimensionCardsProps> = ({ dimensions }) => {
@@ -71,7 +71,7 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({ dimensions }) =>
           ურთიერთობის 4 განზომილება
         </h2>
         <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
-          სინასტრიული ბალანსი ოთხ ძირითად მიმართულებაში.
+          როგორ ნაწილდება თქვენი ქიმია, დიალოგი და საერთო რიტმი.
         </p>
       </div>
 

@@ -7,20 +7,20 @@ interface DeepAnalysisSectionProps {
 }
 
 const DIMENSION_TRANSLATIONS: Record<string, string> = {
-  harmony: "ჰარმონია & კომფორტი",
+  harmony: "ჰარმონია და კომფორტი",
   emotional: "ემოციური თანხვედრა",
-  attraction: "ქიმია & მიზიდულობა",
+  attraction: "ქიმია და მიზიდულობა",
   communication: "ინტელექტუალური დიალოგი",
-  growth: "პიროვნული ტრანსფორმაცია",
-  stability: "სტაბილურობა & ნდობა",
+  growth: "პიროვნული ზრდა",
+  stability: "სტაბილურობა და ნდობა",
   connection: "კავშირის არსი",
-  notice: "განსხვავებები & ყურადღება",
+  notice: "განსხვავებები და ყურადღება",
 };
 
 export const DeepAnalysisSection: React.FC<DeepAnalysisSectionProps> = ({
   deepAnalysis,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   const blocks = deepAnalysis?.blocks || [];
 
@@ -29,8 +29,7 @@ export const DeepAnalysisSection: React.FC<DeepAnalysisSectionProps> = ({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-      {/* Section Header with Progressive Disclosure Toggle */}
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
       <div
         style={{
           display: "flex",
@@ -44,15 +43,15 @@ export const DeepAnalysisSection: React.FC<DeepAnalysisSectionProps> = ({
           <h2
             style={{
               margin: "0 0 0.2rem 0",
-              fontSize: "1.15rem",
-              fontWeight: 700,
-              color: "var(--jester-primitive-slate-900, #0f172a)",
+              fontSize: "1.18rem",
+              fontWeight: 800,
+              color: "var(--jester-text-primary)",
             }}
           >
-            უფრო ღრმად
+            JESTER-ის ღრმა გარჩევა
           </h2>
-          <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-            დეტალური თემატური ანალიზი თქვენი ურთიერთობის შესახებ.
+          <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
+            საერთო პლუსები, ფარული ხაფანგები და რეალური დინამიკა ფილტრის გარეშე.
           </p>
         </div>
 
@@ -60,46 +59,63 @@ export const DeepAnalysisSection: React.FC<DeepAnalysisSectionProps> = ({
           variant="outline"
           size="sm"
           onClick={() => setIsExpanded((prev) => !prev)}
-          style={{ fontSize: "0.85rem" }}
+          style={{ fontSize: "0.84rem" }}
         >
           {isExpanded
             ? "ჩაკეცვა ↑"
-            : `დეტალური ანალიზი (${blocks.length}) ↓`}
+            : `გახსნა (${blocks.length}) ↓`}
         </Button>
       </div>
 
-      {/* Expanded Narrative Blocks */}
       {isExpanded && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginTop: "0.25rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", marginTop: "0.15rem" }}>
           {blocks.map((block, idx) => {
             const dimensionLabel =
               DIMENSION_TRANSLATIONS[block.dimension.toLowerCase()] ||
-              "თემატური ანალიზი";
+              "კავშირის გარჩევა";
 
             return (
               <Card
-                key={idx}
+                key={`${block.interpretation_id}-${idx}`}
                 padded
                 style={{
-                  backgroundColor: "var(--jester-primitive-white, #ffffff)",
-                  border: "1px solid var(--jester-primitive-slate-100, #f1f5f9)",
-                  boxShadow: "var(--jester-shadow-card-subtle, 0 1px 3px rgba(0,0,0,0.02))",
+                  backgroundColor: "var(--jester-surface-card)",
+                  border: "1px solid var(--jester-border-soft)",
+                  boxShadow: "var(--jester-shadow-card-subtle)",
                 }}
               >
-                <div style={{ marginBottom: "0.4rem" }}>
-                  <Badge variant="default" size="sm" style={{ color: "var(--jester-color-compat-aspect-text, var(--jester-primitive-indigo-500, #6366f1))", backgroundColor: "var(--jester-color-compat-aspect-bg, var(--jester-primitive-indigo-50, #eef2ff))" }}>
+                <div style={{ marginBottom: "0.65rem" }}>
+                  <Badge variant="brand" size="sm">
                     {dimensionLabel}
                   </Badge>
                 </div>
+
+                {block.share_quote && (
+                  <div
+                    style={{
+                      marginBottom: "0.75rem",
+                      padding: "0.65rem 0.9rem",
+                      borderRadius: "10px",
+                      backgroundColor: "var(--jester-color-insight-peach-bg)",
+                      borderLeft: "3px solid var(--jester-color-brand-primary)",
+                      fontSize: "0.9rem",
+                      fontWeight: 600,
+                      color: "var(--jester-text-primary)",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    „{block.share_quote}“
+                  </div>
+                )}
 
                 <div
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "0.65rem",
-                    fontSize: "0.92rem",
-                    color: "var(--jester-primitive-slate-700, #334155)",
-                    lineHeight: 1.65,
+                    gap: "0.7rem",
+                    fontSize: "0.94rem",
+                    color: "var(--jester-text-primary)",
+                    lineHeight: 1.68,
                   }}
                 >
                   {(block.resolved_text || "")

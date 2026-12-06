@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { API } from "../../core/api/endpoints";
 import { useAuth } from "../../core/auth/useAuth";
+import { refreshSocial } from "../../core/realtime/SocialSync";
 import {
   Card,
   Button,
@@ -12,6 +13,7 @@ import {
   ErrorState,
   PrivacySafeNotFoundState,
 } from "../../shared/ui";
+import { formatSignalTitleKa, formatStrengthKa } from "../../shared/utils/profileFormatting";
 import { ConversationStarters } from "./components/ConversationStarters";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,22 +33,20 @@ export const WhyPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const isValidUUID = UUID_REGEX.test(targetId);
 
-  // If no target ID or invalid format -> Redirect to Discover
   if (!targetId || !isValidUUID) {
     return <Navigate to="/discover" replace />;
   }
 
-  // 1. Fetch Target Profile for contextual identity
   const { data: profile, error: profileError } = useQuery({
     queryKey: ["profile", targetId],
     queryFn: () => API.profiles.getProfileById(targetId),
     retry: false,
   });
 
-  // 2. Fetch Connections to determine relationship state & privacy
   const { data: connections } = useQuery({
     queryKey: ["connections"],
     queryFn: API.connections.list,
@@ -69,8 +69,6 @@ export const WhyPage: React.FC = () => {
     }
   }
 
-  // 3. Fetch Relationship Insight (Why / Preview)
-  // Product Decision #2: Uses safe comparePreview for unconnected discovery users
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["why-experience", targetId],
     queryFn: async () => {
@@ -115,38 +113,49 @@ export const WhyPage: React.FC = () => {
     retry: false,
   });
 
-  // Mutations
+  const invalidateConnectionCaches = () => {
+    setActionError(null);
+    refreshSocial(queryClient);
+    queryClient.invalidateQueries({ queryKey: ["connections"] });
+    queryClient.invalidateQueries({ queryKey: ["discovery-deck"] });
+    queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
+    queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+  };
+
   const connectMutation = useMutation({
     mutationFn: () => API.connections.create(targetId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["connections"] });
-      queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
-      queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+    onSuccess: invalidateConnectionCaches,
+    onError: (err: Error) => {
+      setActionError(err.message || "კავშირის მოთხოვნა ვერ გაიგზავნა.");
     },
   });
 
   const transitionMutation = useMutation({
     mutationFn: (action: "accept" | "decline" | "block" | "remove") => {
-      if (!myConnection) throw new Error("No active connection ID");
+      if (!myConnection) throw new Error("კავშირი მიუწვდომელია.");
       return API.connections.transition(myConnection.id, action);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["connections"] });
-      queryClient.invalidateQueries({ queryKey: ["compatibility-us", targetId] });
-      queryClient.invalidateQueries({ queryKey: ["why-experience", targetId] });
+    onSuccess: invalidateConnectionCaches,
+    onError: (err: Error) => {
+      setActionError(err.message || "მოქმედება ვერ შესრულდა. სცადე ხელახლა.");
     },
   });
 
   const handleSendStarterToChat = async (starterText: string) => {
+    setActionError(null);
     try {
       const conv = await API.conversations.createOrGetDirect(targetId);
-      navigate(`/chat/${conv.id}?starter=${encodeURIComponent(starterText)}`);
+      const url = starterText
+        ? `/chat/${conv.id}?starter=${encodeURIComponent(starterText)}`
+        : `/chat/${conv.id}`;
+      navigate(url);
     } catch (err: any) {
-      alert(err.message || "პირდაპირი მიმოწერის გასახსნელად საჭიროა დადასტურებული კავშირი.");
+      setActionError(
+        err?.message || "პირადი ჩატის გასახსნელად საჭიროა დადასტურებული კავშირი."
+      );
     }
   };
 
-  // Privacy invariant: If blocked or 404/403, render privacy-safe not-found
   if (relState === "blocked") {
     return <PrivacySafeNotFoundState message="პროფილი ან ურთიერთობის მონაცემები ვერ მოიძებნა." />;
   }
@@ -160,7 +169,7 @@ export const WhyPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", maxWidth: "860px", margin: "0 auto" }}>
         <Skeleton width="180px" height="1.5rem" />
         <Card padded style={{ padding: "1.75rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
           <Skeleton width="240px" height="1.75rem" />
@@ -180,18 +189,14 @@ export const WhyPage: React.FC = () => {
 
   if (!data) return null;
 
-  const hasScore =
-    data.score !== undefined &&
-    data.score !== null &&
-    !isNaN(data.score);
+  const hasScore = data.score !== undefined && data.score !== null && !isNaN(data.score);
   const score = hasScore ? Math.round(data.score) : null;
-  const primaryInsight =
+  const primaryText =
     data.interpretation?.text ||
     data.deepAnalysis?.core_dynamic?.text ||
     data.deepAnalysis?.primary_interpretation?.text ||
-    "თქვენს სინასტრიულ რუკებს შორის გამოკვეთილია ბუნებრივი ინტერესი და საერთო დინამიკა.";
+    "თქვენს შორის ბუნებრივი ინტერესი და ცოცხალი დინამიკა იკვეთება.";
 
-  // Filter top 2-4 signals with meaningful interpretations
   const supportingSignals = (data.signals || [])
     .filter((s) => s.interpretation?.text || s.label)
     .slice(0, 4);
@@ -200,151 +205,114 @@ export const WhyPage: React.FC = () => {
   const conversationStarters = data.conversation_starters || [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
-      {/* 1. Breadcrumb Trail: Discover -> Person -> Why */}
-      <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.875rem", fontWeight: 600 }}>
-        <Link
-          to="/discover"
-          style={{
-            textDecoration: "none",
-            color: "var(--jester-brand-orange-800)",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.3rem",
-          }}
-        >
-          🧭 აღმოჩენა
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem", maxWidth: "860px", margin: "0 auto", paddingBottom: "calc(3rem + env(safe-area-inset-bottom, 0px))" }}>
+      {/* Breadcrumb Trail */}
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.45rem", fontSize: "0.875rem", fontWeight: 600 }}>
+        <Link to="/discover" style={{ textDecoration: "none", color: "var(--jester-brand-orange-800)" }}>
+          აღმოჩენა
         </Link>
         <span style={{ color: "var(--jester-border-interactive)" }}>/</span>
-        <Link
-          to={`/people/${targetId}`}
-          style={{
-            textDecoration: "none",
-            color: "var(--jester-brand-orange-800)",
-          }}
-        >
+        <Link to={`/people/${targetId}`} style={{ textDecoration: "none", color: "var(--jester-brand-orange-800)" }}>
           {profile?.display_name || "პროფილი"}
         </Link>
         <span style={{ color: "var(--jester-border-interactive)" }}>/</span>
-        <span style={{ color: "var(--jester-text-primary)" }}>💡 რატომ?</span>
+        <span style={{ color: "var(--jester-text-primary)" }}>რატომ ეს კავშირი?</span>
       </div>
 
       {/* Header & Person Identity Context */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          {profile && (
-            <Avatar src={profile.avatar_url} name={profile.display_name} size="md" />
-          )}
+          {profile && <Avatar src={profile.avatar_url} name={profile.display_name} size="md" />}
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-              <span style={{ fontSize: "1.25rem" }}>💡</span>
-              <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800, color: "var(--jester-text-primary)" }}>
-                რატომ {profile?.display_name || "ეს ადამიანი"}?
-              </h1>
-            </div>
-            <div style={{ fontSize: "0.825rem", color: "var(--jester-text-secondary)", marginTop: "0.15rem" }}>
-              ურთიერთობის დინამიკა და JESTER-ის ანალიზი
+            <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800, color: "var(--jester-text-primary)" }}>
+              რატომ {profile?.display_name || "ეს ადამიანი"}?
+            </h1>
+            <div style={{ fontSize: "0.85rem", color: "var(--jester-text-secondary)", marginTop: "0.2rem" }}>
+              ურთიერთობის დინამიკა და JESTER-ის შეფასება
             </div>
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <Link to={`/people/${targetId}`} style={{ textDecoration: "none" }}>
             <Button variant="outline" size="sm">
               ← პროფილი
             </Button>
           </Link>
-          <Link to="/discover" style={{ textDecoration: "none" }}>
+          <Link to={`/compare/${targetId}`} style={{ textDecoration: "none" }}>
             <Button variant="outline" size="sm">
-              🧭 აღმოჩენა
+              დეტალური შედარება ↗
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* 2. “Why this person?” Hero Insight (Emotional & Intellectual Core) */}
+      {/* Hero Insight */}
       <Card variant="accent" padded style={{ padding: "1.75rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.5rem" }}>
           <Badge variant="score" size="md">
-            🌟 მთავარი ხედვა
+            მთავარი ხედვა
           </Badge>
 
-          {/* Restrained Curiosity Score */}
           {hasScore && score !== null && (
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "0.4rem",
+                gap: "0.45rem",
                 backgroundColor: "var(--jester-surface-card)",
                 border: "1px solid var(--jester-accent-peach)",
                 borderRadius: "20px",
-                padding: "0.25rem 0.7rem",
+                padding: "0.25rem 0.75rem",
               }}
-              title="სინასტრიული თანხვედრა"
             >
-              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--jester-brand-orange-800)" }}>
+              <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--jester-brand-orange-800)" }}>
                 თანხვედრა
               </span>
               <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--jester-brand-orange-800)" }}>
-                {score} / 100
+                {score}%
               </span>
             </div>
           )}
         </div>
 
-        <p
-          style={{
-            margin: "0 0 1.25rem 0",
-            color: "var(--jester-text-primary)",
-            fontSize: "1.1rem",
-            lineHeight: 1.7,
-            fontWeight: 500,
-          }}
-        >
-          {primaryInsight}
+        <p style={{ margin: 0, color: "var(--jester-text-primary)", fontSize: "1.05rem", lineHeight: 1.7, fontWeight: 500 }}>
+          {primaryText}
         </p>
       </Card>
 
-      {/* 2.5 Dedicated Connection Invitation: The insight becomes the invitation */}
+      {/* Connection Invitation */}
       <Card padded style={{ padding: "1.25rem 1.5rem", borderLeft: "4px solid var(--jester-brand-orange-500)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-          <span style={{ fontSize: "1.1rem" }}>✉️</span>
-          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "var(--jester-brand-orange-900)" }}>
-            კავშირის მიწვევა — ინსაითი ხდება მოწვევა
-          </h3>
-        </div>
-        <p style={{ margin: 0, color: "var(--jester-text-primary)", fontSize: "0.95rem", lineHeight: 1.6, fontStyle: "italic" }}>
-          "{data.connection_invitation?.text || "ინსაითი მოგეწონათ? გაუგზავნეთ კავშირის მოთხოვნა საუბრის დასაწყებად."}"
+        <h3 style={{ margin: "0 0 0.45rem 0", fontSize: "1rem", fontWeight: 800, color: "var(--jester-brand-orange-900)" }}>
+          ინსაითი ხდება მოწვევა
+        </h3>
+        <p style={{ margin: 0, color: "var(--jester-text-primary)", fontSize: "0.95rem", lineHeight: 1.65 }}>
+          „{data.connection_invitation?.text || "ინსაითი მოგეწონა? გაუგზავნე კავშირის მოთხოვნა საუბრის დასაწყებად."}“
         </p>
       </Card>
 
-      {/* 3. Supporting Relationship Dynamics (2–4 Human-Readable Signals) */}
+      {/* Supporting Relationship Dynamics */}
       {supportingSignals.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <div>
             <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800, color: "var(--jester-text-primary)" }}>
-              ურთიერთობის დინამიკის მახასიათებლები
+              რა ქმნის თქვენს დინამიკას
             </h2>
-            <div style={{ fontSize: "0.85rem", color: "var(--jester-text-secondary)", marginTop: "0.15rem" }}>
-              გამოკვეთილი საერთო ასპექტები და ენერგეტიკული თანხვედრა
+            <div style={{ fontSize: "0.86rem", color: "var(--jester-text-secondary)", marginTop: "0.2rem" }}>
+              გამოკვეთილი საერთო წერტილები და კონტრასტები
             </div>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "1rem",
-            }}
-          >
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
             {supportingSignals.map((sig, i) => {
               const meta = CATEGORY_MAP[sig.category] || { label: "დინამიკა", icon: "✨" };
-              const text = sig.interpretation?.text || sig.label;
+              const title = formatSignalTitleKa(sig.type, sig.label);
+              const text = (sig.interpretation?.share_quote || sig.interpretation?.text || "").trim();
+              const strengthKa = formatStrengthKa(sig.strength);
 
               return (
                 <Card
-                  key={i}
+                  key={`${sig.type}-${i}`}
                   padded
                   style={{
                     padding: "1.25rem",
@@ -355,23 +323,27 @@ export const WhyPage: React.FC = () => {
                   }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.5rem" }}>
-                      <span style={{ fontSize: "1rem" }}>{meta.icon}</span>
-                      <span style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--jester-brand-orange-800)", textTransform: "uppercase" }}>
-                        {meta.label}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem", marginBottom: "0.45rem", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--jester-brand-orange-800)" }}>
+                        {meta.icon} {meta.label}
                       </span>
+                      {strengthKa && (
+                        <span style={{ fontSize: "0.75rem", color: "var(--jester-text-secondary)", fontWeight: 600 }}>
+                          {strengthKa}
+                        </span>
+                      )}
                     </div>
 
-                    <p style={{ margin: 0, fontSize: "0.925rem", color: "var(--jester-text-primary)", lineHeight: 1.55 }}>
-                      {text}
-                    </p>
+                    <h3 style={{ margin: "0 0 0.35rem 0", fontSize: "0.98rem", fontWeight: 700, color: "var(--jester-text-primary)" }}>
+                      {title}
+                    </h3>
+
+                    {text && (
+                      <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--jester-text-secondary)", lineHeight: 1.6 }}>
+                        {text}
+                      </p>
+                    )}
                   </div>
-
-                  {sig.strength && (
-                    <div style={{ fontSize: "0.75rem", color: "var(--jester-text-secondary)", fontWeight: 500 }}>
-                      ინტენსივობა: <strong>{sig.strength}</strong>
-                    </div>
-                  )}
                 </Card>
               );
             })}
@@ -379,16 +351,12 @@ export const WhyPage: React.FC = () => {
         </div>
       ) : (
         <Card variant="subtle" padded style={{ padding: "1.25rem 1.5rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--jester-text-secondary)", fontSize: "0.9rem", lineHeight: 1.5 }}>
-            <span>ℹ️</span>
-            <span>
-              დამატებითი პლანეტარული ასპექტები არ არის ხელმისაწვდომი (საჭიროებს დაბადების ზუსტ მონაცემებს). ძირითადი სინასტრიული ხედვა და თემები წარმოდგენილია ზემოთ.
-            </span>
+          <div style={{ color: "var(--jester-text-secondary)", fontSize: "0.9rem", lineHeight: 1.55 }}>
+            დამატებითი დეტალები საჭიროებს დაბადების ზუსტ მონაცემებს. ძირითადი ხედვა და თემები მოცემულია ზემოთ.
           </div>
         </Card>
       )}
 
-      {/* 4. Actionable Conversation Starters & Topics */}
       <ConversationStarters
         bestTopics={bestTopics}
         conversationStarters={conversationStarters}
@@ -396,78 +364,59 @@ export const WhyPage: React.FC = () => {
         onSendToChat={relState === "accepted" ? handleSendStarterToChat : undefined}
       />
 
-      {/* 5. US / Compare Transition Card */}
-      <Card padded style={{ padding: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", backgroundColor: "var(--jester-accent-peach-soft)", border: "1px solid var(--jester-accent-peach)" }}>
+      {/* Detailed Comparison Banner */}
+      <Card
+        padded
+        style={{
+          padding: "1.5rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem",
+          backgroundColor: "var(--jester-color-insight-peach-bg)",
+          border: "1px solid var(--jester-color-insight-peach-border)",
+        }}
+      >
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-            <span style={{ fontSize: "1.2rem" }}>⚖️</span>
-            <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--jester-text-primary)" }}>
-              რა შეიძლება არსებობდეს ჩვენ შორის? (US)
-            </h3>
-          </div>
+          <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--jester-text-primary)" }}>
+            გინდა უფრო ღრმა გარჩევა?
+          </h3>
           <p style={{ margin: "0.3rem 0 0 0", color: "var(--jester-text-secondary)", fontSize: "0.875rem", lineHeight: 1.5 }}>
             {relState === "accepted"
-              ? "თქვენი კავშირი აქტიურია. შეგიძლიათ ნახოთ სრული მრავალგანზომილებიანი სინასტრიული ანალიზი."
-              : "ღრმა მრავალგანზომილებიანი შედარება (US) ხელმისაწვდომი ხდება კავშირის დამყარების შემდეგ."}
+              ? "თქვენი კავშირი აქტიურია — ნახე სრული მრავალგანზომილებიანი შედარება."
+              : "დეტალური განზომილებები და გარჩევა შეგიძლია გახსნა შედარების გვერდზე."}
           </p>
         </div>
 
-        <div>
-          {relState === "accepted" ? (
-            <Link to={`/compare/${targetId}`} style={{ textDecoration: "none" }}>
-              <Button variant="brand" size="md">
-                ⚖️ სრული შედარება (US) →
-              </Button>
-            </Link>
-          ) : relState === "pending_out" ? (
-            <Badge variant="warning" size="md" style={{ padding: "0.5rem 0.85rem" }}>
-              ⏳ მოთხოვნა გაგზავნილია
-            </Badge>
-          ) : relState === "pending_in" ? (
-            <Button
-              variant="brand"
-              size="md"
-              isLoading={transitionMutation.isPending}
-              onClick={() => transitionMutation.mutate("accept")}
-            >
-              ✓ მიღება (Accept)
-            </Button>
-          ) : (
-            <Button
-              variant="brand"
-              size="md"
-              isLoading={connectMutation.isPending}
-              onClick={() => connectMutation.mutate()}
-              icon={<span>🤝</span>}
-              style={{ minHeight: "42px" }}
-            >
-              კავშირის შეთავაზება (Connect)
-            </Button>
-          )}
-        </div>
+        <Link to={`/compare/${targetId}`} style={{ textDecoration: "none" }}>
+          <Button variant="brand" size="md">
+            დეტალური შედარება →
+          </Button>
+        </Link>
       </Card>
 
-      {/* 6. Connection Invitation (INSIGHT -> INVITATION) */}
+      {/* Terminal Connection Action Card */}
       <Card padded style={{ padding: "1.25rem 1.5rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
           <div>
-            <div style={{ fontWeight: 700, fontSize: "0.975rem", color: "var(--jester-text-primary)" }}>
+            <div style={{ fontWeight: 700, fontSize: "0.98rem", color: "var(--jester-text-primary)" }}>
               {relState === "accepted"
-                ? "თქვენ უკვე დაკავშირებული ხართ"
+                ? "უკვე დაკავშირებული ხართ"
                 : relState === "pending_out"
-                ? "კავშირის მოთხოვნა გაგზავნილია"
-                : relState === "pending_in"
-                ? "ამ ადამიანმა გამოგიგზავნათ კავშირის მოთხოვნა"
-                : "ინსაითი მოგეწონათ? დაიწყეთ საუბარი"}
+                  ? "კავშირის მოთხოვნა გაგზავნილია"
+                  : relState === "pending_in"
+                    ? `${profile?.display_name || "ამ ადამიანს"} შენთან დაკავშირება სურს`
+                    : "ინსაითი მოგეწონა? დაიწყე საუბარი"}
             </div>
-            <div style={{ fontSize: "0.85rem", color: "var(--jester-text-secondary)", marginTop: "0.15rem" }}>
+            <div style={{ fontSize: "0.85rem", color: "var(--jester-text-secondary)", marginTop: "0.2rem" }}>
               {relState === "accepted"
-                ? "გადადით ჩატში ან გაუგზავნეთ ზემოთ მოცემული სასაუბრო ფრაზა."
+                ? "გადადი ჩატში ან გამოიყენე ზემოთ მოცემული სასაუბრო იდეა."
                 : relState === "pending_out"
-                ? "მოთხოვნის დადასტურების შემდეგ გაიხსნება პირადი ჩატი."
-                : relState === "pending_in"
-                ? "დაადასტურეთ მოთხოვნა სასაუბროდ."
-                : data.connection_invitation?.text || "გაგზავნეთ მოთხოვნა, რომ ინსაითი გადაიქცეს რეალურ საუბრად."}
+                  ? "მოთხოვნის დადასტურების შემდეგ გაიხსნება პირადი ჩატი."
+                  : relState === "pending_in"
+                    ? "მიიღე მოთხოვნა საუბრის გასახსნელად."
+                    : "გაგზავნე მოთხოვნა, რომ ინსაითი რეალურ საუბრად იქცეს."}
             </div>
           </div>
 
@@ -478,16 +427,15 @@ export const WhyPage: React.FC = () => {
                 size="md"
                 isLoading={connectMutation.isPending}
                 onClick={() => connectMutation.mutate()}
-                icon={<span>🤝</span>}
                 style={{ minHeight: "44px", padding: "0 1.25rem" }}
               >
-                კავშირის შეთავაზება (Connect)
+                დაკავშირება
               </Button>
             )}
 
             {relState === "pending_out" && (
               <Badge variant="warning" size="md" style={{ padding: "0.5rem 0.85rem" }}>
-                ⏳ მოთხოვნა გაგზავნილია
+                მოლოდინშია
               </Badge>
             )}
 
@@ -500,7 +448,7 @@ export const WhyPage: React.FC = () => {
                   onClick={() => transitionMutation.mutate("accept")}
                   style={{ minHeight: "44px" }}
                 >
-                  ✓ მიღება (Accept)
+                  მოთხოვნის მიღება
                 </Button>
                 <Button
                   variant="outline"
@@ -509,7 +457,7 @@ export const WhyPage: React.FC = () => {
                   onClick={() => transitionMutation.mutate("decline")}
                   style={{ minHeight: "44px" }}
                 >
-                  ✕ უარყოფა
+                  უარყოფა
                 </Button>
               </div>
             )}
@@ -519,14 +467,31 @@ export const WhyPage: React.FC = () => {
                 variant="brand"
                 size="md"
                 onClick={() => handleSendStarterToChat("")}
-                icon={<span>💬</span>}
                 style={{ minHeight: "44px", padding: "0 1.25rem" }}
               >
-                ჩატის დაწყება
+                ჩატის გახსნა
               </Button>
             )}
           </div>
         </div>
+
+        {actionError && (
+          <div
+            role="alert"
+            style={{
+              marginTop: "0.85rem",
+              padding: "0.75rem 1rem",
+              borderRadius: "10px",
+              backgroundColor: "var(--jester-color-status-danger-bg)",
+              border: "1px solid var(--jester-color-status-danger-border)",
+              color: "var(--jester-color-status-danger-text)",
+              fontSize: "0.86rem",
+              fontWeight: 600,
+            }}
+          >
+            {actionError}
+          </div>
+        )}
       </Card>
     </div>
   );

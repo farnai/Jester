@@ -302,9 +302,9 @@ function PersonProfile({ targetId }: { targetId: string }) {
             <p className="person-compat-note">
               ეს საუბრის დასაწყისია. სრული „ჩვენი კავშირი“ იხსნება კავშირის მიღების შემდეგ.
             </p>
-            <Link to={`/compare/${targetId}`} className="home-btn home-btn-primary">
-              სრული შედარება (Compare) ↗
-            </Link>
+              <Link to={`/compare/${targetId}`} className="home-btn home-btn-primary">
+                დეტალური შედარება ↗
+              </Link>
           </div>
         </section>
       )}

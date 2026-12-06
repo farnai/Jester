@@ -1,0 +1,365 @@
+/* =============================================================================
+   JESTER Personal Profile (/me) — Warm Editorial Light Theme
+   Strictly uses centralized CSS tokens from src/colors.css.
+   ============================================================================= */
+
+.me-page {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  color: var(--jester-text-primary);
+  font-family: inherit;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.me-page *,
+.me-page *::before,
+.me-page *::after {
+  box-sizing: border-box;
+}
+
+.me-page :focus-visible {
+  outline: 3px solid var(--jester-action-focus);
+  outline-offset: 2px;
+}
+
+/* Segmented Tabs */
+.me-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  background: var(--jester-surface-alt);
+  border: 1px solid var(--jester-border-soft);
+}
+
+.me-tab-btn {
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--jester-text-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.me-tab-btn.is-active {
+  background: var(--jester-surface-card);
+  color: var(--jester-text-primary);
+  font-weight: 700;
+  box-shadow: var(--jester-shadow-tab-active);
+}
+
+.me-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.me-section-head h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--jester-text-primary);
+}
+
+.me-section-head p {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--jester-text-secondary);
+}
+
+/* Portrait Tab: Macro Dynamics Row */
+.me-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.me-macro-card {
+  background: var(--jester-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: var(--jester-shadow-card-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.me-macro-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--jester-brand-orange-800);
+}
+
+.me-macro-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--jester-text-primary);
+  line-height: 1.25;
+}
+
+.me-macro-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--jester-text-secondary);
+}
+
+/* Portrait Tab: Narrative Observations Grid */
+.me-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.me-insight-card {
+  background: var(--jester-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: var(--jester-shadow-card-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.me-insight-card.is-featured {
+  grid-column: 1 / -1;
+  background: var(--jester-color-insight-peach-bg);
+  border-color: var(--jester-color-insight-peach-border);
+  border-left: 4px solid var(--jester-color-brand-primary);
+}
+
+.me-insight-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.me-insight-card-head h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--jester-text-primary);
+}
+
+.me-insight-card-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--jester-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.me-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--jester-surface-alt);
+  border: 1px solid var(--jester-border-soft);
+}
+
+.me-footer-meta {
+  font-size: 0.82rem;
+  color: var(--jester-text-secondary);
+}
+
+.me-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.me-inline-notice {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.me-inline-notice.is-success {
+  background: var(--jester-color-success-bg);
+  color: var(--jester-color-success-text);
+  border: 1px solid var(--jester-color-success-border);
+}
+
+.me-inline-notice.is-error {
+  background: var(--jester-color-status-danger-bg);
+  color: var(--jester-color-status-danger-text);
+  border: 1px solid var(--jester-color-status-danger-border);
+}
+
+/* Empty Birth Data Card */
+.me-empty-natal {
+  background: var(--jester-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 20px;
+  padding: 36px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.me-empty-natal h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.me-empty-natal p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--jester-text-secondary);
+}
+
+/* Settings Form Card */
+.me-settings-card {
+  background: var(--jester-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--jester-shadow-card-subtle);
+}
+
+.me-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.me-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.me-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.me-field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--jester-text-primary);
+}
+
+.me-textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--jester-border-interactive);
+  background: var(--jester-surface-base);
+  color: var(--jester-text-primary);
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.me-discoverable-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--jester-surface-alt);
+  border: 1px solid var(--jester-border-soft);
+  cursor: pointer;
+}
+
+.me-discoverable-box input {
+  margin-top: 2px;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--jester-color-brand-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.me-discoverable-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--jester-text-primary);
+}
+
+.me-discoverable-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--jester-text-secondary);
+}
+
+.me-birth-card {
+  background: var(--jester-surface-card);
+  border: 1px solid var(--jester-border-soft);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.me-birth-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.me-birth-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--jester-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .me-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .me-macro-grid,
+  .me-insights-grid,
+  .me-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .me-insight-card.is-featured {
+    grid-column: auto;
+  }
+
+  .me-settings-card {
+    padding: 18px 16px;
+  }
+}

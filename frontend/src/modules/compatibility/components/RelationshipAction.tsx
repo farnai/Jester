@@ -10,6 +10,7 @@ interface RelationshipActionProps {
   onOpenChat: () => void;
   isConnecting?: boolean;
   isTransitioning?: boolean;
+  errorMessage?: string | null;
 }
 
 export const RelationshipAction: React.FC<RelationshipActionProps> = ({
@@ -21,6 +22,7 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
   onOpenChat,
   isConnecting = false,
   isTransitioning = false,
+  errorMessage = null,
 }) => {
   if (relState === "blocked") {
     return null;
@@ -30,14 +32,14 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
     <Card
       padded
       style={{
-        backgroundColor: "var(--jester-primitive-white, #ffffff)",
-        border: "1px solid var(--jester-primitive-slate-200, #e2e8f0)",
-        borderRadius: "16px",
+        backgroundColor: "var(--jester-surface-card)",
+        border: "1px solid var(--jester-border-soft)",
+        borderRadius: "18px",
         padding: "1.5rem",
         display: "flex",
         flexDirection: "column",
         gap: "1rem",
-        boxShadow: "var(--jester-shadow-subtle, 0 2px 8px rgba(15, 23, 42, 0.04))",
+        boxShadow: "var(--jester-shadow-card-subtle)",
       }}
     >
       {/* State: none (Unconnected) */}
@@ -52,11 +54,11 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--jester-primitive-slate-900, #0f172a)" }}>
-              დაკავშირება {targetName}-თან
+            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--jester-text-primary)" }}>
+              დაუკავშირდი {targetName}-ს
             </div>
-            <p style={{ margin: "0.2rem 0 0 0", fontSize: "0.85rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-              ინსაითი გაძლევთ საუბრის დასაწყისს — გაუგზავნეთ მოწვევა.
+            <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.86rem", color: "var(--jester-text-secondary)" }}>
+              გაუგზავნე კავშირის მოთხოვნა და გახსენი პირადი ჩატი.
             </p>
           </div>
 
@@ -65,7 +67,6 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
             size="md"
             isLoading={isConnecting}
             onClick={onConnect}
-            icon={<span>🤝</span>}
           >
             დაკავშირება
           </Button>
@@ -84,16 +85,16 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--jester-primitive-slate-900, #0f172a)" }}>
-              მოწვევა გაგზავნილია
+            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--jester-text-primary)" }}>
+              მოთხოვნა გაგზავნილია
             </div>
-            <p style={{ margin: "0.2rem 0 0 0", fontSize: "0.85rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-              თქვენი მოთხოვნა {targetName}-ის პასუხის მოლოდინშია.
+            <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.86rem", color: "var(--jester-text-secondary)" }}>
+              {targetName}-ის დადასტურების შემდეგ შეძლებთ მიმოწერას.
             </p>
           </div>
 
           <Badge variant="warning" size="md">
-            ⏳ მოლოდინში
+            მოლოდინშია
           </Badge>
         </div>
       )}
@@ -110,11 +111,11 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--jester-primitive-slate-900, #0f172a)" }}>
-              {targetName} გიწვევთ დასაკავშირებლად
+            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--jester-text-primary)" }}>
+              {targetName}-ს შენთან დაკავშირება სურს
             </div>
-            <p style={{ margin: "0.2rem 0 0 0", fontSize: "0.85rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-              დათანხმდით მოწვევას პირდაპირი საუბრის დასაწყებად.
+            <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.86rem", color: "var(--jester-text-secondary)" }}>
+              მიიღე მოთხოვნა პირადი საუბრის გასახსნელად.
             </p>
           </div>
 
@@ -133,7 +134,7 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
               isLoading={isTransitioning}
               onClick={onAccept}
             >
-              მოწვევის მიღება
+              მოთხოვნის მიღება
             </Button>
           </div>
         </div>
@@ -151,11 +152,11 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--jester-primitive-slate-900, #0f172a)" }}>
-              თქვენ დაკავშირებული ხართ
+            <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--jester-text-primary)" }}>
+              უკვე დაკავშირებული ხართ
             </div>
-            <p style={{ margin: "0.2rem 0 0 0", fontSize: "0.85rem", color: "var(--jester-primitive-slate-500, #64748b)" }}>
-              გადადით პირდაპირ ჩატში და გაუზიარეთ თქვენი აზრი.
+            <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.86rem", color: "var(--jester-text-secondary)" }}>
+              გახსენი ჩატი და განაგრძე საუბარი პირადად.
             </p>
           </div>
 
@@ -163,10 +164,26 @@ export const RelationshipAction: React.FC<RelationshipActionProps> = ({
             variant="brand"
             size="md"
             onClick={onOpenChat}
-            icon={<span>💬</span>}
           >
             ჩატის გახსნა
           </Button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div
+          role="alert"
+          style={{
+            padding: "0.75rem 1rem",
+            borderRadius: "10px",
+            backgroundColor: "var(--jester-color-status-danger-bg)",
+            border: "1px solid var(--jester-color-status-danger-border)",
+            color: "var(--jester-color-status-danger-text)",
+            fontSize: "0.86rem",
+            fontWeight: 600,
+          }}
+        >
+          {errorMessage}
         </div>
       )}
     </Card>

@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from backend.app.auth.dependencies import get_current_user, require_adult_user, verify_adult_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.core.database import get_db
-from backend.app.interpretation.library import content_library
+from backend.app.discovery.presence import build_discovery_hook
 from backend.app.interests.models import InterestItem
 from backend.app.profiles.photos import PhotoResponse
 
@@ -96,12 +96,25 @@ def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=F
                 if interest['shared']:
                     common_map[interest['user_id']].append(interest['id'])
     items = []
+    used_lead_keys: set[str] = set()
+    used_twist_keys: set[str] = set()
+    used_texts: set[str] = set()
     for row in rows:
         uid = row['id']
         source = 'ascendant' if row['ascendant_sign'] else 'sun' if row['sun_sign'] else None
         sign = (row['ascendant_sign'] or row['sun_sign'] or '').strip().lower() or None
-        hook = content_library.resolve(interpretation_id=f'discovery.person.presence.{sign}.v1',
-            context='discovery', locale='ka', seed=str(uid)) if sign else None
+        hook = build_discovery_hook(
+            uid=str(uid),
+            sun_sign=row['sun_sign'],
+            moon_sign=row['moon_sign'],
+            ascendant_sign=row['ascendant_sign'],
+            element_primary=row['element_primary'],
+            interests=interest_map[uid],
+            common_interest_ids=common_map[uid],
+            used_lead_keys=used_lead_keys,
+            used_twist_keys=used_twist_keys,
+            used_texts=used_texts,
+        )
         state = 'none'
         if row['connection_status'] == 'accepted':
             state = 'accepted'
@@ -112,7 +125,7 @@ def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=F
             age=row.get('age'),
             photos=photo_map[uid], interests=interest_map[uid], common_interest_ids=common_map[uid],
             connection_state=state, astrology={key: row[key] for key in ('sun_sign','moon_sign','ascendant_sign','element_primary','modality_primary')},
-            hook_observation=hook.model_dump() if hook else None, presence_sign=sign, presence_sign_source=source))
+            hook_observation=hook, presence_sign=sign, presence_sign_source=source))
     return DiscoveryPage(items=items, next_cursor=rows[-1]['id'] if more else None)
 
 

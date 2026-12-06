@@ -24,6 +24,7 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
   const targetName = targetProfile?.display_name || "მომხმარებელი";
   const viewerName = viewerProfile?.display_name || "შენ";
   const confidencePercent = Math.round((dataQuality?.confidence ?? 0.85) * 100);
+  const heroHook = interpretation?.share_quote || interpretation?.hook;
 
   return (
     <div
@@ -33,9 +34,9 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
         gap: "1.25rem",
         backgroundColor: "var(--jester-surface-card)",
         border: "1px solid var(--jester-border-soft)",
-        borderRadius: "16px",
-        padding: "1.75rem 1.5rem",
-        boxShadow: "var(--jester-shadow-subtle, 0 2px 8px rgba(34, 38, 48, 0.04))",
+        borderRadius: "18px",
+        padding: "1.5rem",
+        boxShadow: "var(--jester-shadow-card-subtle)",
       }}
     >
       {/* Top Navigation Row */}
@@ -45,17 +46,27 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
-          gap: "0.5rem",
+          gap: "0.75rem",
         }}
       >
-        <Link
-          to={targetProfile ? `/people/${targetProfile.id}` : "/discover"}
-          style={{ textDecoration: "none" }}
-        >
-          <Button variant="ghost" size="sm" style={{ paddingLeft: 0, color: "var(--jester-text-secondary)" }}>
-            ← {targetName}-ის პროფილი
-          </Button>
-        </Link>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+          <Link
+            to={targetProfile ? `/people/${targetProfile.id}` : "/discover"}
+            style={{ textDecoration: "none" }}
+          >
+            <Button variant="ghost" size="sm" style={{ paddingLeft: 0, color: "var(--jester-text-secondary)" }}>
+              ← {targetName}-ის პროფილი
+            </Button>
+          </Link>
+
+          {targetProfile && (
+            <Link to={`/people/${targetProfile.id}/why`} style={{ textDecoration: "none" }}>
+              <Button variant="outline" size="sm">
+                რატომ ეს კავშირი?
+              </Button>
+            </Link>
+          )}
+        </div>
 
         {/* Secondary Compact Score Pill */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -77,17 +88,17 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
           alignItems: "center",
           gap: "1rem",
           marginTop: "0.25rem",
+          flexWrap: "wrap",
         }}
       >
-        {/* Avatars Linked Together */}
-        <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
+        <div style={{ display: "flex", alignItems: "center", position: "relative", flexShrink: 0 }}>
           <Avatar
             src={viewerProfile?.avatar_url}
             name={viewerName}
             size="lg"
             style={{
-              border: "3px solid var(--jester-primitive-white, #ffffff)",
-              boxShadow: "var(--jester-shadow-avatar-ring, 0 2px 6px rgba(0, 0, 0, 0.08))",
+              border: "3px solid var(--jester-primitive-ink-inverse)",
+              boxShadow: "var(--jester-shadow-avatar)",
               zIndex: 2,
             }}
           />
@@ -105,34 +116,33 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
             name={targetName}
             size="lg"
             style={{
-              border: "3px solid var(--jester-primitive-white, #ffffff)",
-              boxShadow: "var(--jester-shadow-avatar-ring, 0 2px 6px rgba(0, 0, 0, 0.08))",
+              border: "3px solid var(--jester-primitive-ink-inverse)",
+              boxShadow: "var(--jester-shadow-avatar)",
               zIndex: 2,
             }}
           />
         </div>
 
-        {/* Framing & Headline */}
-        <div>
+        <div style={{ minWidth: 0, flex: 1 }}>
           <div
             style={{
-              fontSize: "0.8rem",
+              fontSize: "0.78rem",
               fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
+              letterSpacing: "0.04em",
               color: "var(--jester-brand-orange-800)",
-              marginBottom: "0.2rem",
+              marginBottom: "0.25rem",
             }}
           >
-            ME + YOU • ურთიერთობის დინამიკა
+            თქვენი დინამიკა
           </div>
           <h1
             style={{
               margin: 0,
-              fontSize: "1.35rem",
+              fontSize: "clamp(1.25rem, 2.2vw, 1.55rem)",
               fontWeight: 800,
               color: "var(--jester-text-primary)",
-              lineHeight: 1.25,
+              lineHeight: 1.3,
+              overflowWrap: "anywhere",
             }}
           >
             რა ხდება შენსა და {targetName}-ს შორის?
@@ -140,21 +150,22 @@ export const RelationshipHeader: React.FC<RelationshipHeaderProps> = ({
         </div>
       </div>
 
-      {/* Primary Relational Hook if available */}
-      {interpretation?.hook && (
+      {/* Punchy Relational Hook */}
+      {heroHook && (
         <div
           style={{
-            backgroundColor: "var(--jester-accent-peach-soft)",
-            borderLeft: "3px solid var(--jester-brand-orange-500)",
-            padding: "0.75rem 1rem",
-            borderRadius: "0 8px 8px 0",
+            backgroundColor: "var(--jester-color-insight-peach-bg)",
+            border: "1px solid var(--jester-color-insight-peach-border)",
+            borderLeft: "4px solid var(--jester-color-brand-primary)",
+            padding: "0.85rem 1rem",
+            borderRadius: "12px",
             fontSize: "0.95rem",
             fontWeight: 500,
             color: "var(--jester-text-primary)",
-            lineHeight: 1.4,
+            lineHeight: 1.55,
           }}
         >
-          „{interpretation.hook}“
+          „{heroHook}“
         </div>
       )}
     </div>

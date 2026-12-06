@@ -859,22 +859,24 @@ class InterpretationEngine:
         primary = self.get_primary_relationship_interpretation(
             score=score,
             signals=signals,
-            context="deep_analysis",
+            context="relationship",
             locale=locale,
             tone=tone,
             seed=seed,
         )
         blocks: list[DeepAnalysisBlock] = []
+        seen_ids: set[str] = set()
 
         for sig in signals:
             resolved = self.resolve_signal(
                 signal=sig,
-                context="deep_analysis",
+                context="relationship",
                 locale=locale,
                 tone=tone,
                 seed=seed,
             )
-            if resolved:
+            if resolved and resolved.id not in seen_ids:
+                seen_ids.add(resolved.id)
                 contract = self.get_contract(resolved.id)
                 dim = contract.signal.category if contract else (sig.get("category") or "connection")
                 blocks.append(

@@ -3,19 +3,25 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { API } from "../../core/api/endpoints";
 import { useAuth } from "../../core/auth/useAuth";
-import { ProfileResponse, ProfileUpdate, SafeDerivedAstrologyResponse, NatalResolveResponseItem } from "../../core/api/types";
-import { Card, Button, Input, Badge, Skeleton, LoadingState, ErrorState, CitySelector } from "../../shared/ui";
-
+import {
+  ProfileResponse,
+  ProfileUpdate,
+  SafeDerivedAstrologyResponse,
+  NatalResolveResponseItem,
+} from "../../core/api/types";
+import { Button, Input, Badge, Skeleton, LoadingState, ErrorState, CitySelector } from "../../shared/ui";
+import { formatElementKa, formatModalityKa, formatZodiacSign } from "../../shared/utils/profileFormatting";
 import { SocialIdentity } from "../people/SocialIdentity";
 import { AccountSafetyCard } from "../support/AccountSafetyCard";
+import "./me.css";
 
 export const MePage: React.FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const [activeTab, setActiveTab] = useState<"insights" | "settings">("insights");
+  const [recalcNotice, setRecalcNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
-  // 1. Fetch User Profile
   const {
     data: profile,
     isLoading: loadingProfile,
@@ -25,7 +31,6 @@ export const MePage: React.FC = () => {
     queryFn: API.profiles.getMyProfile,
   });
 
-  // 2. Fetch User Safe Astrology Placements
   const {
     data: astro,
     isLoading: loadingAstro,
@@ -35,7 +40,6 @@ export const MePage: React.FC = () => {
     queryFn: API.astrology.getMySafeAstro,
   });
 
-  // 3. Resolve Personal JESTER Narrative Observations (Human Interpretation First)
   const {
     data: natalObservations,
     isLoading: loadingNarrative,
@@ -68,7 +72,6 @@ export const MePage: React.FC = () => {
     enabled: !!astro?.sun_sign,
   });
 
-  // Profile Form State
   const [displayName, setDisplayName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -79,7 +82,6 @@ export const MePage: React.FC = () => {
   const [isDiscoverable, setIsDiscoverable] = useState<boolean>(true);
   const [formInitialized, setFormInitialized] = useState<boolean>(false);
 
-  // Sync profile data into local form state once loaded
   if (profile && !formInitialized) {
     setDisplayName(profile.display_name || "");
     setFirstName(profile.first_name || "");
@@ -92,7 +94,6 @@ export const MePage: React.FC = () => {
     setFormInitialized(true);
   }
 
-  // Mutations
   const updateMutation = useMutation({
     mutationFn: (updateData: ProfileUpdate) => API.profiles.updateMyProfile(updateData),
     onSuccess: (updated) => {
@@ -104,7 +105,16 @@ export const MePage: React.FC = () => {
     mutationFn: API.astrology.recalculate,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["astrology", "me"] });
-      alert("ასტროლოგიური რუკა და დაკვირვებები წარმატებით გადაითვალა!");
+      setRecalcNotice({
+        kind: "success",
+        text: "შენი პორტრეტი და მონაცემები წარმატებით გადაითვალა.",
+      });
+    },
+    onError: (err: Error) => {
+      setRecalcNotice({
+        kind: "error",
+        text: err.message || "გადათვლა ვერ მოხერხდა. სცადე ხელახლა.",
+      });
     },
   });
 
@@ -122,68 +132,56 @@ export const MePage: React.FC = () => {
     });
   };
 
-  const getDimensionIcon = (dim: string) => {
-    switch (dim) {
-      case "self.identity":
-        return "☀️";
-      case "self.emotional":
-        return "🌙";
-      case "self.persona":
-        return "🌅";
-      case "self.cognition":
-        return "🧠";
-      case "self.relation":
-        return "💖";
-      case "self.action":
-        return "⚔️";
-      case "self.element":
-        return "🔥";
-      case "self.modality":
-        return "⚡";
-      case "self.synthesis":
-        return "✨";
-      case "self.verdict":
-        return "👑";
-      default:
-        return "💡";
-    }
-  };
-
   const getSupportingSignalBadge = (dim: string) => {
     if (!astro) return null;
     switch (dim) {
-      case "self.identity":
-        return <Badge variant="astrology" size="sm">მზის ნიშანი: {astro.sun_sign}</Badge>;
-      case "self.emotional":
-        return <Badge variant="default" size="sm">მთვარის ნიშანი: {astro.moon_sign}</Badge>;
-      case "self.persona":
-        return astro.ascendant_sign ? (
-          <Badge variant="brand" size="sm">ასცენდენტი: {astro.ascendant_sign}</Badge>
+      case "self.identity": {
+        const signKa = formatZodiacSign(astro.sun_sign);
+        return signKa ? <Badge variant="astrology" size="sm">მზე · {signKa}</Badge> : null;
+      }
+      case "self.emotional": {
+        const signKa = formatZodiacSign(astro.moon_sign);
+        return signKa ? <Badge variant="default" size="sm">მთვარე · {signKa}</Badge> : null;
+      }
+      case "self.persona": {
+        const signKa = formatZodiacSign(astro.ascendant_sign);
+        return signKa ? (
+          <Badge variant="brand" size="sm">ასცენდენტი · {signKa}</Badge>
         ) : (
-          <Badge variant="outline" size="sm">ასცენდენტი: უცნობი დრო</Badge>
+          <Badge variant="outline" size="sm">დაბადების დრო უცნობია</Badge>
         );
-      case "self.cognition":
-        return <Badge variant="default" size="sm">მერკურის ნიშანი: {astro.mercury_sign}</Badge>;
-      case "self.relation":
-        return <Badge variant="default" size="sm">ვენერას ნიშანი: {astro.venus_sign}</Badge>;
-      case "self.action":
-        return <Badge variant="default" size="sm">მარსის ნიშანი: {astro.mars_sign}</Badge>;
-      case "self.element":
-        return <Badge variant="default" size="sm">სტიქია: {astro.element_primary}</Badge>;
-      case "self.modality":
-        return <Badge variant="default" size="sm">მოდალობა: {astro.modality_primary}</Badge>;
+      }
+      case "self.cognition": {
+        const signKa = formatZodiacSign(astro.mercury_sign);
+        return signKa ? <Badge variant="default" size="sm">მერკური · {signKa}</Badge> : null;
+      }
+      case "self.relation": {
+        const signKa = formatZodiacSign(astro.venus_sign);
+        return signKa ? <Badge variant="default" size="sm">ვენერა · {signKa}</Badge> : null;
+      }
+      case "self.action": {
+        const signKa = formatZodiacSign(astro.mars_sign);
+        return signKa ? <Badge variant="default" size="sm">მარსი · {signKa}</Badge> : null;
+      }
+      case "self.element": {
+        const elKa = formatElementKa(astro.element_primary);
+        return elKa ? <Badge variant="astrology" size="sm">{elKa}</Badge> : null;
+      }
+      case "self.modality": {
+        const modKa = formatModalityKa(astro.modality_primary);
+        return modKa ? <Badge variant="default" size="sm">{modKa}</Badge> : null;
+      }
       case "self.synthesis":
-        return <Badge variant="astrology" size="sm">მზე-მთვარის სინთეზი</Badge>;
+        return <Badge variant="astrology" size="sm">შინაგანი კონტრასტი</Badge>;
       case "self.verdict":
-        return <Badge variant="brand" size="sm">ცხოვრების ვერდიქტი</Badge>;
+        return <Badge variant="brand" size="sm">მთავარი ვერდიქტი</Badge>;
       default:
         return null;
     }
   };
 
-
   if (loadingProfile && !profile) {
-    return <LoadingState message="პროფილის მონაცემების ჩატვირთვა..." />;
+    return <LoadingState message="პროფილის ჩატვირთვა..." />;
   }
 
   if (errorProfile) {
@@ -195,77 +193,78 @@ export const MePage: React.FC = () => {
     );
   }
 
-  return (
-    <div className="social-page">
-      {profile && <SocialIdentity profile={profile} editable actions={<>
-        <Button variant="outline" onClick={() => { setActiveTab("settings"); setTimeout(() => document.getElementById("profile-settings")?.scrollIntoView({ behavior: "smooth" }), 0); }}>პროფილის რედაქტირება</Button>
-        <Button variant="ghost" onClick={async () => { await signOut(); navigate("/auth/login"); }}>გასვლა</Button>
-      </>} />}
+  const elementKa = formatElementKa(astro?.element_primary);
+  const modalityKa = formatModalityKa(astro?.modality_primary);
 
-      {/* 2. Mode Selector: Personal Insights (ME) vs Profile Settings */}
-      <div className="social-tabs">
+  return (
+    <div className="me-page">
+      {profile && (
+        <SocialIdentity
+          profile={profile}
+          editable
+          actions={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setActiveTab("settings");
+                  setTimeout(
+                    () => document.getElementById("profile-settings")?.scrollIntoView({ behavior: "smooth" }),
+                    0
+                  );
+                }}
+              >
+                პროფილის რედაქტირება
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  await signOut();
+                  navigate("/auth/login");
+                }}
+              >
+                გასვლა
+              </Button>
+            </>
+          }
+        />
+      )}
+
+      <div className="me-tabs" role="tablist" aria-label="პროფილის განყოფილებები">
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "insights"}
+          className={`me-tab-btn${activeTab === "insights" ? " is-active" : ""}`}
           onClick={() => setActiveTab("insights")}
-          style={{
-            padding: "0.75rem 0.5rem",
-            background: "none",
-            border: "none",
-            borderBottom: activeTab === "insights" ? "3px solid var(--jester-brand-orange-500)" : "3px solid transparent",
-            color: activeTab === "insights" ? "var(--jester-brand-orange-800)" : "var(--jester-text-secondary)",
-            fontWeight: activeTab === "insights" ? 800 : 600,
-            cursor: "pointer",
-            fontSize: "1rem",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            marginBottom: "-2px",
-            transition: "all 0.15s ease",
-          }}
         >
-          <span>💡</span>
-          <span>JESTER დაკვირვებები</span>
+          ჩემი პორტრეტი
         </button>
 
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "settings"}
+          className={`me-tab-btn${activeTab === "settings" ? " is-active" : ""}`}
           onClick={() => setActiveTab("settings")}
-          style={{
-            padding: "0.75rem 0.5rem",
-            background: "none",
-            border: "none",
-            borderBottom: activeTab === "settings" ? "3px solid var(--jester-brand-orange-500)" : "3px solid transparent",
-            color: activeTab === "settings" ? "var(--jester-brand-orange-800)" : "var(--jester-text-secondary)",
-            fontWeight: activeTab === "settings" ? 800 : 600,
-            cursor: "pointer",
-            fontSize: "1rem",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            marginBottom: "-2px",
-            transition: "all 0.15s ease",
-          }}
         >
-          <span>⚙️</span>
-          <span>პროფილის მართვა & პარამეტრები</span>
+          პარამეტრები
         </button>
       </div>
 
-      {/* 3. TAB 1: Human-First Personal JESTER Narrative Observations */}
       {activeTab === "insights" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--jester-color-account-heading, #0f172a)" }}>
-              ვინ ვარ მე — დეტერმინისტული დაკვირვებები
-            </h2>
-            <p style={{ margin: "0.25rem 0 0 0", color: "var(--jester-color-account-muted, #64748b)", fontSize: "0.9rem" }}>
-              JESTER-ის ინტერპრეტაციები თქვენი ხასიათის, ემოციებისა და სოციალური როლის შესახებ:
-            </p>
+        <section className="me-section" role="tabpanel" aria-label="ჩემი პორტრეტი">
+          <div className="me-section-head">
+            <h2>შენი პორტრეტი</h2>
+            <p>როგორ გხედავს JESTER — ფილტრისა და თავაზიანი ნიღბების გარეშე.</p>
           </div>
 
           {loadingAstro || loadingNarrative ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <Skeleton height="140px" borderRadius="12px" />
-              <Skeleton height="140px" borderRadius="12px" />
-              <Skeleton height="140px" borderRadius="12px" />
+            <div className="me-insights-grid">
+              <Skeleton height="140px" borderRadius="18px" />
+              <Skeleton height="140px" borderRadius="18px" />
+              <Skeleton height="140px" borderRadius="18px" />
+              <Skeleton height="140px" borderRadius="18px" />
             </div>
           ) : errorAstro || errorNarrative ? (
             <ErrorState
@@ -276,133 +275,121 @@ export const MePage: React.FC = () => {
               }}
             />
           ) : !astro ? (
-            <Card padded style={{ textAlign: "center", padding: "2.5rem 1rem" }}>
-              <div style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>🧭</div>
-              <h3 style={{ margin: "0 0 0.5rem 0", color: "var(--jester-color-account-label, #1e293b)" }}>დაბადების მონაცემები არ არის შეყვანილი</h3>
-              <p style={{ color: "var(--jester-color-account-muted, #64748b)", fontSize: "0.9rem", maxWidth: "420px", margin: "0 auto 1.5rem auto" }}>
-                თქვენი პერსონალური დაკვირვებებისა და სინასტრიული რუკის გამოსათვლელად შეიყვანეთ დაბადების თარიღი და ადგილი.
+            <div className="me-empty-natal">
+              <h3>დაბადების მონაცემები ჯერ არ შეგიყვანია</h3>
+              <p>
+                პერსონალური პორტრეტისა და სხვა ადამიანებთან შედარებისთვის დაამატე დაბადების თარიღი და ადგილი.
               </p>
               <Link to="/onboarding/birth-data" style={{ textDecoration: "none" }}>
                 <Button variant="brand" size="md">
-                  🚀 მონაცემების შეყვანა
+                  მონაცემების შეყვანა
                 </Button>
               </Link>
-            </Card>
+            </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              {(natalObservations || []).map((obs) => {
-                const icon = getDimensionIcon(obs.dimension);
-                const badge = getSupportingSignalBadge(obs.dimension);
-
-                return (
-                  <Card
-                    key={obs.dimension}
-                    padded
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.85rem",
-                    }}
-                  >
-                    {/* Top: Title & Supporting Astrological Signal Badge */}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                        <span style={{ fontSize: "1.25rem" }}>{icon}</span>
-                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--jester-color-account-heading, #0f172a)" }}>
-                          {obs.title}
-                        </h3>
-                      </div>
-
-                      {/* Supporting Astrology Signal Chip (Below hierarchy, supporting the narrative) */}
-                      {badge}
+            <>
+              {(elementKa || modalityKa) && (
+                <div className="me-macro-grid">
+                  {elementKa && (
+                    <div className="me-macro-card">
+                      <span className="me-macro-label">დომინანტური სტიქია</span>
+                      <div className="me-macro-value">{elementKa}</div>
+                      <p className="me-macro-desc">
+                        შენი ბუნებრივი ენერგიის წყარო და ინსტინქტური რეაქციების ფონი.
+                      </p>
                     </div>
+                  )}
+                  {modalityKa && (
+                    <div className="me-macro-card">
+                      <span className="me-macro-label">ცხოვრების ტემპი</span>
+                      <div className="me-macro-value">{modalityKa}</div>
+                      <p className="me-macro-desc">
+                        როგორ იწყებ საქმეებს, ინარჩუნებ კურსს ან იცვლი მიმართულებას.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
 
-                    {/* Primary: Human Narrative Interpretation in JESTER Voice */}
-                    <p style={{ margin: 0, color: "var(--jester-color-account-text, #334155)", fontSize: "0.95rem", lineHeight: 1.65 }}>
-                      {obs.interpretation?.text}
-                    </p>
-                  </Card>
-                );
-              })}
+              <div className="me-insights-grid">
+                {(natalObservations || []).map((obs) => {
+                  const badge = getSupportingSignalBadge(obs.dimension);
+                  const isFeatured = obs.dimension === "self.verdict" || obs.dimension === "self.synthesis";
 
-              {/* Elemental & Modality Dynamics Breakdown */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "1rem", marginTop: "0.5rem" }}>
-                <Card padded>
-                  <div style={{ fontSize: "0.8rem", color: "var(--jester-color-account-muted, #64748b)", textTransform: "uppercase", fontWeight: 700 }}>
-                    დომინანტური სტიქია
-                  </div>
-                  <div style={{ fontSize: "1.3rem", fontWeight: 800, marginTop: "0.3rem", color: "var(--jester-color-account-heading, #0f172a)" }}>
-                    🔥 {astro.element_primary}
-                  </div>
-                  <div style={{ fontSize: "0.825rem", color: "var(--jester-color-account-muted, #64748b)", marginTop: "0.2rem" }}>
-                    განსაზღვრავს თქვენი ენერგიის ძირითად ბუნებასა და რეაქციებს.
-                  </div>
-                </Card>
-
-                <Card padded>
-                  <div style={{ fontSize: "0.8rem", color: "var(--jester-color-account-muted, #64748b)", textTransform: "uppercase", fontWeight: 700 }}>
-                    მოდალობა
-                  </div>
-                  <div style={{ fontSize: "1.3rem", fontWeight: 800, marginTop: "0.3rem", color: "var(--jester-color-account-heading, #0f172a)" }}>
-                    ⚡ {astro.modality_primary}
-                  </div>
-                  <div style={{ fontSize: "0.825rem", color: "var(--jester-color-account-muted, #64748b)", marginTop: "0.2rem" }}>
-                    ცხოვრებისეული გადაწყვეტილებების დინამიკა და ცვლილებებთან ადაპტაცია.
-                  </div>
-                </Card>
+                  return (
+                    <article
+                      key={obs.dimension}
+                      className={`me-insight-card${isFeatured ? " is-featured" : ""}`}
+                    >
+                      <div className="me-insight-card-head">
+                        <h3>{obs.title}</h3>
+                        {badge}
+                      </div>
+                      <p className="me-insight-card-text">{obs.interpretation?.text}</p>
+                    </article>
+                  );
+                })}
               </div>
 
-              {/* Recalculate Natal Placements Action */}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
-                <span style={{ fontSize: "0.8rem", color: "var(--jester-color-account-subtle, #94a3b8)" }}>
-                  ბოლოს გადათვლილი: {new Date(astro.updated_at).toLocaleDateString("ka-GE")}
+              {recalcNotice && (
+                <div
+                  role={recalcNotice.kind === "error" ? "alert" : "status"}
+                  className={`me-inline-notice ${
+                    recalcNotice.kind === "error" ? "is-error" : "is-success"
+                  }`}
+                >
+                  {recalcNotice.text}
+                </div>
+              )}
+
+              <div className="me-footer-bar">
+                <span className="me-footer-meta">
+                  ბოლოს განახლდა: {new Date(astro.updated_at).toLocaleDateString("ka-GE")}
                 </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                <div className="me-footer-actions">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => navigate("/onboarding/birth-data")}
                   >
-                    ✏️ დაბადების მონაცემები
+                    დაბადების მონაცემების შეცვლა
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     isLoading={recalcMutation.isPending}
-                    onClick={() => recalcMutation.mutate()}
+                    onClick={() => {
+                      setRecalcNotice(null);
+                      recalcMutation.mutate();
+                    }}
                   >
-                    🔄 რუკის გადათვლა
+                    ხელახლა გადათვლა
                   </Button>
                 </div>
               </div>
-            </div>
+            </>
           )}
-        </div>
+        </section>
       )}
 
-      {/* 4. TAB 2: Profile & Account Settings */}
       {activeTab === "settings" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800, color: "var(--jester-color-account-heading, #0f172a)" }}>
-              პროფილის ინფორმაციის რედაქტირება
-            </h2>
-            <p style={{ margin: "0.25rem 0 0 0", color: "var(--jester-color-account-muted, #64748b)", fontSize: "0.9rem" }}>
-              ეს მონაცემები ჩანს თქვენს საჯარო პროფილზე და აღმოჩენის გვერდზე.
-            </p>
+        <section className="me-section" role="tabpanel" aria-label="პარამეტრები">
+          <div className="me-section-head">
+            <h2>პროფილის პარამეტრები</h2>
+            <p>ეს ინფორმაცია ჩანს შენს საჯარო პროფილზე და აღმოჩენის გვერდზე.</p>
           </div>
 
-          <Card padded>
-            <form id="profile-settings" onSubmit={handleSaveProfile} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "1rem" }}>
+          <div className="me-settings-card">
+            <form id="profile-settings" className="me-settings-form" onSubmit={handleSaveProfile}>
+              <div className="me-form-row">
                 <Input
-                  label="სახელი / First Name"
+                  label="სახელი"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="მაგ. ნიკა"
                 />
                 <Input
-                  label="გვარი / Last Name"
+                  label="გვარი"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="მაგ. იორდანიშვილი"
@@ -410,120 +397,97 @@ export const MePage: React.FC = () => {
               </div>
 
               <Input
-                label="მეტსახელი / Display Name"
+                label="საჯარო სახელი"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="თქვენი სახელი"
+                placeholder="როგორ გამოჩნდე სხვებისთვის"
                 required
               />
 
-              <div>
-                <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--jester-color-account-label, #1e293b)", marginBottom: "0.35rem", display: "block" }}>
-                  ბიო / Bio (მოკლე აღწერა)
+              <div className="me-field-group">
+                <label htmlFor="me-bio-input" className="me-field-label">
+                  შენ შესახებ
                 </label>
                 <textarea
+                  id="me-bio-input"
+                  className="me-textarea"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   rows={3}
-                  style={{
-                    width: "100%",
-                    padding: "0.65rem",
-                    border: "1px solid var(--jester-color-account-border-input, #cbd5e1)",
-                    borderRadius: "8px",
-                    fontFamily: "inherit",
-                    fontSize: "0.95rem",
-                    boxSizing: "border-box",
-                  }}
-                  placeholder="რას საქმიანობთ, რა გაინტერესებთ..."
+                  placeholder="მოკლედ — რას საქმიანობ, რა გიზიდავს ან რაზე გიყვარს საუბარი…"
                 />
               </div>
 
-              <div>
-                <CitySelector
-                  value={cityId}
-                  initialDisplayLabel={city}
-                  onChange={(selected) => {
-                    setCityId(selected.city_id);
-                    setCity(`${selected.display_name}, ${selected.country_name}`);
-                  }}
-                  onClear={() => {
-                    setCityId(null);
-                    setCity("");
-                  }}
-                  label="ქალაქი / City"
-                  placeholder="მაგ. თბილისი, ბათუმი, London..."
-                />
-                <Input
-                  label="საქმიანობა / Occupation"
-                  value={occupation}
-                  onChange={(e) => setOccupation(e.target.value)}
-                  placeholder="მაგ. Product Designer"
-                />
-              </div>
-
-              {/* Discoverability Toggle */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  padding: "0.85rem 1rem",
-                  backgroundColor: "var(--jester-color-account-card-bg, #f8fafc)",
-                  border: "1px solid var(--jester-color-account-border, #e2e8f0)",
-                  borderRadius: "8px",
-                  margin: "0.25rem 0",
+              <CitySelector
+                value={cityId}
+                initialDisplayLabel={city}
+                onChange={(selected) => {
+                  setCityId(selected.city_id);
+                  setCity(`${selected.display_name}, ${selected.country_name}`);
                 }}
-              >
+                onClear={() => {
+                  setCityId(null);
+                  setCity("");
+                }}
+                label="ქალაქი"
+                placeholder="მაგ. თბილისი, ბათუმი, London…"
+              />
+
+              <Input
+                label="საქმიანობა"
+                value={occupation}
+                onChange={(e) => setOccupation(e.target.value)}
+                placeholder="მაგ. Product Designer"
+              />
+
+              <label className="me-discoverable-box" htmlFor="discoverable-checkbox">
                 <input
                   type="checkbox"
                   id="discoverable-checkbox"
                   checked={isDiscoverable}
                   onChange={(e) => setIsDiscoverable(e.target.checked)}
-                  style={{ width: "20px", height: "20px", cursor: "pointer", accentColor: "var(--jester-brand-orange-500)" }}
                 />
-                <div>
-                  <label htmlFor="discoverable-checkbox" style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--jester-text-primary)", cursor: "pointer" }}>
-                    პროფილი ჩანდეს აღმოჩენის სიაში (Discoverable)
-                  </label>
-                  <div style={{ fontSize: "0.8rem", color: "var(--jester-text-secondary)", marginTop: "0.15rem" }}>
-                    თუ გამორთავთ, სხვა მომხმარებლებისთვის თქვენი პროფილი, ახალი ფოტოები და ინტერესები დაიმალება. უკვე შენახული ასლების გაუქმება შეუძლებელია.
-                  </div>
-                </div>
-              </div>
+                <span>
+                  <span className="me-discoverable-title">პროფილი ჩანდეს აღმოჩენაში</span>
+                  <span className="me-discoverable-desc">
+                    თუ გამორთავ, სხვა მომხმარებლებისთვის შენი პროფილი, ფოტოები და ინტერესები დაიმალება. უკვე გაგზავნილ ჩატებს ან შენახულ კავშირებს ეს არ წაშლის.
+                  </span>
+                </span>
+              </label>
 
               <div>
                 <Button variant="brand" size="md" isLoading={updateMutation.isPending} type="submit">
-                  💾 შენახვა / Save Changes
+                  ცვლილებების შენახვა
                 </Button>
               </div>
-              {updateMutation.isError && <p role="alert">{updateMutation.error.message}</p>}
-              {updateMutation.isSuccess && <p role="status">პროფილი შენახულია.</p>}
+
+              {updateMutation.isError && (
+                <div role="alert" className="me-inline-notice is-error">
+                  {updateMutation.error.message}
+                </div>
+              )}
+              {updateMutation.isSuccess && (
+                <div role="status" className="me-inline-notice is-success">
+                  ცვლილებები შენახულია.
+                </div>
+              )}
             </form>
-          </Card>
+          </div>
 
-          {/* Account Security & Birth Parameters Card */}
-          <Card padded style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+          <div className="me-birth-card">
             <div>
-              <h3 style={{ margin: "0 0 0.25rem 0", fontSize: "1.05rem", color: "var(--jester-color-account-heading, #0f172a)" }}>
-                დაბადების პარამეტრები & ანგარიში
-              </h3>
-              <p style={{ margin: 0, color: "var(--jester-color-account-muted, #64748b)", fontSize: "0.85rem" }}>
-                თქვენი დაბადების დრო, თარიღი და ადგილი დაცულია და არასდროს ჩანს საჯაროდ.
-              </p>
+              <h3>დაბადების მონაცემები</h3>
+              <p>დაბადების თარიღი, დრო და ადგილი დაცულია და საჯაროდ არასდროს ჩანს.</p>
             </div>
+            <Link to="/onboarding/birth-data" style={{ textDecoration: "none" }}>
+              <Button variant="secondary" size="sm">
+                მონაცემების შეცვლა
+              </Button>
+            </Link>
+          </div>
 
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <Link to="/onboarding/birth-data" style={{ textDecoration: "none" }}>
-                <Button variant="secondary" size="sm">
-                  ✏️ დაბადების მონაცემების შეცვლა
-                </Button>
-              </Link>
-            </div>
-          </Card>
-
-          {/* Moderation, Support & Non-Destructive Account Deletion Request Card */}
           <AccountSafetyCard />
-        </div>
+        </section>
       )}
     </div>
   );
