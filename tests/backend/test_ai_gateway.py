@@ -53,13 +53,42 @@ async def test_ai_chat_derives_user_id_from_jwt_and_strips_private_birth_data(db
             """
             INSERT INTO public.astro_safe_profile (
                 user_id, source_birth_data_version, engine_version,
-                sun_sign, moon_sign, element_primary, modality_primary
+                sun_sign, moon_sign, ascendant_sign, element_primary, modality_primary
             )
-            VALUES (%s, 1, '1.0.0', 'Taurus', 'Leo', 'Earth', 'Fixed')
+            VALUES (%s, 1, '1.0.0', 'Taurus', 'Leo', 'Scorpio', 'Earth', 'Fixed')
             ON CONFLICT (user_id) DO UPDATE SET sun_sign = EXCLUDED.sun_sign;
             """,
             (user_id,),
         )
+        cur.execute(
+            """
+            INSERT INTO public.astro_private (
+                user_id, source_birth_data_version, engine_version,
+                sun_longitude, moon_longitude, mercury_longitude, venus_longitude,
+                mars_longitude, jupiter_longitude, saturn_longitude,
+                uranus_longitude, neptune_longitude, pluto_longitude,
+                ascendant_longitude, houses, retrogrades
+            )
+            VALUES (
+                %s, 1, '1.0.0',
+                54.123, 134.567, 65.5, 15.25, 345.0, 192.4, 310.8, 285.1, 292.7, 236.4,
+                220.99, '{"1": 220.99}'::jsonb, '{"mercury": true}'::jsonb
+            )
+            ON CONFLICT (user_id) DO UPDATE SET mercury_longitude = EXCLUDED.mercury_longitude;
+            """,
+            (user_id,),
+        )
+        cur.execute("SELECT id, name FROM public.interests WHERE status = 'active' LIMIT 2;")
+        sample_interests = cur.fetchall()
+        for idx_row in sample_interests:
+            cur.execute(
+                """
+                INSERT INTO public.user_interests (user_id, interest_id)
+                VALUES (%s, %s)
+                ON CONFLICT DO NOTHING;
+                """,
+                (user_id, idx_row["id"]),
+            )
 
     captured_calls = []
 
@@ -110,10 +139,30 @@ async def test_ai_chat_derives_user_id_from_jwt_and_strips_private_birth_data(db
     assert ctx["zodiac"] == "Taurus"
     assert ctx["name"] == "Nino Beridze"
     assert ctx["custom_attributes"]["moon_sign"] == "Leo"
+    assert ctx["custom_attributes"]["ascendant_sign"] == "Scorpio"
+    assert ctx["custom_attributes"]["modality_primary"] == "Fixed"
+    assert ctx["custom_attributes"]["planets"]["mercury"] == "Gemini"
+    assert ctx["custom_attributes"]["planets"]["venus"] == "Aries"
+    assert ctx["custom_attributes"]["planets"]["mars"] == "Pisces"
+    assert isinstance(ctx["custom_attributes"].get("interests"), list)
+    assert len(ctx["custom_attributes"]["interests"]) == len(sample_interests)
     assert ctx["custom_attributes"]["daily_energy_context"]["label"] == "მშვიდი სიცხადე"
 
     serialized = str(sent)
-    for forbidden in ("1994-05-15", "14:30", "41.7151", "44.8271", email, "astro_private"):
+    for forbidden in (
+        "1994-05-15",
+        "14:30",
+        "41.7151",
+        "44.8271",
+        "54.123",
+        "134.567",
+        "65.5",
+        "220.99",
+        "houses",
+        "retrogrades",
+        email,
+        "astro_private",
+    ):
         assert forbidden not in serialized
 
 

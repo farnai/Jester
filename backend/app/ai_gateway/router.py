@@ -4,6 +4,7 @@ import httpx
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
+from backend.app.astrology.calculator import longitude_to_sign
 from backend.app.auth.dependencies import get_current_user
 from backend.app.auth.models import AuthenticatedUser
 from backend.app.config import get_settings
@@ -27,6 +28,18 @@ FORBIDDEN_CONTEXT_KEYS = frozenset({
     "place_label",
     "astro_private",
     "houses",
+    "retrogrades",
+    "sun_longitude",
+    "moon_longitude",
+    "mercury_longitude",
+    "venus_longitude",
+    "mars_longitude",
+    "jupiter_longitude",
+    "saturn_longitude",
+    "uranus_longitude",
+    "neptune_longitude",
+    "pluto_longitude",
+    "ascendant_longitude",
     "email",
     "phone",
     "messages",
@@ -59,20 +72,36 @@ def build_safe_ai_user_context(
     daily_context: DailyEnergyContextInput | None = None,
 ) -> dict[str, Any]:
     """
-    Assemble strictly safe user context for JesterAI.
-    Never queries public.birth_data or public.astro_private.
+    Assemble strictly safe, symbolic user context for JesterAI.
+    Never exposes birth_data, coordinates, degrees, houses, or raw astro_private fields;
+    planetary longitudes are reduced server-side to categorical zodiac sign names only.
     """
     display_name: str | None = None
+    occupation: str | None = None
     sun_sign: str | None = None
     moon_sign: str | None = None
+    ascendant_sign: str | None = None
     element_primary: str | None = None
+    modality_primary: str | None = None
+    planets: dict[str, str] = {}
+    interests: list[str] = []
 
     with conn.cursor() as cur:
         cur.execute(
             """
-            SELECT p.display_name, p.first_name, a.sun_sign, a.moon_sign, a.element_primary
+            SELECT
+                p.display_name, p.first_name, p.occupation,
+                a.sun_sign, a.moon_sign, a.ascendant_sign,
+                a.element_primary, a.modality_primary,
+                ap.sun_longitude, ap.moon_longitude, ap.mercury_longitude,
+                ap.venus_longitude, ap.mars_longitude, ap.jupiter_longitude,
+                ap.saturn_longitude, ap.uranus_longitude, ap.neptune_longitude,
+                ap.pluto_longitude
             FROM public.profiles p
             LEFT JOIN public.astro_safe_profile a ON a.user_id = p.id
+            LEFT JOIN public.astro_private ap
+                ON ap.user_id = p.id
+                AND (a.user_id IS NULL OR ap.source_birth_data_version = a.source_birth_data_version)
             WHERE p.id = %s;
             """,
             (str(user_id),),
@@ -80,15 +109,57 @@ def build_safe_ai_user_context(
         row = cur.fetchone()
         if row:
             display_name = row.get("first_name") or row.get("display_name")
-            sun_sign = row.get("sun_sign")
-            moon_sign = row.get("moon_sign")
+            occ_raw = row.get("occupation")
+            occupation = str(occ_raw).strip()[:80] if occ_raw and str(occ_raw).strip() else None
+            sun_sign = row.get("sun_sign") or longitude_to_sign(row.get("sun_longitude"))
+            moon_sign = row.get("moon_sign") or longitude_to_sign(row.get("moon_longitude"))
+            ascendant_sign = row.get("ascendant_sign")
             element_primary = row.get("element_primary")
+            modality_primary = row.get("modality_primary")
+
+            if sun_sign:
+                planets["sun"] = str(sun_sign)
+            if moon_sign:
+                planets["moon"] = str(moon_sign)
+            if ascendant_sign:
+                planets["ascendant"] = str(ascendant_sign)
+
+            for body in ("mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"):
+                sign_name = longitude_to_sign(row.get(f"{body}_longitude"))
+                if sign_name:
+                    planets[body] = sign_name
+
+        cur.execute(
+            """
+            SELECT i.name
+            FROM public.user_interests ui
+            JOIN public.interests i ON i.id = ui.interest_id
+            WHERE ui.user_id = %s AND i.status = 'active'
+            ORDER BY i.sort_order, i.id
+            LIMIT 12;
+            """,
+            (str(user_id),),
+        )
+        for int_row in cur.fetchall():
+            name = (int_row.get("name") or "").strip()
+            if name:
+                interests.append(name[:60])
 
     custom_attributes: dict[str, Any] = {}
     if moon_sign:
         custom_attributes["moon_sign"] = str(moon_sign)
+    if ascendant_sign:
+        custom_attributes["ascendant_sign"] = str(ascendant_sign)
     if element_primary:
         custom_attributes["element_primary"] = str(element_primary)
+    if modality_primary:
+        custom_attributes["modality_primary"] = str(modality_primary)
+    if planets:
+        custom_attributes["planets"] = planets
+    if occupation:
+        custom_attributes["occupation"] = occupation
+    if interests:
+        custom_attributes["interests"] = interests
     if daily_context:
         safe_daily: dict[str, Any] = {}
         if daily_context.date:
