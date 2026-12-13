@@ -14,6 +14,11 @@
 .inbox-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
 .inbox-row { min-width: 0; display: flex; align-items: center; gap: 16px; padding: 20px 12px; border-bottom: 1px solid var(--jester-border-soft); border-radius: 12px; }
 .inbox-row:hover { background: var(--jester-surface-alt); }
+.inbox-row.is-pinned-jester { background: var(--jester-home-surface-soft); border: 1px solid var(--jester-home-gold-hairline); padding: 18px 14px; margin-bottom: 6px; }
+.inbox-row.is-pinned-jester:hover { border-color: var(--jester-home-vermilion); }
+.messaging-avatar.is-jester-avatar { background: var(--jester-home-surface-soft); border: 1px solid var(--jester-home-gold-hairline-soft); }
+.inbox-title-row { display: flex; align-items: center; gap: 8px; }
+.inbox-ai-badge { padding: 2px 8px; border-radius: 999px; background: var(--jester-home-terracotta-bg); color: var(--jester-home-vermilion); border: 1px solid var(--jester-home-terracotta-border); font-size: 0.7rem; font-weight: 800; }
 .inbox-copy { flex: 1; min-width: 0; color: var(--jester-text-primary); }
 .inbox-copy strong { overflow-wrap: anywhere; }
 .inbox-copy p { margin: 8px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--jester-text-secondary); font-size: .85rem; }

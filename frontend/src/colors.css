@@ -738,4 +738,6 @@
   --jester-home-shadow-sm: 0 4px 16px rgba(24, 26, 32, 0.04);
   --jester-home-shadow-md: 0 14px 36px rgba(24, 26, 32, 0.08);
   --jester-home-shadow-lg: 0 24px 60px rgba(24, 26, 32, 0.22);
+  --jester-ai-panel-shadow: 0 12px 30px rgba(34, 38, 48, 0.06);
+  --jester-ai-dock-shadow: 0 22px 54px rgba(24, 26, 32, 0.16);
 }

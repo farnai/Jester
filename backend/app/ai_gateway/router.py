@@ -2,7 +2,7 @@ from typing import Any
 import uuid
 import httpx
 from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from backend.app.astrology.calculator import longitude_to_sign
 from backend.app.auth.dependencies import get_current_user
@@ -10,8 +10,17 @@ from backend.app.auth.models import AuthenticatedUser
 from backend.app.config import get_settings
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException
+from backend.app.wallet.service import (
+    AI_QUESTION_PACK_QUESTIONS,
+    PRICING_CONFIG,
+    get_or_create_wallet,
+    refund_ai_pack_stars,
+    spend_stars_for_ai_pack,
+)
 from backend.app.ai_gateway.models import (
     AiChatRequest,
+    AiSurfaceContextInput,
+    AiUnlockPackRequest,
     DailyEnergyContextInput,
 )
 
@@ -70,6 +79,7 @@ def build_safe_ai_user_context(
     conn: Any,
     user_id: uuid.UUID,
     daily_context: DailyEnergyContextInput | None = None,
+    surface_context: AiSurfaceContextInput | None = None,
 ) -> dict[str, Any]:
     """
     Assemble strictly safe, symbolic user context for JesterAI.
@@ -170,6 +180,23 @@ def build_safe_ai_user_context(
             safe_daily["observation"] = daily_context.observation[:500]
         if safe_daily:
             custom_attributes["daily_energy_context"] = safe_daily
+    if surface_context:
+        safe_surface: dict[str, Any] = {
+            "surface": (surface_context.surface or "ai")[:32],
+        }
+        if surface_context.title:
+            safe_surface["title"] = surface_context.title[:140]
+        if surface_context.summary:
+            safe_surface["summary"] = surface_context.summary[:500]
+        if surface_context.target_name:
+            safe_surface["target_name"] = surface_context.target_name[:80]
+        if surface_context.shared_interests:
+            safe_surface["shared_interests"] = [
+                str(item).strip()[:40]
+                for item in surface_context.shared_interests[:8]
+                if str(item).strip()
+            ]
+        custom_attributes["surface_context"] = safe_surface
 
     raw_context: dict[str, Any] = {
         "name": str(display_name)[:100] if display_name else None,
@@ -246,6 +273,17 @@ def _handle_upstream_status(status_code: int, data: Any) -> Any:
     return data
 
 
+def _with_wallet_quota_fields(conn: Any, user_id: uuid.UUID, data: Any) -> Any:
+    if not isinstance(data, dict):
+        return data
+    wallet = get_or_create_wallet(user_id, conn)
+    enriched = dict(data)
+    enriched["wallet_balance"] = int(wallet.get("balance", 0))
+    enriched["pack_stars_cost"] = int(PRICING_CONFIG["ai_question_pack"])
+    enriched["pack_questions_amount"] = int(AI_QUESTION_PACK_QUESTIONS)
+    return enriched
+
+
 @router.post("/chat")
 async def chat_with_jester_ai(
     payload: AiChatRequest,
@@ -260,6 +298,7 @@ async def chat_with_jester_ai(
         conn=conn,
         user_id=current_user.id,
         daily_context=payload.daily_context,
+        surface_context=payload.surface_context,
     )
     upstream_payload: dict[str, Any] = {
         "message": payload.message,
@@ -275,22 +314,152 @@ async def chat_with_jester_ai(
     return _handle_upstream_status(status_code, data)
 
 
+@router.post("/chat/stream")
+async def stream_chat_with_jester_ai(
+    payload: AiChatRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    """
+    Privacy-safe SSE streaming gateway to JesterAI /api/chat/stream.
+    Handles 402 paywall and upstream errors cleanly before streaming chunks.
+    """
+    safe_context = build_safe_ai_user_context(
+        conn=conn,
+        user_id=current_user.id,
+        daily_context=payload.daily_context,
+        surface_context=payload.surface_context,
+    )
+    upstream_payload: dict[str, Any] = {
+        "message": payload.message,
+        "user_id": str(current_user.id),
+        "user_context": safe_context,
+    }
+    if payload.conversation_id:
+        upstream_payload["conversation_id"] = payload.conversation_id
+    if payload.idempotency_key:
+        upstream_payload["idempotency_key"] = payload.idempotency_key
+
+    settings = get_settings()
+    url = f"{settings.JESTER_AI_BASE_URL.rstrip('/')}/api/chat/stream"
+    client = httpx.AsyncClient(timeout=settings.JESTER_AI_TIMEOUT_SECONDS)
+    stream_ctx = client.stream("POST", url, json=upstream_payload, headers=_jester_ai_headers())
+
+    try:
+        upstream_resp = await stream_ctx.__aenter__()
+    except (httpx.RequestError, httpx.TimeoutException) as exc:
+        await client.aclose()
+        raise JesterAPIException(
+            status_code=503,
+            error_code="ai_service_unavailable",
+            message="JesterAI დროებით მიუწვდომელია. სცადეთ მოგვიანებით.",
+        ) from exc
+
+    if upstream_resp.status_code >= 400:
+        try:
+            raw_body = await upstream_resp.aread()
+            try:
+                err_data = upstream_resp.json()
+            except ValueError:
+                err_data = {"detail": raw_body.decode("utf-8", errors="ignore")}
+            status_code = upstream_resp.status_code
+        finally:
+            await stream_ctx.__aexit__(None, None, None)
+            await client.aclose()
+        return _handle_upstream_status(status_code, err_data)
+
+    async def _proxy_sse():
+        try:
+            async for chunk in upstream_resp.aiter_bytes():
+                if chunk:
+                    yield chunk
+        finally:
+            await stream_ctx.__aexit__(None, None, None)
+            await client.aclose()
+
+    return StreamingResponse(
+        _proxy_sse(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @router.get("/quota")
 async def get_jester_ai_quota(
     current_user: AuthenticatedUser = Depends(get_current_user),
+    conn=Depends(get_db),
 ):
-    """Returns remaining free questions & 3+5 gift eligibility for the authenticated user."""
+    """Returns remaining free/promo/paid questions plus current Stars wallet balance."""
     status_code, data = await forward_to_jester_ai("GET", f"/api/quota/{current_user.id}")
-    return _handle_upstream_status(status_code, data)
+    handled = _handle_upstream_status(status_code, data)
+    if isinstance(handled, JSONResponse):
+        return handled
+    return _with_wallet_quota_fields(conn, current_user.id, handled)
 
 
 @router.post("/quota/claim-gift")
 async def claim_jester_ai_gift(
     current_user: AuthenticatedUser = Depends(get_current_user),
+    conn=Depends(get_db),
 ):
-    """Claims the one-time +5 gift questions after initial 3 free questions are exhausted."""
+    """Claims the promotional +5 gift questions after initial 3 free questions are exhausted."""
     status_code, data = await forward_to_jester_ai("POST", f"/api/quota/{current_user.id}/claim-gift")
-    return _handle_upstream_status(status_code, data)
+    handled = _handle_upstream_status(status_code, data)
+    if isinstance(handled, JSONResponse):
+        return handled
+    return _with_wallet_quota_fields(conn, current_user.id, handled)
+
+
+@router.post("/quota/unlock-pack")
+async def unlock_jester_ai_question_pack(
+    payload: AiUnlockPackRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    """
+    Spends Stars from the authenticated user's wallet to unlock +5 JesterAI questions.
+    Automatically refunds Stars if upstream JesterAI grant-paid fails.
+    """
+    with conn.transaction():
+        spend_res = spend_stars_for_ai_pack(
+            user_id=current_user.id,
+            idempotency_key=payload.idempotency_key,
+            db=conn,
+            pack_questions=AI_QUESTION_PACK_QUESTIONS,
+        )
+
+    try:
+        status_code, data = await forward_to_jester_ai(
+            "POST",
+            f"/api/quota/{current_user.id}/grant-paid",
+            json_body={
+                "questions": AI_QUESTION_PACK_QUESTIONS,
+                "idempotency_key": payload.idempotency_key,
+            },
+        )
+        if status_code >= 400:
+            raise JesterAPIException(
+                status_code=503,
+                error_code="ai_service_unavailable",
+                message="JesterAI კითხვების პაკეტის გააქტიურება ვერ მოხერხდა.",
+            )
+    except Exception:
+        if not spend_res["already_processed"] and spend_res["stars_spent"] > 0:
+            with conn.transaction():
+                refund_ai_pack_stars(
+                    user_id=current_user.id,
+                    reference_id=spend_res["reference_id"],
+                    cost=int(spend_res["stars_spent"]),
+                    db=conn,
+                )
+        raise
+
+    handled = _handle_upstream_status(status_code, data)
+    if isinstance(handled, JSONResponse):
+        return handled
+    enriched = _with_wallet_quota_fields(conn, current_user.id, handled)
+    enriched["stars_spent"] = int(spend_res["stars_spent"])
+    return enriched
 
 
 @router.get("/conversations/{conversation_id}")

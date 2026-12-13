@@ -225,3 +225,107 @@ async def test_ai_chat_propagates_402_quota_and_503_unavailable(db_conn, clean_d
         res_503 = await ac.post("/v1/ai/chat", headers=headers, json={"message": "კიდევ ერთი"})
         assert res_503.status_code == 503
         assert res_503.json()["error"]["code"] == "ai_service_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_ai_quota_wallet_unlock_and_rollback(db_conn, clean_db, monkeypatch):
+    """GET /v1/ai/quota includes wallet balance; POST /v1/ai/quota/unlock-pack deducts Stars, is idempotent, and refunds on upstream error."""
+    from backend.app.wallet.service import grant_stars, get_or_create_wallet
+
+    user_id = str(uuid.uuid4())
+    email = f"aiwallet_{uuid.uuid4().hex[:6]}@test.jester.app"
+    create_test_user(db_conn, user_id, email, "Wallet User")
+    token = generate_test_jwt(user_id=user_id, email=email)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Give user 7 Stars initially
+    with db_conn.cursor() as cur:
+        set_auth_context(cur, None, "admin")
+        grant_stars(uuid.UUID(user_id), 7, "test_seed", "საწყისი ბალანსი", db_conn, reference_id=f"seed-{user_id}")
+
+    async def fake_forward_ok(method, path, json_body=None, params=None):
+        if path.endswith("/grant-paid"):
+            return 200, {
+                "user_id": user_id,
+                "remaining_free_questions": 5,
+                "is_paid_user": False,
+                "allowed": True,
+                "gift_available": False,
+                "gift_claimed": True,
+                "gift_questions_amount": 5,
+                "paid_credits": 5,
+                "promo_gift_enabled": True,
+            }
+        return 200, {
+            "user_id": user_id,
+            "remaining_free_questions": 0,
+            "is_paid_user": False,
+            "allowed": False,
+            "gift_available": False,
+            "gift_claimed": True,
+            "gift_questions_amount": 5,
+            "paid_credits": 0,
+            "promo_gift_enabled": True,
+        }
+
+    monkeypatch.setattr(ai_router, "forward_to_jester_ai", fake_forward_ok)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        q_res = await ac.get("/v1/ai/quota", headers=headers)
+        assert q_res.status_code == 200
+        q_data = q_res.json()
+        assert q_data["wallet_balance"] == 7
+        assert q_data["pack_stars_cost"] == 5
+        assert q_data["pack_questions_amount"] == 5
+
+        # Unlock +5 pack (costs 5 -> 2 remaining Stars)
+        u_res = await ac.post("/v1/ai/quota/unlock-pack", headers=headers, json={"idempotency_key": "pack-idem-1"})
+        assert u_res.status_code == 200, u_res.text
+        u_data = u_res.json()
+        assert u_data["wallet_balance"] == 2
+        assert u_data["stars_spent"] == 5
+        assert u_data["paid_credits"] == 5
+
+        # Idempotent retry -> 0 additional Stars spent
+        u_retry = await ac.post("/v1/ai/quota/unlock-pack", headers=headers, json={"idempotency_key": "pack-idem-1"})
+        assert u_retry.status_code == 200
+        assert u_retry.json()["wallet_balance"] == 2
+        assert u_retry.json()["stars_spent"] == 0
+
+        # Next pack requires 5 Stars -> fails cleanly with 400 insufficient_stars
+        u_poor = await ac.post("/v1/ai/quota/unlock-pack", headers=headers, json={"idempotency_key": "pack-idem-2"})
+        assert u_poor.status_code == 400
+        assert u_poor.json()["error"]["code"] == "insufficient_stars"
+
+        # Seed +5 more Stars (total 7), simulate upstream JesterAI failure -> Stars must automatically refund to 7
+        with db_conn.cursor() as cur:
+            set_auth_context(cur, None, "admin")
+            grant_stars(uuid.UUID(user_id), 5, "test_seed_2", "ბონუსი", db_conn, reference_id=f"seed2-{user_id}")
+
+        async def fake_forward_fail(method, path, json_body=None, params=None):
+            raise JesterAPIException(status_code=503, error_code="ai_service_unavailable", message="down")
+
+        monkeypatch.setattr(ai_router, "forward_to_jester_ai", fake_forward_fail)
+        u_fail = await ac.post("/v1/ai/quota/unlock-pack", headers=headers, json={"idempotency_key": "pack-idem-fail"})
+        assert u_fail.status_code == 503
+        wallet_after = get_or_create_wallet(uuid.UUID(user_id), db_conn)
+        assert wallet_after["balance"] == 7
+
+
+def test_build_safe_ai_user_context_includes_surface_context_without_leaks(db_conn, clean_db):
+    user_id = str(uuid.uuid4())
+    email = f"aisurf_{uuid.uuid4().hex[:6]}@test.jester.app"
+    create_test_user(db_conn, user_id, email, "Surf User")
+    sc = ai_router.AiSurfaceContextInput(
+        surface="compare",
+        title="დინამიკა",
+        summary="ორივე თავისუფლებას აფასებთ.",
+        target_name="ლუკა",
+        shared_interests=["კინო", "კულინარია"],
+    )
+    ctx = ai_router.build_safe_ai_user_context(db_conn, uuid.UUID(user_id), surface_context=sc)
+    surf = ctx["custom_attributes"]["surface_context"]
+    assert surf["surface"] == "compare"
+    assert surf["target_name"] == "ლუკა"
+    assert surf["shared_interests"] == ["კინო", "კულინარია"]
+    assert ctx["birth_date"] is None

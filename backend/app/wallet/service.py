@@ -11,9 +11,13 @@ from psycopg.rows import dict_row
 
 from backend.app.core.errors import JesterAPIException
 
+# Tentative launch pricing constants — centralized here for future monetization tuning.
+AI_QUESTION_PACK_QUESTIONS = 5
+
 PRICING_CONFIG: dict[str, int] = {
     "weekly_energy": 5,
     "personal_layer": 5,
+    "ai_question_pack": 5,
 }
 
 PERSONAL_LAYER_LABELS_KA: dict[str, str] = {
@@ -351,4 +355,109 @@ def get_transactions(user_id: uuid.UUID, db: psycopg.Connection, limit: int = 50
         }
         for r in rows
     ]
+
+
+def spend_stars_for_ai_pack(
+    user_id: uuid.UUID,
+    idempotency_key: str,
+    db: psycopg.Connection,
+    pack_questions: int = AI_QUESTION_PACK_QUESTIONS,
+) -> dict[str, Any]:
+    """
+    Atomically deducts Stars for a repeatable JesterAI question pack with ledger idempotency.
+    """
+    cost = PRICING_CONFIG["ai_question_pack"]
+    ref_id = f"ai_pack:{idempotency_key.strip()}"
+    tx_type = "ai_question_pack_unlock"
+    desc_ka = f"ჯესტერ AI: +{pack_questions} კითხვის პაკეტი"
+    meta_json = json.dumps({"pack_questions": pack_questions})
+
+    with db.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            INSERT INTO public.wallets (user_id, balance, created_at, updated_at)
+            VALUES (%s, 0, timezone('utc', now()), timezone('utc', now()))
+            ON CONFLICT (user_id) DO NOTHING;
+            """,
+            (user_id,),
+        )
+        cur.execute(
+            "SELECT balance FROM public.wallets WHERE user_id = %s FOR UPDATE;",
+            (user_id,),
+        )
+        wallet = cur.fetchone()
+        current_balance = int(wallet["balance"])
+
+        cur.execute(
+            """
+            SELECT id, balance_after
+            FROM public.wallet_transactions
+            WHERE user_id = %s AND transaction_type = %s AND reference_id = %s;
+            """,
+            (user_id, tx_type, ref_id),
+        )
+        existing = cur.fetchone()
+        if existing:
+            return {
+                "already_processed": True,
+                "stars_spent": 0,
+                "balance_after": current_balance,
+                "transaction_id": existing["id"],
+                "reference_id": ref_id,
+            }
+
+        if current_balance < cost:
+            raise JesterAPIException(
+                status_code=400,
+                error_code="insufficient_stars",
+                message=f"არასაკმარისი ვარსკვლავები. საჭიროა {cost} ✦, შენ გაქვს {current_balance} ✦.",
+            )
+
+        new_balance = current_balance - cost
+        cur.execute(
+            """
+            UPDATE public.wallets
+            SET balance = %s, updated_at = timezone('utc', now())
+            WHERE user_id = %s;
+            """,
+            (new_balance, user_id),
+        )
+        cur.execute(
+            """
+            INSERT INTO public.wallet_transactions (
+                user_id, amount, balance_after, transaction_type, reference_id, description_ka, metadata, created_at
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, timezone('utc', now()))
+            RETURNING id;
+            """,
+            (user_id, -cost, new_balance, tx_type, ref_id, desc_ka, meta_json),
+        )
+        tx_row = cur.fetchone()
+
+    return {
+        "already_processed": False,
+        "stars_spent": cost,
+        "balance_after": new_balance,
+        "transaction_id": tx_row["id"],
+        "reference_id": ref_id,
+    }
+
+
+def refund_ai_pack_stars(
+    user_id: uuid.UUID,
+    reference_id: str,
+    cost: int,
+    db: psycopg.Connection,
+) -> int:
+    """Compensating Stars refund when JesterAI upstream fails after Stars deduction."""
+    res = grant_stars(
+        user_id=user_id,
+        amount=cost,
+        transaction_type="ai_question_pack_refund",
+        description_ka="ჯესტერ AI პაკეტის დაბრუნება (სერვისის შეფერხება)",
+        db=db,
+        reference_id=f"refund:{reference_id}",
+        metadata={"original_reference_id": reference_id},
+    )
+    return int(res["balance"])
 

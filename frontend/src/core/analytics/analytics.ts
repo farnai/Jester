@@ -10,6 +10,7 @@ export const ALLOWED_ANALYTICS_EVENTS = new Set([
   'jester_ai_open',
   'jester_ai_question_sent',
   'jester_ai_gift_claimed',
+  'jester_ai_pack_unlocked',
   'discover_view',
   'connection_request_sent',
   'support_report_submitted',
@@ -28,6 +29,7 @@ export type AllowedAnalyticsEvent =
   | 'jester_ai_open'
   | 'jester_ai_question_sent'
   | 'jester_ai_gift_claimed'
+  | 'jester_ai_pack_unlocked'
   | 'discover_view'
   | 'connection_request_sent'
   | 'support_report_submitted'

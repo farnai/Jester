@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { ApiClientError, apiRequest } from "./client";
+import { CONFIG } from "../config";
 import { supabase } from "../realtime/supabase";
 import {
   BirthDataPayload,
@@ -391,10 +392,117 @@ export const API = {
         method: "POST",
         body: JSON.stringify(payload),
       }),
+    streamChat: async (
+      payload: AiChatRequest,
+      handlers: {
+        onMeta?: (meta: { conversation_id: string }) => void;
+        onDelta: (delta: string) => void;
+        onDone: (res: AiChatResponse) => void;
+        onError?: (err: { error?: string; message?: string }) => void;
+      },
+      signal?: AbortSignal
+    ): Promise<void> => {
+      const headers = new Headers({ "Content-Type": "application/json" });
+      try {
+        const authResult = await Promise.race([
+          supabase.auth.getSession(),
+          new Promise<{ data: { session: null } }>((resolve) =>
+            setTimeout(() => resolve({ data: { session: null } }), 1500)
+          ),
+        ]);
+        const token = authResult?.data?.session?.access_token;
+        if (token) headers.set("Authorization", `Bearer ${token}`);
+      } catch {
+        // Ignore auth fallback
+      }
+
+      const response = await fetch(`${CONFIG.API_BASE_URL}/v1/ai/chat/stream`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        signal,
+      });
+
+      if (!response.ok) {
+        let errorData: any = null;
+        try {
+          errorData = await response.json();
+        } catch {
+          errorData = { message: response.statusText };
+        }
+        const code = errorData?.error?.code || errorData?.error_code || errorData?.error || `HTTP_${response.status}`;
+        const msg =
+          errorData?.error?.message ||
+          errorData?.message ||
+          errorData?.detail ||
+          response.statusText ||
+          "Request failed";
+        throw new ApiClientError(response.status, String(code), String(msg), errorData);
+      }
+
+      if (!response.body) {
+        const fallback = await apiRequest<AiChatResponse>("/v1/ai/chat", {
+          method: "POST",
+          body: JSON.stringify(payload),
+          signal,
+        });
+        if (fallback.conversation_id) handlers.onMeta?.({ conversation_id: fallback.conversation_id });
+        handlers.onDelta(fallback.response);
+        handlers.onDone(fallback);
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let finished = false;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          const clean = line.trim();
+          if (!clean.startsWith("data:")) continue;
+          const rawJson = clean.slice(5).trim();
+          if (!rawJson) continue;
+          let evt: any = null;
+          try {
+            evt = JSON.parse(rawJson);
+          } catch {
+            continue;
+          }
+          if (evt.type === "meta" && evt.conversation_id) {
+            handlers.onMeta?.({ conversation_id: evt.conversation_id });
+          } else if (evt.type === "delta" && evt.content) {
+            handlers.onDelta(String(evt.content));
+          } else if (evt.type === "done") {
+            finished = true;
+            handlers.onDone(evt as AiChatResponse);
+          } else if (evt.type === "error") {
+            finished = true;
+            handlers.onError?.(evt);
+            throw new ApiClientError(503, String(evt.error || "ai_stream_error"), String(evt.message || "JesterAI კავშირი შეწყდა."), evt);
+          }
+        }
+      }
+
+      if (!finished) {
+        throw new ApiClientError(503, "ai_stream_incomplete", "პასუხის ნაკადი ნაადრევად შეწყდა.");
+      }
+    },
     getQuota: () => apiRequest<AiQuotaResponse>("/v1/ai/quota"),
     claimGift: () =>
       apiRequest<AiQuotaResponse>("/v1/ai/quota/claim-gift", {
         method: "POST",
+      }),
+    unlockPack: (idempotencyKey: string) =>
+      apiRequest<AiQuotaResponse>("/v1/ai/quota/unlock-pack", {
+        method: "POST",
+        body: JSON.stringify({ idempotency_key: idempotencyKey }),
       }),
     getConversation: (conversationId: string) =>
       apiRequest<AiConversationHistoryResponse>(`/v1/ai/conversations/${conversationId}`),

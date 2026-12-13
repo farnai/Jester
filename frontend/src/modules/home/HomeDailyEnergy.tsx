@@ -9,7 +9,7 @@ import { ProfileImage } from '../../shared/ui/ProfileImage';
 import { georgianDate, heroAxisItems, personObservation, verifiedSharedInterests } from './homeModel';
 import { HomeIcon } from './HomeElements';
 import { ShareCardModal } from './ShareCardModal';
-import { JesterAiChatPanel } from '../ai/JesterAiChatPanel';
+import { useJesterChat } from '../ai/JesterChatContext';
 import { trackEvent } from '../../core/analytics/analytics';
 
 const ASPECT_TYPE_LABELS_KA: Record<string, string> = {
@@ -107,7 +107,7 @@ export function HomeDailyEnergy({
   const [copied, setCopied] = useState(false);
   const [weeklyCopied, setWeeklyCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const { openJester } = useJesterChat();
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
@@ -304,7 +304,18 @@ export function HomeDailyEnergy({
               type="button"
               onClick={() => {
                 trackEvent('jester_ai_open', { source: 'daily_energy' });
-                setAiDrawerOpen(true);
+                openJester({
+                  dailyContext: {
+                    date: data?.date || undefined,
+                    label: dailyArchetypeLabel,
+                    observation: dailyObservation.slice(0, 500),
+                  },
+                  surfaceContext: {
+                    surface: 'home',
+                    title: dailyArchetypeLabel,
+                    summary: dailyObservation.slice(0, 350),
+                  },
+                });
               }}
               className="home-hero-primary-btn"
             >
@@ -857,23 +868,6 @@ export function HomeDailyEnergy({
           text: dailyObservation,
         }}
       />
-
-      {/* Ask Jester AI Drawer / Modal */}
-      {aiDrawerOpen && (
-        <div className="home-modal-overlay" role="dialog" aria-modal="true" aria-label="ჰკითხე ჯესტერს">
-          <div className="home-modal-backdrop" onClick={() => setAiDrawerOpen(false)} />
-          <div className="home-modal-card" style={{ maxWidth: '640px', width: '94%' }}>
-            <JesterAiChatPanel
-              initialContext={{
-                date: data?.date || undefined,
-                label: dailyArchetypeLabel,
-                observation: dailyObservation.slice(0, 500),
-              }}
-              onClose={() => setAiDrawerOpen(false)}
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 }

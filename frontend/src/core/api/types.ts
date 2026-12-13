@@ -920,11 +920,22 @@ export interface AiDailyContextInput {
   observation?: string;
 }
 
+export interface AiSurfaceContextInput {
+  surface: string;
+  title?: string;
+  summary?: string;
+  target_name?: string;
+  shared_interests?: string[];
+}
+
 export interface AiUsageInfo {
   remaining_free_questions: number;
   is_paid_user: boolean;
   gift_available: boolean;
   gift_claimed: boolean;
+  gift_questions_amount?: number;
+  paid_credits?: number;
+  promo_gift_enabled?: boolean;
   prompt_tokens?: number | null;
   completion_tokens?: number | null;
   latency_ms?: number | null;
@@ -935,6 +946,7 @@ export interface AiChatRequest {
   conversation_id?: string;
   idempotency_key?: string;
   daily_context?: AiDailyContextInput;
+  surface_context?: AiSurfaceContextInput;
 }
 
 export interface AiChatResponse {
@@ -953,6 +965,12 @@ export interface AiQuotaResponse {
   gift_available: boolean;
   gift_claimed: boolean;
   gift_questions_amount: number;
+  paid_credits?: number;
+  promo_gift_enabled?: boolean;
+  wallet_balance?: number;
+  pack_stars_cost?: number;
+  pack_questions_amount?: number;
+  stars_spent?: number;
 }
 
 export interface AiMessageItem {

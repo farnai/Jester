@@ -17,6 +17,7 @@ import { ContextLensesSection } from "./components/ContextLensesSection";
 import { DeepAnalysisSection } from "./components/DeepAnalysisSection";
 import { ConversationStarters } from "./components/ConversationStarters";
 import { RelationshipAction } from "./components/RelationshipAction";
+import { useJesterChat } from "../ai/JesterChatContext";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,6 +27,7 @@ export const ComparePage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { openJester } = useJesterChat();
   const [actionError, setActionError] = useState<string | null>(null);
   const [scoringVersion, setScoringVersion] = useState<"v2" | "v1">("v2");
 
@@ -324,6 +326,35 @@ export const ComparePage: React.FC = () => {
         dataQuality={data.data_quality}
         interpretation={data.interpretation}
       />
+
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button
+          type="button"
+          onClick={() =>
+            openJester({
+              surfaceContext: {
+                surface: "compare",
+                title: data.balance_label || "თავსებადობა",
+                summary:
+                  (data.interpretation?.share_quote || data.interpretation?.hook || "").slice(0, 350) || undefined,
+                target_name: targetName,
+              },
+            })
+          }
+          style={{
+            border: "1px solid var(--jester-home-gold-hairline)",
+            backgroundColor: "var(--jester-home-surface-soft)",
+            color: "var(--jester-home-ink)",
+            borderRadius: "9999px",
+            padding: "0.6rem 1.15rem",
+            fontSize: "0.86rem",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          ჰკითხე ჯესტერს ჩვენზე →
+        </button>
+      </div>
 
       <RelationshipHighlights
         interpretation={data.interpretation}

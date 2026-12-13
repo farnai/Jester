@@ -7,6 +7,8 @@ import { supabase } from "../core/realtime/supabase";
 import { DebugBar } from "./DebugBar";
 import { SocialSync } from '../core/realtime/SocialSync';
 import { HomeNavigation, HomeMobileNavigation } from "../modules/home/HomeNavigation";
+import { JesterChatProvider } from "../modules/ai/JesterChatContext";
+import { JesterChatDock } from "../modules/ai/JesterChatDock";
 
 export const AppShell: React.FC = () => {
   const { user, signOut } = useAuth();
@@ -60,27 +62,32 @@ export const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="app-container home-shell">
-      <SocialSync />
-      {/* Global Desktop Header */}
-      <HomeNavigation
-        unreadCount={unreadCount}
-        signOut={handleSignOut}
-        profileName={profile.data?.display_name}
-        avatarUrl={profile.data?.avatar_url}
-        userEmail={user?.email}
-      />
+    <JesterChatProvider>
+      <div className="app-container home-shell">
+        <SocialSync />
+        {/* Global Desktop Header */}
+        <HomeNavigation
+          unreadCount={unreadCount}
+          signOut={handleSignOut}
+          profileName={profile.data?.display_name}
+          avatarUrl={profile.data?.avatar_url}
+          userEmail={user?.email}
+        />
 
-      {/* Main Responsive Viewport */}
-      <main className="app-main-viewport home-main-viewport">
-        <Outlet />
-      </main>
+        {/* Main Responsive Viewport */}
+        <main className="app-main-viewport home-main-viewport">
+          <Outlet />
+        </main>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <HomeMobileNavigation />
+        {/* Mobile Bottom Navigation Bar */}
+        <HomeMobileNavigation />
 
-      {/* Development-Only Debug Bar */}
-      <DebugBar />
-    </div>
+        {/* Global Floating JESTER + Inbox Chat Dock */}
+        <JesterChatDock />
+
+        {/* Development-Only Debug Bar */}
+        <DebugBar />
+      </div>
+    </JesterChatProvider>
   );
 };
