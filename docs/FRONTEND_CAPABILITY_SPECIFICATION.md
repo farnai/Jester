@@ -854,8 +854,12 @@ The frontend state machine must maintain the following global and feature-level 
 | **`/connections`** | Manage social network | `GET /v1/connections`, `POST /transition` | Bottom Nav | Accept, Decline, Remove, Block requests |
 | **`/compare/{target_id}`**| View compatibility score | `POST /v1/compare` | Person Profile / Chat | View Score, 4 Dimensions, Signals, Topics |
 | **`/why/{target_id}`** | Deep relationship insight | `GET /v1/people/{target_id}/why` | Compare Screen | Inspect Detailed Dynamics, Starters |
-| **`/chat/{conversation_id}`**| Direct messaging | `GET/POST /conversations/{id}/messages` | Connections / Compare | Send message, Insert Conversation Starter |
+| **`/messages`** | Inbox (JESTER pinned #1 + recent human threads) | `GET /v1/conversations`, `GET /v1/ai/quota` | Top Nav / Dock | Open `JESTER` AI or human conversation |
+| **`/ai`** | Full-screen JesterAI personal dialogue | `POST /v1/ai/chat/stream`, `GET /v1/ai/quota`, `POST /v1/ai/quota/claim-gift`, `POST /v1/ai/quota/unlock-pack` | `/messages` #1 row / Dock `⤢` | Stream AI dialogue, claim promo gift, unlock Stars pack |
+| **`/chat/{conversation_id}`**| Direct messaging | `GET/POST /conversations/{id}/messages` | Connections / Compare / Dock | Send message, Insert Conversation Starter |
 | **`/notifications`** | View in-app activity | `GET/PATCH /v1/notifications` | Top Header Bell | View list, Mark as read, Tap to navigate |
+
+> **Global Dock (`JesterChatDock`):** Mounted inside `AppShell` across authenticated views (hidden on `/ai` and `/chat/:id`), keeping `JESTER` pinned `#1` in the quick rail and thread list above recent human conversations sorted by `last_activity_at` DESC. Contextual triggers on `/` (`ჰკითხე ჯესტერს`) and `/compare/:id` (`ჰკითხე ჯესტერს ჩვენზე →`) open the dock with `dailyContext` / `surfaceContext`.
 
 ---
 

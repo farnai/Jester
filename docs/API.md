@@ -869,6 +869,42 @@ Implemented Wave 4 contract: [Messaging MVP](MESSAGING_WAVE4.md). All routes req
 - **Response 200**: `JesterAiContextV1` JSON contract
 - **Security Invariant**: Strictly forbidden in production (`settings.ENV == "production"` raises `403 Forbidden`). Exists purely for automated CI regression testing and privacy auditing.
 
+---
+
+### Live JesterAI Gateway & Wallet Pack (`backend/app/ai_gateway/router.py`)
+
+> Endpoints `99`–`100` above reflect the `JesterAiContextV1` architecture spec. Endpoints `101`–`106` below are the live implemented gateway routes proxying authenticated user requests to the standalone `JesterAI` service (`JESTER_AI_BASE_URL`, default `http://127.0.0.1:8005`).
+
+#### 101. Chat with JesterAI — `POST /v1/ai/chat`
+- **Auth**: Bearer JWT
+- **Body**: `AiChatRequest` (`message`, optional `conversation_id`, `idempotency_key`, `daily_context`, `surface_context`)
+- **Response 200**: `AiChatResponse` (`conversation_id`, `response`, `model`, `provider`, `usage`)
+- **Errors**: `402 QUOTA_EXCEEDED` when free/promo/paid credits are exhausted; `503 ai_service_unavailable` on upstream outage.
+- **Privacy Invariant**: `build_safe_ai_user_context` strips `birth_data`, coordinates, and raw planetary longitudes, sending only categorical zodiac signs, ascendant, dominant element/modality, declared interests, and optional `daily_context` / `surface_context`.
+
+#### 102. Stream JesterAI Chat (SSE) — `POST /v1/ai/chat/stream`
+- **Auth**: Bearer JWT
+- **Body**: `AiChatRequest`
+- **Response 200**: `text/event-stream` emitting `event: meta` (`conversation_id`), `event: delta` (`delta`), `event: done` (final `AiChatResponse`-compatible payload), or `event: error`.
+
+#### 103. Get JesterAI Quota & Wallet Summary — `GET /v1/ai/quota`
+- **Auth**: Bearer JWT
+- **Response 200**: `AiQuotaResponse` (`user_id`, `remaining_free_questions`, `is_paid_user`, `allowed`, `gift_available`, `gift_claimed`, `gift_questions_amount`, `paid_credits`, `promo_gift_enabled`, `wallet_balance`, `pack_stars_cost`, `pack_questions_amount`).
+
+#### 104. Claim Promotional Gift Questions — `POST /v1/ai/quota/claim-gift`
+- **Auth**: Bearer JWT
+- **Response 200**: `AiQuotaResponse` (grants `+5` promotional gift questions when `promo_gift_enabled=true` and unclaimed).
+
+#### 105. Unlock JesterAI Question Pack with Stars — `POST /v1/ai/quota/unlock-pack`
+- **Auth**: Bearer JWT
+- **Body**: `AiUnlockPackRequest` (`idempotency_key`)
+- **Response 200**: `AiQuotaResponse` plus `stars_spent` (`PRICING_CONFIG["ai_question_pack"] = 5` Stars for `+5` questions).
+- **Atomicity Invariant**: Deducts Stars atomically in `public.wallets` / `public.wallet_transactions` and issues an automatic compensating Stars refund (`refund_ai_pack_stars`) if upstream `JesterAI` credit granting fails.
+
+#### 106. Get JesterAI Conversation History — `GET /v1/ai/conversations/{conversation_id}`
+- **Auth**: Bearer JWT
+- **Response 200**: `AiConversationHistoryResponse` scoped strictly to the authenticated caller (`current_user.id`).
+
 
 
 

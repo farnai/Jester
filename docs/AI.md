@@ -345,6 +345,13 @@ JESTER AI acts as a witty, observant relational wingman during the initial conne
 - **Status**: **IMPLEMENTED**
 - **Purpose**: FastAPI endpoints under `/v1/interpretations` exposing the interpretation layer to clients and editorial staff.
 
+### `backend/app/ai_gateway/` (`models.py`, `router.py`)
+- **Status**: **IMPLEMENTED**
+- **Purpose**: FastAPI gateway proxying authenticated user chat (`POST /v1/ai/chat`, SSE `POST /v1/ai/chat/stream`), quota checks (`GET /v1/ai/quota`), promotional gift claims (`POST /v1/ai/quota/claim-gift`), Stars wallet question-pack unlocks (`POST /v1/ai/quota/unlock-pack`, `5` Stars = `+5` questions with automatic compensating refund on upstream failure), and owner-scoped history (`GET /v1/ai/conversations/{conversation_id}`) to the standalone `JesterAI` service (`../JesterAI`).
+- **Multi-Provider Support (Standalone `JesterAI`)**: Pluggable provider abstraction (`ollama` default `qwen3.6:latest`, `gemini`, `anthropic`, `openai`) configurable via `JESTER_LLM_PROVIDER` / `JESTER_MODEL` or `config/config.yaml`.
+- **Quota Model**: `3` initial free questions, configurable `+5` promotional gift campaign (`promo_gift_enabled`), and Stars wallet continuation (`ai_question_pack`).
+- **Context Boundary**: `build_safe_ai_user_context` forwards categorical zodiac signs, ascendant, dominant element/modality, declared interests, `daily_context`, and `surface_context`; raw `birth_data`, coordinates, and planetary longitudes are excluded.
+
 ---
 
 ## ⚙️ Environment Configuration
@@ -353,6 +360,9 @@ JESTER AI acts as a witty, observant relational wingman during the initial conne
 ```python
 OPENAI_API_KEY: SecretStr | None = None
 LLM_MODEL: str = "gpt-4o-mini"
+JESTER_AI_BASE_URL: str = "http://127.0.0.1:8005"
+JESTER_AI_API_KEY: SecretStr | None = None
+JESTER_AI_TIMEOUT_SECONDS: float = 120.0
 ```
 
-The system operates fully offline with pre-seeded Georgian drafts and deterministic fallback, requiring zero active OpenAI network calls for standard runtime execution.
+Deterministic interpretation contracts (`backend/app/interpretation/`) operate fully offline with pre-seeded Georgian corpus records, while interactive JesterAI chat (`backend/app/ai_gateway/`) proxies to `JESTER_AI_BASE_URL`.
