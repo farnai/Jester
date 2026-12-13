@@ -690,4 +690,52 @@
   --jester-color-account-border: var(--jester-primitive-slate-200, #e2e8f0);
   --jester-color-account-border-input: var(--jester-primitive-slate-300, #cbd5e1);
   --jester-color-account-label: var(--jester-primitive-slate-800, #1e293b);
+
+  /* ===========================================================================
+     11. HOME EDITORIAL DOMAIN TOKENS (Warm Paper, Ink Black, Vermilion, Gold Orbit)
+     Scoped exclusively for Home editorial composition; preserves global tokens untouched.
+     =========================================================================== */
+  --jester-home-canvas: #FAF7F2;
+  --jester-home-surface-soft: #F3EEE6;
+  --jester-home-surface-warm: #FFFDFA;
+  --jester-home-card: #FFFFFF;
+  --jester-home-border: #E6E0D7;
+  --jester-home-border-strong: #D6CEC2;
+
+  --jester-home-ink: #181A20;
+  --jester-home-burgundy: #222630;
+  --jester-home-burgundy-soft: #545963;
+
+  --jester-home-vermilion: #E04B1A;
+  --jester-home-vermilion-btn: #C84319;
+  --jester-home-vermilion-hover: #AE3712;
+  --jester-home-terracotta: #C84319;
+  --jester-home-terracotta-hover: #AE3712;
+  --jester-home-terracotta-coral: #F25C2A;
+  --jester-home-terracotta-bg: #FFF1EB;
+  --jester-home-terracotta-border: #F5CBB9;
+
+  --jester-home-gold-hairline: #CDB38B;
+  --jester-home-gold-hairline-soft: #E1CEB2;
+
+  --jester-home-sage-bg: #EBF1EA;
+  --jester-home-sage-border: #C6D5C4;
+  --jester-home-sage-ink: #354E33;
+  --jester-home-sage-accent: #6E856B;
+
+  --jester-home-rose-bg: #F8ECEB;
+  --jester-home-rose-border: #E5C7C5;
+  --jester-home-rose-accent: #944448;
+  --jester-home-rose-soft: #C98B8D;
+
+  --jester-home-plum-bg: #F2ECF6;
+  --jester-home-plum-border: #DACAE4;
+  --jester-home-plum-ink: #583B60;
+
+  --jester-home-sand-glow: #F2DFC8;
+  --jester-home-coral-glow: #F28B66;
+  --jester-home-modal-backdrop: rgba(24, 26, 32, 0.54);
+  --jester-home-shadow-sm: 0 4px 16px rgba(24, 26, 32, 0.04);
+  --jester-home-shadow-md: 0 14px 36px rgba(24, 26, 32, 0.08);
+  --jester-home-shadow-lg: 0 24px 60px rgba(24, 26, 32, 0.22);
 }

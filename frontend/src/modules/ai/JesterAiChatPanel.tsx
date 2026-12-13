@@ -27,7 +27,7 @@ function createIdempotencyKey(): string {
 export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
   initialContext,
   onClose,
-  title = 'კითხე ჯესტერს',
+  title = 'ჰკითხე ჯესტერს',
 }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();

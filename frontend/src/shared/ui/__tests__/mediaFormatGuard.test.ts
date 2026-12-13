@@ -62,5 +62,15 @@ describe("Canonical Media & Image Format Design System Guard", () => {
       /\.social-thumbnails\s+button\s*\{[^}]*aspect-ratio:\s*1\b/s,
       "Gallery thumbnails in social-profile.css must use 3:4 portrait, not 1:1 cubes"
     );
+
+    const homeRebuildCss = fs.readFileSync(
+      path.join(SRC_DIR, "modules/home/homeRebuild.css"),
+      "utf-8"
+    );
+    assert.match(
+      homeRebuildCss,
+      /\.home-hero-portrait-frame,\s*\.home-hero-portrait-frame\.is-initials\s*\{[^}]*aspect-ratio:\s*var\(--jester-media-ratio-portrait\)/s,
+      "Hero photo and initials fallback must share the canonical 3:4 portrait aspect ratio"
+    );
   });
 });

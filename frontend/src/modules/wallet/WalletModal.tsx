@@ -89,7 +89,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
 
           {/* Pricing & Value Grid */}
           <div className="wallet-pricing-section">
-            <h4 className="wallet-section-heading">განბლოკვის ტარიფები</h4>
+            <h4 className="wallet-section-heading">გახსნის ტარიფები</h4>
             <div className="wallet-pricing-grid">
               <div className="wallet-pricing-item">
                 <span className="wallet-pricing-name">კვირის ენერგია</span>

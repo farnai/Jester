@@ -176,12 +176,12 @@ def spend_stars_and_entitle(
 
     # Human-readable Georgian description
     if item_type == "weekly_energy":
-        desc_ka = f"კვირის ენერგიის განბლოკვა ({item_key})"
+        desc_ka = f"კვირის ენერგიის გახსნა ({item_key})"
     elif item_type == "personal_layer":
         layer_label = PERSONAL_LAYER_LABELS_KA.get(item_key, item_key)
-        desc_ka = f"პირადი შრის განბლოკვა: {layer_label}"
+        desc_ka = f"პირადი შრის გახსნა: {layer_label}"
     else:
-        desc_ka = f"{item_type} განბლოკვა ({item_key})"
+        desc_ka = f"{item_type} გახსნა ({item_key})"
 
     ref_id = f"{item_type}:{item_key}"
     meta_json = json.dumps(metadata or {})
@@ -221,7 +221,7 @@ def spend_stars_and_entitle(
                 "item_key": item_key,
                 "stars_spent": 0,
                 "balance_after": current_balance,
-                "message": "კონტენტი უკვე განბლოკილია.",
+                "message": "ეს მასალა უკვე გახსნილია.",
             }
 
         # 3. Balance verification
@@ -277,7 +277,7 @@ def spend_stars_and_entitle(
         "item_key": item_key,
         "stars_spent": cost,
         "balance_after": new_balance,
-        "message": f"კონტენტი წარმატებით განბლოკილია ({cost} ✦).",
+        "message": f"მასალა წარმატებით გაიხსნა ({cost} ✦).",
     }
 
 

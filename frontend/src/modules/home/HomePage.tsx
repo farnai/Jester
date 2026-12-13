@@ -1,17 +1,34 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
 import { HomeDailyEnergy } from './HomeDailyEnergy';
+import { HomeFeatureTrio } from './HomeFeatureTrio';
 import { HomeDoDont } from './HomeDoDont';
 import { HomePersonalInsights } from './HomePersonalInsights';
 import { HomeNewPeople } from './HomeNewPeople';
+import { excludeHeroPerson, guidanceItems, selectHeroDiscoveryCandidates } from './homeModel';
 import './home.css';
 import './homeRebuild.css';
 
 export function HomePage() {
   const { user } = useAuth();
+  const [selfExpandSignal, setSelfExpandSignal] = useState(0);
+  const [heroIdx, setHeroIdx] = useState(0);
 
-  // 1. Daily Energy (Section 1 & 2)
+  useEffect(() => {
+    setHeroIdx(0);
+  }, [user?.id]);
+
+  const profile = useQuery({
+    queryKey: ['profile', 'me'],
+    queryFn: API.profiles.getMyProfile,
+    enabled: !!user,
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  // 1. Daily Energy & Guidance
   const daily = useQuery({
     queryKey: ['daily-energy', user?.id],
     queryFn: () => API.interpretations.getDailyEnergy('auto', 'ka'),
@@ -20,7 +37,7 @@ export function HomePage() {
     retry: 1,
   });
 
-  // 3. Personal Insights 7-layer Catalog (Section 3)
+  // 2. Personal Insights 7-Layer Catalog
   const personalCatalog = useQuery({
     queryKey: ['personal-catalog', user?.id],
     queryFn: () => API.interpretations.getPersonalCatalog('ka'),
@@ -29,11 +46,32 @@ export function HomePage() {
     retry: 1,
   });
 
-  // 4. New People Discovery (Section 4) - Newest registered 18+ users
-  const newPeople = useQuery({
+  // 3. Connections (real accepted & pending relationships)
+  const connections = useQuery({
+    queryKey: ['connections'],
+    queryFn: API.connections.list,
+    enabled: !!user,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  // 4a. Viewer-scoped Live Discovery Hero Pool (stable order + verified common interest preference)
+  const discoveryHero = useQuery({
+    queryKey: ['discovery-home-hero', user?.id],
+    queryFn: async () => {
+      const res = await API.discovery.people({ limit: 24 });
+      return res.items || [];
+    },
+    enabled: !!user,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  // 4b. Below-the-fold Newest People Showcase (deduplicated against featured Hero profile)
+  const discoveryNewest = useQuery({
     queryKey: ['discovery-newest', user?.id],
     queryFn: async () => {
-      const res = await API.discovery.people({ order: 'newest', limit: 6 });
+      const res = await API.discovery.people({ order: 'newest', limit: 10 });
       return res.items || [];
     },
     enabled: !!user,
@@ -42,20 +80,85 @@ export function HomePage() {
   });
 
   const hasBirthData = !!personalCatalog.data?.has_data;
+  const connList = connections.data || [];
+
+  const heroCandidates = selectHeroDiscoveryCandidates(
+    discoveryHero.data || [],
+    connList,
+    user?.id || ''
+  );
+  const safeHeroIdx = heroCandidates.length > 0 ? heroIdx % heroCandidates.length : 0;
+  const featuredPerson = heroCandidates[safeHeroIdx] || null;
+
+  const lowerCandidates = excludeHeroPerson(
+    discoveryNewest.data && discoveryNewest.data.length > 0
+      ? discoveryNewest.data
+      : discoveryHero.data || [],
+    featuredPerson?.id
+  );
+
+  const leadDo = daily.data?.do_items?.[0]?.label || guidanceItems(daily.data?.do)[0] || null;
+  const leadDont = daily.data?.dont_items?.[0]?.label || guidanceItems(daily.data?.dont)[0] || null;
+
+  const handleFocusSelfLayers = () => {
+    setSelfExpandSignal((n) => n + 1);
+    const el = document.getElementById('home-self-layers');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleFocusCompass = () => {
+    const el = document.getElementById('home-compass-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
-    <main className="jester-home-container" lang="ka">
+    <main className="jester-home-container jester-home-redesign" lang="ka">
       <div className="jester-home-layout">
-        {/* SECTION 1: დღის ენერგია (Daily Energy) */}
+        {/* 1. DYNAMIC SOCIAL HERO: Daily Message (left) + Live Eligible Discovery Spotlight (right) */}
         <HomeDailyEnergy
           data={daily.data}
           isLoading={daily.isLoading}
           isError={daily.isError}
           hasBirthData={hasBirthData}
           onRetry={() => void daily.refetch()}
+          featuredPerson={featuredPerson}
+          heroCandidatesCount={heroCandidates.length}
+          heroIndex={safeHeroIdx}
+          isLoadingDiscovery={discoveryHero.isLoading}
+          isErrorDiscovery={discoveryHero.isError}
+          onRetryDiscovery={() => void discoveryHero.refetch()}
+          onNextHero={() => setHeroIdx((n) => (n + 1) % Math.max(1, heroCandidates.length))}
         />
 
-        {/* SECTION 2: იხეირე / არ მიჰქარო (Do & Don't) */}
+        {/* 2. SUPPORTING TRIO: Real Connections, 7-Layer Progress, Today's Compass (Zero static photos) */}
+        <HomeFeatureTrio
+          connections={connList}
+          hasBirthData={hasBirthData}
+          viewerAvatarUrl={profile.data?.avatar_url}
+          viewerName={profile.data?.display_name}
+          catalog={personalCatalog.data}
+          leadDo={leadDo}
+          leadDont={leadDont}
+          onFocusSelfLayers={handleFocusSelfLayers}
+          onFocusCompass={handleFocusCompass}
+        />
+
+        {/* 3. BELOW-THE-FOLD: DISCOVERY SHOWCASE (Deduplicated against Hero) */}
+        <HomeNewPeople
+          people={lowerCandidates}
+          connections={connList}
+          viewerId={user?.id}
+          hasHeroPerson={!!featuredPerson}
+          isLoading={discoveryNewest.isLoading}
+          isError={discoveryNewest.isError}
+          onRetry={() => void discoveryNewest.refetch()}
+        />
+
+        {/* 4. BELOW-THE-FOLD: DAILY COMPASS DETAILS (იხეირე / არ მიჰქარო) */}
         <HomeDoDont
           doItems={daily.data?.do}
           dontItems={daily.data?.dont}
@@ -65,20 +168,13 @@ export function HomePage() {
           isError={daily.isError}
         />
 
-        {/* SECTION 3: გაიცანი საკუთარი თავი (Personal Insights) */}
+        {/* 5. BELOW-THE-FOLD: SELF-DISCOVERY 7-LAYER INDEX & ACCORDION */}
         <HomePersonalInsights
           catalog={personalCatalog.data}
           isLoading={personalCatalog.isLoading}
           isError={personalCatalog.isError}
+          expandSignal={selfExpandSignal}
           onRetry={() => void personalCatalog.refetch()}
-        />
-
-        {/* SECTION 4: ახალი ადამიანები (New People) */}
-        <HomeNewPeople
-          people={newPeople.data || []}
-          isLoading={newPeople.isLoading}
-          isError={newPeople.isError}
-          onRetry={() => void newPeople.refetch()}
         />
       </div>
     </main>

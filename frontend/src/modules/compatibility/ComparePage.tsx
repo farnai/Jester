@@ -278,11 +278,11 @@ export const ComparePage: React.FC = () => {
         }}
       >
         <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--jester-text-secondary)" }}>
-          გამოთვლის მოდელი: {data.engine_version || scoringVersion.toUpperCase()}
+          ანალიზის მოდელი: {data.engine_version || scoringVersion.toUpperCase()}
         </span>
         <div
           role="group"
-          aria-label="სინასტრიის მოდელის შედარება"
+          aria-label="თავსებადობის მოდელის შედარება"
           style={{
             display: "inline-flex",
             padding: "0.2rem",

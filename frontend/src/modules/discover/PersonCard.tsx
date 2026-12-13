@@ -106,7 +106,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({ person, connectionStatus
                 minWidth: "48px",
                 flexShrink: 0,
               }}
-              title="სინასტრიული თანხვედრის ინდექსი (Curiosity Score)"
+              title="თავსებადობის საორიენტაციო ქულა"
             >
               <span style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--jester-brand-orange-800)", lineHeight: 1 }}>
                 {score}
