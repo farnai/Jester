@@ -58,9 +58,18 @@ export function HomePage() {
   // 4a. Viewer-scoped Live Discovery Hero Pool (stable order + verified common interest preference)
   const discoveryHero = useQuery({
     queryKey: ['discovery-home-hero', user?.id],
-    queryFn: async () => {
-      const res = await API.discovery.people({ limit: 24 });
-      return res.items || [];
+    queryFn: async ({ signal }) => {
+      // Search the eligible pool for shared interests before pagination,
+      // not just the first page of the unfiltered results.
+      const [shared, general] = await Promise.allSettled([
+        API.discovery.people({ shared_only: true, limit: 12 }, signal),
+        API.discovery.people({ limit: 24 }, signal),
+      ]);
+      if (shared.status === 'rejected' && general.status === 'rejected') throw general.reason;
+      return [
+        ...(shared.status === 'fulfilled' ? shared.value.items : []),
+        ...(general.status === 'fulfilled' ? general.value.items : []),
+      ];
     },
     enabled: !!user,
     staleTime: 30_000,

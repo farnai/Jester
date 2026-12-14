@@ -280,7 +280,7 @@ export const MePage: React.FC = () => {
               <p>
                 პერსონალური პორტრეტისა და სხვა ადამიანებთან შედარებისთვის დაამატე დაბადების თარიღი და ადგილი.
               </p>
-              <Link to="/onboarding/birth-data" style={{ textDecoration: "none" }}>
+              <Link to="/me/birth-data" style={{ textDecoration: "none" }}>
                 <Button variant="brand" size="md">
                   მონაცემების შეყვანა
                 </Button>
@@ -350,7 +350,7 @@ export const MePage: React.FC = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => navigate("/onboarding/birth-data")}
+                    onClick={() => navigate("/me/birth-data")}
                   >
                     დაბადების მონაცემების შეცვლა
                   </Button>
@@ -479,7 +479,7 @@ export const MePage: React.FC = () => {
               <h3>დაბადების მონაცემები</h3>
               <p>დაბადების თარიღი, დრო და ადგილი დაცულია და საჯაროდ არასდროს ჩანს.</p>
             </div>
-            <Link to="/onboarding/birth-data" style={{ textDecoration: "none" }}>
+            <Link to="/me/birth-data" style={{ textDecoration: "none" }}>
               <Button variant="secondary" size="sm">
                 მონაცემების შეცვლა
               </Button>

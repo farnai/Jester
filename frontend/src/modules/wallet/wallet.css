@@ -77,7 +77,7 @@
   background: var(--jester-color-surface, #FFFFFF);
   border: 1px solid var(--jester-primitive-border-soft-alt, #EFEAE3);
   border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(18, 22, 28, 0.22);
+  box-shadow: 0 20px 50px var(--jester-color-wallet-dialog-shadow);
   display: flex;
   flex-direction: column;
   overflow: hidden;

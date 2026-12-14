@@ -1,5 +1,6 @@
+import { formatGeorgianTimestamp } from '../../shared/ui/birthDateUtils';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
@@ -18,8 +19,10 @@ export function ChatPage() {
 function Conversation({ id }: { id: string }) {
   const { user } = useAuth();
   const [params] = useSearchParams();
+  const location = useLocation();
   const cache = useQueryClient();
-  const [text, setText] = useState((params.get('starter') || '').slice(0,2000));
+  const starter = typeof location.state?.starter === 'string' ? location.state.starter : params.get('starter') ?? '';
+  const [text, setText] = useState(starter.slice(0,2000));
   const [startersOpen, setStartersOpen] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   const [visible, setVisible] = useState(document.visibilityState === 'visible');
@@ -29,9 +32,9 @@ function Conversation({ id }: { id: string }) {
   const nearBottom = useRef(true), olderAnchor = useRef<{height: number; top: number} | null>(null);
   const attempt = useRef<{body:string;nonce:string} | undefined>(undefined);
   const acknowledged = useRef('');
-  const conversation = useQuery({ queryKey: ['conversation', id], queryFn: () => API.conversations.get(id), retry: false, networkMode: 'always' });
+  const conversation = useQuery({ queryKey: ['conversation', id, user?.id], queryFn: () => API.conversations.get(id), retry: false, networkMode: 'always' });
   const history = useInfiniteQuery({
-    queryKey: ['messages', id], initialPageParam: '',
+    queryKey: ['messages', id, user?.id], initialPageParam: '',
     queryFn: ({ pageParam, signal }) => API.conversations.messagePage(id, pageParam || undefined, signal),
     getNextPageParam: page => page.next_cursor || undefined,
     enabled: !!conversation.data && !conversation.isError, retry: 1, networkMode: 'always', refetchInterval: 15000,
@@ -47,7 +50,7 @@ function Conversation({ id }: { id: string }) {
       setText(''); attempt.current = undefined; nearBottom.current = true; setAtBottom(true);
       void cache.invalidateQueries({ queryKey: ['messages',id] }, { cancelRefetch: false });
       void cache.invalidateQueries({ queryKey: ['conversations'] });
-      input.current?.focus();
+      input.current?.focus({ preventScroll: true });
     },
     onError: error => { if (isUnavailable(error)) void conversation.refetch(); },
   });
@@ -106,7 +109,7 @@ function Conversation({ id }: { id: string }) {
       {history.isError && <div role="alert"><p>შეტყობინებები ვერ განახლდა.</p><button onClick={() => history.refetch()}>ხელახლა ცდა</button></div>}
       {history.hasNextPage && <button className="chat-older" disabled={history.isFetching} onClick={() => { const el=stream.current!; olderAnchor.current={height:el.scrollHeight,top:el.scrollTop}; nearBottom.current=false; void history.fetchNextPage().then(r => { if (r.isError) olderAnchor.current=null; }); }}>ძველი შეტყობინებები</button>}
       {!history.isPending && !history.isError && !messages.length && <div className="messaging-empty"><h2>საუბარი აქ იწყება</h2><p>მიესალმე ან აირჩიე JESTER-ის სასაუბრო ფრაზა.</p></div>}
-      {messages.map(m => <article className={`chat-message${m.sender_user_id===user?.id?' is-mine':''}`} key={m.id} data-message-id={m.id}><p>{m.body}</p><time dateTime={m.created_at}>{new Date(m.created_at).toLocaleString('ka-GE',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time></article>)}
+      {messages.map(m => <article className={`chat-message${m.sender_user_id===user?.id?' is-mine':''}`} key={m.id} data-message-id={m.id}><p>{m.body}</p><time dateTime={m.created_at}>{formatGeorgianTimestamp(m.created_at)}</time></article>)}
     </div>
     {!atBottom && <button className="chat-latest" onClick={() => { nearBottom.current=true; setAtBottom(true); if(stream.current) stream.current.scrollTop=stream.current.scrollHeight; }}>ბოლო შეტყობინებებზე ↓</button>}
     <details className="chat-starters" open={startersOpen} onToggle={e => setStartersOpen(e.currentTarget.open)}><summary>JESTER · საუბრის დასაწყისი</summary>{startersOpen && <div>{why.isPending ? <p role="status">ფრაზები იტვირთება…</p> : why.isError ? <p>ფრაზები ვერ ჩაიტვირთა. <button onClick={() => why.refetch()}>ხელახლა ცდა</button></p> : starters.length ? starters.map((starter,i) => <button key={i} onClick={() => { setText(starter.slice(0,2000)); setStartersOpen(false); input.current?.focus(); }}>{starter}</button>) : <p>სასაუბრო ფრაზები ამ კავშირისთვის ჯერ მიუწვდომელია.</p>}</div>}</details>

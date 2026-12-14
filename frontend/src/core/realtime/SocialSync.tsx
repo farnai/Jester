@@ -5,7 +5,7 @@ import { API } from '../api/endpoints';
 import { supabase } from './supabase';
 
 export function refreshSocial(cache: QueryClient) {
-  for (const key of ['connections', 'conversations', 'conversation', 'messages', 'discovery-deck', 'profile', 'photos', 'person-interests', 'why-starters', 'why-experience', 'compatibility-us']) {
+  for (const key of ['connections', 'conversations', 'conversation', 'messages', 'discovery-deck', 'discovery-home-hero', 'discovery-newest', 'profile', 'photos', 'person-interests', 'person-traits', 'person-intentions', 'why-starters', 'why-experience', 'compatibility-us']) {
     void cache.invalidateQueries({ queryKey: [key] }, { cancelRefetch: false });
   }
 }

@@ -13,6 +13,7 @@ This describes implemented local behavior. The larger Discovery Preferences & Fe
 | `q` | Trimmed, case-insensitive literal display-name substring, maximum 80 characters |
 | `city_id` | Exact canonical current-city UUID; never birth location |
 | `shared_only` | At least one mutually declared active interest in an active category |
+| `interest_id` | One exact, mutually declared active interest UUID in an active category; non-owned interests produce no results. |
 
 Response: `{items: DiscoveryPerson[], next_cursor: UUID | null}`. Ordering is ascending immutable profile UUID, not ranking. The cursor is the last returned UUID when another page exists. This is not a snapshot: eligibility changes apply to subsequent requests; newly inserted lower UUIDs appear after restarting. Names and biographies are never deduplication keys.
 

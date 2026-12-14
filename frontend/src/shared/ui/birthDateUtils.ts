@@ -24,6 +24,15 @@ export const GEORGIAN_MONTHS: GeorgianMonth[] = [
   { value: "12", num: 12, name: "დეკემბერი" },
 ];
 
+// Keep Georgian labels stable in browsers without Georgian Intl locale data.
+export function formatGeorgianTimestamp(value: string): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '—';
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${date.getDate()} ${GEORGIAN_MONTHS[date.getMonth()].name} · ${hh}:${mm}`;
+}
+
 export interface DateParts {
   day: string; // "01" - "31" or ""
   month: string; // "01" - "12" or ""

@@ -1,6 +1,7 @@
 import React from "react";
 import { Card } from "../../../shared/ui";
 import { Dimensions } from "../../../core/api/types";
+import { DIMENSION_LABELS, displayedDimensionScore } from "../dimensionPresentation";
 
 interface DimensionCardsProps {
   dimensions?: Dimensions | null;
@@ -19,28 +20,28 @@ interface DimensionConfig {
 const DIMENSIONS_CONFIG: DimensionConfig[] = [
   {
     key: "emotional_harmony",
-    title: "ემოციური კომფორტი",
+    title: DIMENSION_LABELS.emotional_harmony,
     icon: "🌊",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "communication",
-    title: "დიალოგი & გაგება",
+    title: DIMENSION_LABELS.communication,
     icon: "💡",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "attraction",
-    title: "მუხტი & ქიმია",
+    title: DIMENSION_LABELS.attraction,
     icon: "🔥",
     accentColor: "var(--jester-brand-orange-800)",
     barColor: "var(--jester-brand-orange-500)",
   },
   {
     key: "growth_long_term",
-    title: "გამძლეობა & სტრუქტურა",
+    title: DIMENSION_LABELS.growth_long_term,
     icon: "🌱",
     accentColor: "var(--jester-support-sage-ink)",
     barColor: "var(--jester-support-sage-500)",
@@ -48,10 +49,10 @@ const DIMENSIONS_CONFIG: DimensionConfig[] = [
 ];
 
 const getQualitativeDescription = (value: number): string => {
-  if (value >= 75) return "მაღალი რეზონანსი — ერთმანეთს ბუნებრივად უგებთ და ტემპში ჯდებით";
-  if (value >= 58) return "ჯანსაღი ბაზა — არის საერთო საყრდენიც და ცოცხალი ინტერესიც";
-  if (value >= 42) return "შერეული დინამიკა — სხვადასხვა რიტმი, რომელიც შეთანხმებას ითხოვს";
-  return "დაბალი თანხვედრა — აქ სხვაობები მკაფიოდ იგრძნობა და მოთმინება სჭირდება";
+  if (value >= 75) return "ამ ნაწილში გამოთვლა ძლიერ თანხვედრას აჩვენებს";
+  if (value >= 58) return "ამ ნაწილში საერთო საყრდენი იკვეთება";
+  if (value >= 42) return "ამ ნაწილში თანხვედრაც ჩანს და განსხვავებაც";
+  return "ამ ნაწილში განსხვავებები უფრო მკაფიოა";
 };
 
 export const DimensionCards: React.FC<DimensionCardsProps> = ({
@@ -59,7 +60,7 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({
   frictionIndex,
   balanceLabel,
 }) => {
-  if (!dimensions || Object.keys(dimensions).length === 0) {
+  if (!dimensions || !DIMENSIONS_CONFIG.some(({ key }) => displayedDimensionScore(dimensions[key]) !== null)) {
     return null;
   }
 
@@ -83,10 +84,10 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({
               color: "var(--jester-text-primary)",
             }}
           >
-            ურთიერთობის 4 განზომილება
+            როგორ ეწყობით
           </h2>
           <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
-            როგორ ნაწილდება კომფორტი, დიალოგი, მუხტი და გრძელვადიანი გამძლეობა.
+            Jester-ის ქულები 100-დან, არსებული გამოთვლის მიხედვით. ეს არ არის წარმატების ალბათობა.
           </p>
         </div>
 
@@ -116,9 +117,9 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({
         }}
       >
         {DIMENSIONS_CONFIG.map((dim) => {
-          const value = dimensions[dim.key] ?? 50;
-          const rounded = Math.round(value);
-          const qualitative = getQualitativeDescription(value);
+          const rounded = displayedDimensionScore(dimensions[dim.key]);
+          if (rounded === null) return null;
+          const qualitative = getQualitativeDescription(rounded);
 
           return (
             <Card
@@ -162,7 +163,7 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({
                       color: dim.accentColor,
                     }}
                   >
-                    {rounded}%
+                    {rounded}/100
                   </span>
                 </div>
 

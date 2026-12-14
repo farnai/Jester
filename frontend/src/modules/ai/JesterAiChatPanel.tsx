@@ -8,6 +8,7 @@ import { trackEvent } from '../../core/analytics/analytics';
 import { WalletModal } from '../wallet/WalletModal';
 import { useWallet } from '../wallet/useWallet';
 import { JesterCrest } from './JesterCrest';
+import { discardUnconfirmedTurn, getChatAttempt, type ChatAttempt } from './chatRecovery';
 import type {
   AiDailyContextInput,
   AiMessageItem,
@@ -108,10 +109,11 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
   const [inputText, setInputText] = useState<string>(starterPrompt);
   const [messages, setMessages] = useState<AiMessageItem[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [wasStopped, setWasStopped] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [quotaOverride, setQuotaOverride] = useState<Partial<AiQuotaResponse> | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
-  const pendingKeyRef = useRef<string | null>(null);
+  const pendingAttemptRef = useRef<ChatAttempt | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -130,7 +132,7 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
   });
 
   const historyQuery = useQuery({
-    queryKey: ['ai-conversation', conversationId],
+    queryKey: ['ai-conversation', user?.id, conversationId],
     queryFn: () => API.ai.getConversation(conversationId!),
     enabled: !!user && !!conversationId && !isStreaming,
     retry: false,
@@ -177,6 +179,7 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
       abortRef.current = controller;
 
       setErrorMsg(null);
+      setWasStopped(false);
       setIsStreaming(true);
       setMessages((prev) => [
         ...prev,
@@ -235,27 +238,23 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
           controller.signal
         );
       } catch (err) {
-        // Remove empty assistant placeholder and restore user draft if stream failed before any answer
-        setMessages((prev) => {
-          const copy = [...prev];
-          if (copy.length >= 2 && copy[copy.length - 1].role === 'assistant' && !copy[copy.length - 1].content) {
-            copy.pop();
-            if (copy.length >= 1 && copy[copy.length - 1].role === 'user' && copy[copy.length - 1].content === payload.message) {
-              copy.pop();
-            }
-          }
-          return copy;
-        });
+        // Until the terminal event confirms persistence, the pair is only optimistic.
+        setMessages((prev) => discardUnconfirmedTurn(prev, payload.message));
         setInputText((curr) => curr || payload.message);
+        if (controller.signal.aborted) {
+          setWasStopped(true);
+          throw new DOMException('Cancelled', 'AbortError');
+        }
         throw err;
       } finally {
+        if (abortRef.current === controller) abortRef.current = null;
         setIsStreaming(false);
       }
 
       return doneResponse;
     },
     onSuccess: (res: any) => {
-      pendingKeyRef.current = null;
+      pendingAttemptRef.current = null;
       if (!res) return;
       trackEvent('jester_ai_question_sent', {
         remaining: res.usage?.remaining_free_questions ?? -1,
@@ -274,6 +273,10 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
       void queryClient.invalidateQueries({ queryKey: ['ai-quota', user?.id] });
     },
     onError: (err: unknown) => {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        void queryClient.invalidateQueries({ queryKey: ['ai-quota', user?.id] });
+        return;
+      }
       if (err instanceof ApiClientError && err.statusCode === 402) {
         const body = err.data || {};
         setQuotaOverride((prev) => ({
@@ -329,19 +332,20 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
     e.preventDefault();
     const trimmed = inputText.trim();
     if (!trimmed || sendMutation.isPending || isStreaming) return;
-    if (!pendingKeyRef.current) {
-      pendingKeyRef.current = createIdempotencyKey();
-    }
-    sendMutation.mutate({ message: trimmed, idempotencyKey: pendingKeyRef.current });
+    const fingerprint = JSON.stringify([storageKey, trimmed, initialContext ?? null, surfaceContext ?? null]);
+    const attempt = getChatAttempt(pendingAttemptRef.current, fingerprint, createIdempotencyKey);
+    pendingAttemptRef.current = attempt;
+    sendMutation.mutate({ message: trimmed, idempotencyKey: attempt.key });
   };
 
   const handleNewConversation = () => {
     if (isStreaming) return;
     abortRef.current?.abort();
-    pendingKeyRef.current = null;
+    pendingAttemptRef.current = null;
     setConversationId(null);
     writeStoredConvId(storageKey, null);
     setMessages([]);
+    setWasStopped(false);
     setErrorMsg(null);
   };
 
@@ -363,7 +367,7 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
           <JesterCrest size={compact ? 34 : 40} />
           <div className="jester-ai-header-copy">
             <h3 className="jester-ai-title">{title}</h3>
-            <p className="jester-ai-subtitle">სამეფო კარის მასხარა · სიმბოლური პორტრეტით</p>
+            <p className="jester-ai-subtitle">შენი პირადი მასხარა</p>
           </div>
         </div>
 
@@ -422,11 +426,19 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
       )}
 
       <div className="jester-ai-messages" ref={listRef} role="log" aria-live="polite">
-        {messages.length === 0 ? (
+        {conversationId && historyQuery.isPending && !isStreaming && messages.length === 0 ? (
+          <p className="jester-ai-empty" role="status">საუბარი იტვირთება…</p>
+        ) : conversationId && historyQuery.isError && !isStreaming && messages.length === 0 ? (
+          <div className="jester-ai-empty-wrap">
+            <p className="jester-ai-empty" role="alert">საუბრის ისტორია ვერ ჩაიტვირთა.</p>
+            <button type="button" className="jester-ai-starter-chip" onClick={() => void historyQuery.refetch()}>
+              თავიდან ცდა
+            </button>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="jester-ai-empty-wrap">
             <p className="jester-ai-empty">
-              დაუსვი ჯესტერს კითხვა დღევანდელ განწყობაზე ან საკუთარ თავზე. საუბარი დაცულია და პირადი
-              დაბადების კოორდინატები AI-ს არ გადაეცემა.
+              რა გინდა დღეს უკეთ გაიგო საკუთარ თავზე ან შენს ურთიერთობებზე?
             </p>
             <div className="jester-ai-starter-chips">
               {starterChips.map((chip) => (
@@ -509,6 +521,10 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
         </div>
       )}
 
+      {wasStopped && (
+        <p className="jester-ai-stop-status" role="status">პასუხი შეწყდა. კითხვა შენახულია ველში.</p>
+      )}
+
       {errorMsg && (
         <p className="jester-ai-error" role="alert">
           {errorMsg}
@@ -521,28 +537,43 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="ჰკითხე ჯესტერს…"
-          rows={compact ? 2 : 2}
+          aria-label="ჰკითხე ჯესტერს"
+          rows={2}
           maxLength={2000}
           disabled={sendMutation.isPending || isStreaming || isExhausted}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               handleSubmit(e);
             }
           }}
         />
-        <button
-          type="submit"
-          className="jester-ai-send-btn"
-          disabled={!inputText.trim() || sendMutation.isPending || isStreaming || isExhausted}
-          aria-label="გაგზავნა"
-        >
-          {isStreaming ? '…' : '→'}
-        </button>
+        {isStreaming ? (
+          <button
+            key="stop"
+            type="button"
+            className="jester-ai-send-btn"
+            onClick={() => abortRef.current?.abort()}
+            aria-label="პასუხის შეწყვეტა"
+            title="პასუხის შეწყვეტა"
+          >
+            <span aria-hidden="true">■</span>
+          </button>
+        ) : (
+          <button
+            key="send"
+            type="submit"
+            className="jester-ai-send-btn"
+            disabled={!inputText.trim() || sendMutation.isPending || isExhausted}
+            aria-label="გაგზავნა"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        )}
       </form>
 
       <p className="jester-ai-privacy-foot">
-        კოორდინატები და დაბადების თარიღი AI-ს არ გადაეცემა — გამოიყენება მხოლოდ ზოდიაქოს ნიშნები და ინტერესები.
+        დაბადების თარიღი და ზუსტი კოორდინატები AI-ს არ გადაეცემა.
       </p>
 
       <WalletModal isOpen={walletOpen} onClose={() => setWalletOpen(false)} />

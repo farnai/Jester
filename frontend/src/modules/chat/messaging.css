@@ -21,8 +21,8 @@
 .inbox-ai-badge { padding: 2px 8px; border-radius: 999px; background: var(--jester-home-terracotta-bg); color: var(--jester-home-vermilion); border: 1px solid var(--jester-home-terracotta-border); font-size: 0.7rem; font-weight: 800; }
 .inbox-copy { flex: 1; min-width: 0; color: var(--jester-text-primary); }
 .inbox-copy strong { overflow-wrap: anywhere; }
-.inbox-copy p { margin: 8px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--jester-text-secondary); font-size: .85rem; }
-.inbox-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 110px; font-size: .7rem; color: var(--jester-text-secondary); }
+.inbox-copy p { margin: 8px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--jester-color-chat-secondary-text); font-size: .85rem; }
+.inbox-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 110px; font-size: .7rem; color: var(--jester-color-chat-secondary-text); }
 .inbox-unread { border-radius: 20px; background: var(--jester-color-chat-unread-badge-bg, var(--jester-color-brand-primary, #FF7A2F)); color: var(--jester-color-chat-unread-badge-text, var(--jester-color-text-primary, #222630)); min-width: 24px; padding: 4px 7px; text-align: center; font-weight: 700; }
 .connection-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .connection-tabs [aria-pressed=true] { background: var(--jester-text-primary); color: var(--jester-primitive-white, #FFFFFF); }
@@ -42,7 +42,7 @@
 .chat-message { flex-shrink: 0; align-self: flex-start; max-width: 82%; background: var(--jester-color-chat-bubble-received-bg, var(--jester-surface-alt, #FAF8F5)); border: 1px solid var(--jester-color-chat-bubble-received-border, var(--jester-border-soft, #EFEAE3)); border-radius: 16px 16px 16px 4px; padding: 12px 14px; }
 .chat-message.is-mine { align-self: flex-end; background: var(--jester-color-chat-bubble-sent-bg, var(--jester-accent-peach, #F5DDD1)); border-radius: 16px 16px 4px 16px; }
 .chat-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: .95rem; }
-.chat-message time { display: block; font-size: .65rem; color: var(--jester-text-secondary); text-align: right; margin-top: 8px; }
+.chat-message time { display: block; font-size: .65rem; color: var(--jester-color-chat-secondary-text); text-align: right; margin-top: 8px; }
 .chat-older { align-self: center; flex-shrink: 0; font-size: .8rem !important; }
 .chat-latest { align-self: center; font-size: .75rem !important; flex-shrink: 0; }
 .chat-starters { flex-shrink: 0; border-top: 1px solid var(--jester-border-soft); font-size: .8rem; }

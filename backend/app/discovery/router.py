@@ -41,7 +41,7 @@ class DiscoveryPage(BaseModel):
     next_cursor: uuid.UUID | None
 
 
-def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=False, q='', order: Literal['id', 'newest'] = 'id'):
+def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=False, q='', order: Literal['id', 'newest'] = 'id', interest_id=None):
     # Keyset pagination or newest first; strictly enforces server-level 18+ eligibility on all queries.
     order_clause = 'ORDER BY p.created_at DESC, p.id DESC' if order == 'newest' else 'ORDER BY p.id'
     with db.cursor() as cur:
@@ -63,14 +63,14 @@ def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=F
                 AND (%s::uuid IS NULL OR p.id > %s)
                 AND (%s::uuid IS NULL OR p.current_city_id = %s)
                 AND (%s = '' OR position(lower(%s) in lower(p.display_name)) > 0)
-                AND (NOT %s OR EXISTS (
+                AND ((NOT %s AND %s::uuid IS NULL) OR EXISTS (
                     SELECT 1 FROM public.user_interests theirs
                     JOIN public.user_interests mine ON mine.interest_id = theirs.interest_id AND mine.user_id = %s
                     JOIN public.interests i ON i.id = theirs.interest_id AND i.status = 'active'
                     JOIN public.interest_categories cat ON cat.id = i.category_id AND cat.status = 'active'
-                    WHERE theirs.user_id = p.id))
+                    WHERE theirs.user_id = p.id AND (%s::uuid IS NULL OR theirs.interest_id = %s)))
             {order_clause} LIMIT %s''',
-            (viewer, viewer, viewer, viewer, viewer, after, after, city_id, city_id, q, q, shared_only, viewer, limit + 1))
+            (viewer, viewer, viewer, viewer, viewer, after, after, city_id, city_id, q, q, shared_only, interest_id, viewer, interest_id, interest_id, limit + 1))
         rows = cur.fetchall()
         more = len(rows) > limit
         rows = rows[:limit]
@@ -132,7 +132,7 @@ def discovery_page(db, viewer, limit=12, after=None, city_id=None, shared_only=F
 @router.get('/people', response_model=DiscoveryPage)
 def people(limit: int = Query(12, ge=1, le=24), after: uuid.UUID | None = None,
            city_id: uuid.UUID | None = None, shared_only: bool = False,
-           q: str = Query('', max_length=80),
+           q: str = Query('', max_length=80), interest_id: uuid.UUID | None = None,
            order: Literal['id', 'newest'] = Query('id'),
            current_user: AuthenticatedUser = Depends(require_adult_user), db=Depends(get_db)):
-    return discovery_page(db, current_user.id, limit, after, city_id, shared_only, q.strip(), order=order)
+    return discovery_page(db, current_user.id, limit, after, city_id, shared_only, q.strip(), order=order, interest_id=interest_id)

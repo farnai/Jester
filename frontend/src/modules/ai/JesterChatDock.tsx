@@ -57,7 +57,7 @@ export const JesterChatDock: React.FC = () => {
           type="button"
           className="jester-dock-launcher"
           onClick={() => openJester()}
-          aria-label="JESTER ჩატის გახსნა"
+          aria-label={unreadHumans > 0 ? `JESTER ჩატის გახსნა, ${unreadHumans} ახალი შეტყობინება` : 'JESTER ჩატის გახსნა'}
         >
           <JesterCrest size={28} />
           <span className="jester-dock-launcher-copy">

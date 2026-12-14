@@ -625,11 +625,13 @@
   --jester-color-stars-pill-bg-start: #FFFDF8;
   --jester-color-stars-card-start: #FFFDF8;
   --jester-color-stars-card-end: #FFF8EE;
+  --jester-color-wallet-dialog-shadow: rgba(18, 22, 28, 0.22);
   --jester-color-wallet-credit: #15803D;
   --jester-color-wallet-debit: #B91C1C;
   --jester-color-wallet-free-text: #2D5231;
 
   /* Chat & Messaging Domain Tokens */
+  --jester-color-chat-secondary-text: #4D534F;
   --jester-color-chat-bubble-received-bg: var(--jester-surface-alt, #FAF8F5);
   --jester-color-chat-bubble-received-border: var(--jester-border-soft, #EFEAE3);
   --jester-color-chat-bubble-sent-bg: var(--jester-accent-peach, #F5DDD1);

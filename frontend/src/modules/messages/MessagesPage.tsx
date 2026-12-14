@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
 import { ProfileImage } from '../../shared/ui/ProfileImage';
+import { formatGeorgianTimestamp } from '../../shared/ui/birthDateUtils';
 import { JesterCrest } from '../ai/JesterCrest';
 import '../chat/messaging.css';
 import '../ai/jester-ai.css';
@@ -95,12 +96,7 @@ export function MessagesPage() {
               </div>
               <div className="inbox-meta">
                 <time dateTime={item.last_activity_at}>
-                  {new Date(item.last_activity_at).toLocaleString('ka-GE', {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatGeorgianTimestamp(item.last_activity_at)}
                 </time>
                 {item.unread_count > 0 && (
                   <span className="inbox-unread" aria-label={`${item.unread_count} წაუკითხავი შეტყობინება`}>

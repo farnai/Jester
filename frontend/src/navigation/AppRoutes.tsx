@@ -14,6 +14,7 @@ import { ComparePage } from "../modules/compatibility/ComparePage";
 import { ConnectionsPage } from "../modules/connections/ConnectionsPage";
 import { MessagesPage } from "../modules/messages/MessagesPage";
 import { ChatPage } from "../modules/chat/ChatPage";
+import { PrivateBirthEditor } from "../modules/me/PrivateBirthEditor";
 import { MePage } from "../modules/me/MePage";
 import { NotificationsPage } from "../modules/notifications/NotificationsPage";
 import { JesterAiPage } from "../modules/ai/JesterAiPage";
@@ -153,6 +154,7 @@ export const AppRoutes: React.FC = () => {
 
         {/* 7. ME */}
         <Route path="me" element={<MePage />} />
+        <Route path="me/birth-data" element={<PrivateBirthEditor />} />
 
         {/* 8. NOTIFICATIONS */}
         <Route path="notifications" element={<NotificationsPage />} />

@@ -85,9 +85,18 @@ def test_pagination_unread_nonce_and_privacy(users):
     assert b.get(route+'/messages/page?before=bad').status_code==422
     assert b.get(route+'/messages/page?before='+str(uuid.uuid4())).status_code==404
     assert b.patch(route+'/read',json={'last_read_message_id':page['items'][-1]['id']}).json()['unread_count']==0
-    a.post(route+'/messages',json={'body':'Arrived after read boundary'})
+    sent_after_read = a.post(route+'/messages',json={'body':'Arrived after read boundary'})
+    assert sent_after_read.status_code == 201, sent_after_read.text
     assert b.patch(route+'/read',json={'last_read_message_id':older['items'][0]['id']}).json()['unread_count']==1
     assert b.get('/v1/conversations').json()[0]['unread_count']==1
+    # A new client (page reload) still sees the same persisted conversation.
+    reopened_b = client(users[1])
+    persisted = reopened_b.get(route + '/messages/page').json()['items']
+    assert persisted[-1]['id'] == sent_after_read.json()['id']
+    reply = reopened_b.post(route + '/messages', json={'body': 'Reply after reload'})
+    assert reply.status_code == 201, reply.text
+    reopened_a = client(users[0])
+    assert reopened_a.get(route + '/messages/page').json()['items'][-1] == reply.json()
     with db_manager.get_connection() as db:
         with db.transaction():
             db.execute('SET LOCAL ROLE authenticated')

@@ -56,7 +56,7 @@ import {
 
 export const API = {
   discovery: {
-    people: (filters: { q?: string; city_id?: string; shared_only?: boolean; after?: string; order?: 'id' | 'newest'; limit?: number }, signal?: AbortSignal) => {
+    people: (filters: { q?: string; city_id?: string; shared_only?: boolean; interest_id?: string; after?: string; order?: 'id' | 'newest'; limit?: number }, signal?: AbortSignal) => {
       const params = new URLSearchParams({ limit: String(filters.limit || 12) });
       Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, String(value)); });
       return apiRequest<DiscoveryPageResponse>(`/v1/discovery/people?${params}`, { signal });
@@ -98,6 +98,11 @@ export const API = {
 
   // Astrology & Birth Data (Official /v1/astrology/... namespace)
   astrology: {
+    saveOwnBirthData: (data: BirthDataPayload) =>
+      apiRequest<SafeDerivedAstrologyResponse>("/v1/astrology/birth-data", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
     getMySafeAstro: () =>
       apiRequest<SafeDerivedAstrologyResponse>("/v1/astrology/profile/safe-astro"),
     recalculate: () =>
