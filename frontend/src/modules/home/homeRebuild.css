@@ -2727,3 +2727,82 @@
     flex: 0 0 72%;
   }
 }
+
+.home-hero-self-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--jester-home-surface-soft);
+  border: 1px solid var(--jester-home-gold-hairline-soft);
+}
+
+.home-hero-self-triad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-hero-self-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--jester-home-ink);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--jester-home-card);
+  border: 1px solid var(--jester-home-card-border);
+}
+
+.home-hero-self-muted {
+  font-size: 0.8rem;
+  color: var(--jester-home-ink-muted);
+}
+
+.home-hero-self-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--jester-home-vermilion);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.home-trio-visual.is-radar {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-trio-radar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  z-index: 2;
+}
+
+.home-trio-radar-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--jester-home-card);
+  border: 1px solid var(--jester-home-gold-hairline);
+  color: var(--jester-home-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.home-trio-radar-pill:hover {
+  border-color: var(--jester-home-vermilion);
+  color: var(--jester-home-vermilion);
+}
+

@@ -13,14 +13,19 @@ import { Button, Input, Badge, Skeleton, LoadingState, ErrorState, CitySelector 
 import { formatElementKa, formatModalityKa, formatZodiacSign } from "../../shared/utils/profileFormatting";
 import { SocialIdentity } from "../people/SocialIdentity";
 import { AccountSafetyCard } from "../support/AccountSafetyCard";
+import { useJesterChat } from "../ai/JesterChatContext";
 import "./me.css";
 
 export const MePage: React.FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const { openJester } = useJesterChat();
   const [activeTab, setActiveTab] = useState<"insights" | "settings">("insights");
   const [recalcNotice, setRecalcNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [interestSearch, setInterestSearch] = useState("");
+  const [selectedInterestIds, setSelectedInterestIds] = useState<string[] | null>(null);
+  const [interestNotice, setInterestNotice] = useState<string | null>(null);
 
   const {
     data: profile,
@@ -100,6 +105,53 @@ export const MePage: React.FC = () => {
       queryClient.setQueryData(["profile", "me"], updated);
     },
   });
+
+  const interestCatalog = useQuery({
+    queryKey: ["preference-catalog", "interests-labels"],
+    queryFn: API.interests.list,
+    staleTime: 300_000,
+  });
+
+  const myInterests = useQuery({
+    queryKey: ["discovery-own-interest-ids", user?.id],
+    queryFn: API.interests.getMyInterests,
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+
+  const activeInterestIds = selectedInterestIds ?? myInterests.data?.interest_ids ?? [];
+
+  const saveInterestsMutation = useMutation({
+    mutationFn: (ids: string[]) => API.interests.setMyInterests(ids),
+    onSuccess: (res) => {
+      setSelectedInterestIds(res.interest_ids);
+      setInterestNotice("ინტერესები შენახულია.");
+      void queryClient.invalidateQueries({ queryKey: ["discovery-own-interest-ids"] });
+      void queryClient.invalidateQueries({ queryKey: ["discovery-deck"] });
+      void queryClient.invalidateQueries({ queryKey: ["discovery-home-hero"] });
+    },
+    onError: (err: Error) => {
+      setInterestNotice(err.message || "ინტერესების შენახვა ვერ მოხერხდა.");
+    },
+  });
+
+  const toggleInterest = (id: string) => {
+    setInterestNotice(null);
+    const current = activeInterestIds;
+    if (current.includes(id)) {
+      if (current.length <= 3) {
+        setInterestNotice("მინიმუმ 3 ინტერესი მაინც უნდა იყოს არჩეული.");
+        return;
+      }
+      setSelectedInterestIds(current.filter((item) => item !== id));
+    } else {
+      if (current.length >= 7) {
+        setInterestNotice("მაქსიმუმ 7 ინტერესის არჩევაა შესაძლებელი.");
+        return;
+      }
+      setSelectedInterestIds([...current, id]);
+    }
+  };
 
   const recalcMutation = useMutation({
     mutationFn: API.astrology.recalculate,
@@ -204,6 +256,9 @@ export const MePage: React.FC = () => {
           editable
           actions={
             <>
+              <Link to={`/people/${profile.id}`} className="me-public-preview-link">
+                როგორ ხედავენ სხვები ↗
+              </Link>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -238,7 +293,7 @@ export const MePage: React.FC = () => {
           className={`me-tab-btn${activeTab === "insights" ? " is-active" : ""}`}
           onClick={() => setActiveTab("insights")}
         >
-          ჩემი პორტრეტი
+          ჩემი შინაგანი პორტრეტი
         </button>
 
         <button
@@ -248,15 +303,32 @@ export const MePage: React.FC = () => {
           className={`me-tab-btn${activeTab === "settings" ? " is-active" : ""}`}
           onClick={() => setActiveTab("settings")}
         >
-          პარამეტრები
+          საჯარო პროფილი და პარამეტრები
         </button>
       </div>
 
       {activeTab === "insights" && (
-        <section className="me-section" role="tabpanel" aria-label="ჩემი პორტრეტი">
-          <div className="me-section-head">
-            <h2>შენი პორტრეტი</h2>
-            <p>როგორ გხედავს JESTER — ფილტრისა და თავაზიანი ნიღბების გარეშე.</p>
+        <section className="me-section" role="tabpanel" aria-label="ჩემი შინაგანი პორტრეტი">
+          <div className="me-section-head me-insights-head-row">
+            <div>
+              <h2>შენი შინაგანი პორტრეტი</h2>
+              <p>მხოლოდ შენთვის ხილული ანალიზი — სხვებთან არ საჯაროვდება.</p>
+            </div>
+            <button
+              type="button"
+              className="me-ask-jester-btn"
+              onClick={() =>
+                openJester({
+                  surfaceContext: {
+                    surface: "me",
+                    title: "ჩემი შინაგანი პორტრეტი",
+                    summary: natalObservations?.[0]?.interpretation?.text?.slice(0, 320),
+                  },
+                })
+              }
+            >
+              ჰკითხე ჯესტერს ჩემს ხასიათზე →
+            </button>
           </div>
 
           {loadingAstro || loadingNarrative ? (
@@ -472,6 +544,64 @@ export const MePage: React.FC = () => {
                 </div>
               )}
             </form>
+          </div>
+
+          <div className="me-settings-card me-interests-editor">
+            <div className="me-interests-editor-head">
+              <div>
+                <h3>ჩემი ინტერესები ({activeInterestIds.length}/7)</h3>
+                <p>აირჩიე 3–7 რეალური ინტერესი, რომ სხვებთან საერთო თემები გამოჩნდეს.</p>
+              </div>
+              <Button
+                variant="brand"
+                size="sm"
+                isLoading={saveInterestsMutation.isPending}
+                disabled={activeInterestIds.length < 3 || activeInterestIds.length > 7}
+                onClick={() => saveInterestsMutation.mutate(activeInterestIds)}
+              >
+                ინტერესების შენახვა
+              </Button>
+            </div>
+
+            <input
+              type="search"
+              className="me-interest-search"
+              value={interestSearch}
+              onChange={(e) => setInterestSearch(e.target.value)}
+              placeholder="მოძებნე ინტერესი…"
+              aria-label="ინტერესების ძიება"
+            />
+
+            <div className="me-interest-chips">
+              {(interestCatalog.data?.items || [])
+                .filter((item) => {
+                  const q = interestSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return item.name.toLowerCase().includes(q) || item.category_name.toLowerCase().includes(q);
+                })
+                .slice(0, 40)
+                .map((item) => {
+                  const selected = activeInterestIds.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`me-interest-chip${selected ? " is-selected" : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => toggleInterest(item.id)}
+                    >
+                      {selected ? "✓ " : "+ "}
+                      {item.name}
+                    </button>
+                  );
+                })}
+            </div>
+
+            {interestNotice && (
+              <p className="me-inline-notice is-success" role="status">
+                {interestNotice}
+              </p>
+            )}
           </div>
 
           <div className="me-birth-card">

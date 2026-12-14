@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
-import type { ConnectionResponse, PersonalCatalogResponse } from '../../core/api/types';
+import type { ConnectionResponse, InterestItem, PersonalCatalogResponse } from '../../core/api/types';
 import { formatShortName } from '../../shared/utils/profileFormatting';
 
 interface HomeFeatureTrioProps {
@@ -11,10 +11,8 @@ interface HomeFeatureTrioProps {
   viewerAvatarUrl?: string | null;
   viewerName?: string | null;
   catalog?: PersonalCatalogResponse | null;
-  leadDo?: string | null;
-  leadDont?: string | null;
+  viewerInterests?: InterestItem[];
   onFocusSelfLayers: () => void;
-  onFocusCompass: () => void;
 }
 
 export function HomeFeatureTrio({
@@ -23,10 +21,8 @@ export function HomeFeatureTrio({
   viewerAvatarUrl,
   viewerName,
   catalog,
-  leadDo,
-  leadDont,
+  viewerInterests = [],
   onFocusSelfLayers,
-  onFocusCompass,
 }: HomeFeatureTrioProps) {
   const { user } = useAuth();
 
@@ -70,7 +66,7 @@ export function HomeFeatureTrio({
 
   return (
     <section className="home-trio-section" aria-label="JESTER-ის ძირითადი მიმართულებები">
-      {/* CARD 1: RELATIONSHIPS & COMPATIBILITY (Real connection/score or clean Venn line art) */}
+      {/* CARD 1: RELATIONSHIPS & COMPATIBILITY */}
       <article className="home-trio-card">
         <div className="home-trio-visual is-compat" aria-hidden="true">
           <svg viewBox="0 0 320 132" fill="none" className="home-trio-orbit-svg">
@@ -97,7 +93,7 @@ export function HomeFeatureTrio({
                   <span>{topTargetName.charAt(0)}</span>
                 )}
               </div>
-              <div className="home-trio-venn-badge is-score">{liveScore}%</div>
+              <div className="home-trio-venn-badge is-score">{liveScore}/100</div>
             </div>
           ) : (
             <div className="home-trio-venn-diagram">
@@ -127,7 +123,7 @@ export function HomeFeatureTrio({
         </div>
       </article>
 
-      {/* CARD 2: SELF-DISCOVERY 7 LAYERS (Real layer progress meter, zero static photos) */}
+      {/* CARD 2: SELF-DISCOVERY 7 LAYERS */}
       <article className="home-trio-card">
         <div className="home-trio-visual is-layers" aria-hidden="true">
           <svg viewBox="0 0 320 132" fill="none" className="home-trio-orbit-svg">
@@ -170,7 +166,7 @@ export function HomeFeatureTrio({
           <div className="home-trio-copy">
             <h2 className="home-trio-title">თვითშემეცნების 7 შრე</h2>
             <p className="home-trio-desc">
-              სიმართლე ნიღბის გარეშე: ეგო, აზროვნება, სიყვარული, ჩრდილი და პირადი გზამკვლევი.
+              {firstOpenLayer?.summary || 'სიმართლე ნიღბის გარეშე: ეგო, აზროვნება, სიყვარული, ჩრდილი და პირადი გზამკვლევი.'}
             </p>
           </div>
           {hasBirthData ? (
@@ -183,33 +179,30 @@ export function HomeFeatureTrio({
               →
             </button>
           ) : (
-            <Link to="/me" className="home-trio-arrow-btn" aria-label="მონაცემების შეყვანა">
+            <Link to="/me/birth-data" className="home-trio-arrow-btn" aria-label="მონაცემების შეყვანა">
               →
             </Link>
           )}
         </div>
       </article>
 
-      {/* CARD 3: TODAY'S COMPASS (Real daily guidance items, zero static photos) */}
+      {/* CARD 3: SHARED INTEREST RADAR (1-tap jump into personalized Discover by real interests) */}
       <article className="home-trio-card">
-        <div className="home-trio-visual is-compass" aria-hidden="true">
-          {leadDo || leadDont ? (
-            <div className="home-trio-compass-preview">
-              {leadDo && (
-                <div className="home-trio-compass-chip is-do">
-                  <span className="home-trio-compass-tag">✓ იხეირე</span>
-                  <span className="home-trio-compass-label">{leadDo}</span>
-                </div>
-              )}
-              {leadDont && (
-                <div className="home-trio-compass-chip is-dont">
-                  <span className="home-trio-compass-tag">✕ არ მიჰქარო</span>
-                  <span className="home-trio-compass-label">{leadDont}</span>
-                </div>
-              )}
+        <div className="home-trio-visual is-radar">
+          {viewerInterests.length > 0 ? (
+            <div className="home-trio-radar-pills" aria-label="შენი ინტერესებით აღმოჩენა">
+              {viewerInterests.slice(0, 5).map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/discover?interest=${item.id}`}
+                  className="home-trio-radar-pill"
+                >
+                  ✦ {item.name}
+                </Link>
+              ))}
             </div>
           ) : (
-            <svg viewBox="0 0 260 110" fill="none" className="home-trio-orbit-svg">
+            <svg viewBox="0 0 260 110" fill="none" className="home-trio-orbit-svg" aria-hidden="true">
               <circle cx="130" cy="55" r="42" stroke="var(--jester-home-gold-hairline)" strokeWidth="1" />
               <line x1="70" y1="55" x2="190" y2="55" stroke="var(--jester-home-gold-hairline-soft)" strokeWidth="1" />
               <circle cx="130" cy="55" r="4" fill="var(--jester-home-vermilion)" />
@@ -219,19 +212,20 @@ export function HomeFeatureTrio({
 
         <div className="home-trio-footer">
           <div className="home-trio-copy">
-            <h2 className="home-trio-title">დღის კომპასი</h2>
+            <h2 className="home-trio-title">ინტერესებით აღმოჩენა</h2>
             <p className="home-trio-desc">
-              დღის 3 პლიუსი და 3 მახე — პრაქტიკული ორიენტირი ყოველი დღისთვის.
+              {viewerInterests.length > 0
+                ? 'დააკლიკე შენს ინტერესს და ერთ წამში ნახე ადამიანები, ვინც იმავეს იზიარებს.'
+                : 'აირჩიე ინტერესები პროფილში, რომ სისტემამ უფრო ზუსტი ადამიანები გიპოვოს.'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onFocusCompass}
+          <Link
+            to={viewerInterests.length > 0 ? '/discover?shared=1' : '/me'}
             className="home-trio-arrow-btn"
-            aria-label="დღის კომპასზე გადასვლა"
+            aria-label={viewerInterests.length > 0 ? 'საერთო ინტერესებით აღმოჩენა' : 'ინტერესების დამატება'}
           >
             →
-          </button>
+          </Link>
         </div>
       </article>
     </section>

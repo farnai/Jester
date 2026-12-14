@@ -58,18 +58,26 @@ function buildStarterChips(
   daily?: AiDailyContextInput | null,
   surface?: AiSurfaceContextInput | null
 ): string[] {
-  if (surface?.surface === 'compare') {
+  if (surface?.surface === 'compare' || surface?.surface === 'person_profile') {
+    const who = surface.target_name ? `${surface.target_name}-თან` : 'ჩვენს შორის';
     return [
-      'რას ხედავ ჩვენს დინამიკაში ყველაზე ზუსტად?',
+      `რას ხედავ ${who} კომუნიკაციაში ყველაზე ზუსტად?`,
       'სად შეიძლება გავიჭედოთ ურთიერთობაში?',
       'რა კითხვით დავიწყო საუბარი უხერხულობის გარეშე?',
+    ];
+  }
+  if (surface?.surface === 'me') {
+    return [
+      'ჩემი ხასიათის მთავარი ძლიერი მხარე რა არის?',
+      'ურთიერთობებში რა მახეს ვუბრუნდები ხოლმე?',
+      'რა გარემო ან ადამიანები მიხდება ყველაზე მეტად?',
     ];
   }
   if (daily?.label) {
     return [
       `დღის ენერგია (${daily.label}) — რაში მეშლება ხელი დღეს?`,
       'რა მახეს დავუფრთხე დღევანდელ განწყობაზე?',
-      'ჩემი ხასიათის მიხედვით ერთი ბასრი რჩევა მომეცი.',
+      'ჩემი ხასიათის მიხედვით ერთი ზუსტი რჩევა მომეცი.',
     ];
   }
   return [
@@ -260,14 +268,21 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
         remaining: res.usage?.remaining_free_questions ?? -1,
       });
       if (res.usage) {
-        setQuotaOverride((prev) => ({
-          ...(prev || {}),
+        const nextUsage = {
           remaining_free_questions: res.usage.remaining_free_questions,
           is_paid_user: res.usage.is_paid_user,
           gift_available: res.usage.gift_available,
           gift_claimed: res.usage.gift_claimed,
           paid_credits: res.usage.paid_credits,
           promo_gift_enabled: res.usage.promo_gift_enabled,
+        };
+        setQuotaOverride((prev) => ({
+          ...(prev || {}),
+          ...nextUsage,
+        }));
+        queryClient.setQueryData(['ai-quota', user?.id], (curr: Record<string, unknown> | undefined) => ({
+          ...(curr || {}),
+          ...nextUsage,
         }));
       }
       void queryClient.invalidateQueries({ queryKey: ['ai-quota', user?.id] });
@@ -417,9 +432,11 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
       {(initialContext?.label || surfaceContext?.title) && (
         <div className="jester-ai-context-chip">
           <strong>
-            {surfaceContext?.surface === 'compare'
-              ? `თავსებადობის კონტექსტი${surfaceContext.target_name ? ` · ${surfaceContext.target_name}` : ''}`
-              : `დღის ენერგია${initialContext?.date ? ` · ${initialContext.date}` : ''}`}
+            {surfaceContext?.surface === 'compare' || surfaceContext?.surface === 'person_profile'
+              ? `პროფილისა და შეწყობის კონტექსტი${surfaceContext.target_name ? ` · ${surfaceContext.target_name}` : ''}`
+              : surfaceContext?.surface === 'me'
+                ? 'პირადი პორტრეტის კონტექსტი'
+                : `დღის ენერგია${initialContext?.date ? ` · ${initialContext.date}` : ''}`}
           </strong>
           <span>{surfaceContext?.title || initialContext?.label}</span>
         </div>
@@ -463,7 +480,15 @@ export const JesterAiChatPanel: React.FC<JesterAiChatPanelProps> = ({
                   isActiveStreamBubble ? 'is-streaming' : ''
                 }`}
               >
-                {m.content || (isActiveStreamBubble ? 'მასხარა აყალიბებს პასუხს…' : '')}
+                {m.role === 'assistant' && (
+                  <div className="jester-ai-msg-role">
+                    <JesterCrest size={18} />
+                    <span>JESTER</span>
+                  </div>
+                )}
+                <div className="jester-ai-msg-body">
+                  {m.content || (isActiveStreamBubble ? 'ჯესტერი აყალიბებს პასუხს…' : '')}
+                </div>
               </div>
             );
           })

@@ -33,16 +33,38 @@ async def list_my_connections(
     db: psycopg.Connection = Depends(get_db),
 ) -> list[ConnectionResponse]:
     with db.cursor() as cur:
-        # Blocker sees blocked connection; blocked user does not
+        # Blocker sees blocked connection; blocked user does not.
+        # Non-blocked discoverable counterparts include safe summary metadata.
         cur.execute("""
-            SELECT c.*, p.display_name AS other_display_name, p.avatar_url AS other_avatar_url
+            SELECT
+                c.*,
+                p.display_name AS other_display_name,
+                p.avatar_url AS other_avatar_url,
+                CASE WHEN c.status <> 'blocked' AND coalesce(p.is_discoverable, false) THEN p.city ELSE NULL END AS other_city,
+                CASE WHEN c.status <> 'blocked' AND coalesce(p.is_discoverable, false) THEN p.occupation ELSE NULL END AS other_occupation,
+                CASE WHEN c.status <> 'blocked' AND coalesce(p.is_discoverable, false) THEN a.sun_sign ELSE NULL END AS other_sun_sign,
+                CASE
+                    WHEN c.status <> 'blocked' AND coalesce(p.is_discoverable, false) THEN (
+                        SELECT count(*)::int
+                        FROM public.user_interests theirs
+                        JOIN public.user_interests mine
+                            ON mine.interest_id = theirs.interest_id AND mine.user_id = %s
+                        JOIN public.interests i ON i.id = theirs.interest_id AND i.status = 'active'
+                        WHERE theirs.user_id = p.id
+                    )
+                    ELSE 0
+                END AS common_interests_count
             FROM public.connections c
-            LEFT JOIN public.profiles p ON p.id=CASE WHEN c.user_a_id=%s THEN c.user_b_id ELSE c.user_a_id END
-                AND p.is_discoverable AND c.status <> 'blocked'
+            LEFT JOIN public.profiles p
+                ON p.id = CASE WHEN c.user_a_id = %s THEN c.user_b_id ELSE c.user_a_id END
+                AND p.is_discoverable
+                AND c.status <> 'blocked'
+            LEFT JOIN public.astro_safe_profile a
+                ON a.user_id = p.id
             WHERE (c.status <> 'blocked' AND (c.user_a_id = %s OR c.user_b_id = %s))
                OR (c.status = 'blocked' AND c.blocked_by = %s)
             ORDER BY c.updated_at DESC;
-        """, (current_user.id, current_user.id, current_user.id, current_user.id))
+        """, (current_user.id, current_user.id, current_user.id, current_user.id, current_user.id))
         rows = cur.fetchall()
         return [ConnectionResponse(**r) for r in rows]
 

@@ -16,6 +16,8 @@ export const DiscoverPage = () => {
   const city = params.get('city') || '';
   const cityLabel = params.get('cityLabel') || '';
   const shared = params.get('shared') === '1';
+  const rawInterest = params.get('interest') || '';
+  const interestId = /^[0-9a-f-]{36}$/i.test(rawInterest) ? rawInterest : '';
   const mode = params.get('view') === 'list' ? 'list' : 'grid';
   const activeId = params.get('person') || '';
 
@@ -51,11 +53,30 @@ export const DiscoverPage = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [filtersOpen]);
 
+  const interestChoices = useQuery({
+    queryKey: ['preference-catalog', 'interests-labels'],
+    queryFn: API.interests.list,
+    enabled: !!user,
+    staleTime: 300_000,
+  });
+
+  const myInterests = useQuery({
+    queryKey: ['discovery-own-interest-ids', user?.id],
+    queryFn: API.interests.getMyInterests,
+    enabled: !!user,
+    staleTime: 120_000,
+  });
+
+  const ownInterests = (interestChoices.data?.items ?? []).filter((item) =>
+    (myInterests.data?.interest_ids ?? []).includes(item.id)
+  );
+  const selectedInterest = ownInterests.find((item) => item.id === interestId);
+
   const page = useInfiniteQuery({
-    queryKey: ['discovery-deck', user?.id, q, city, shared],
+    queryKey: ['discovery-deck', user?.id, q, city, shared, interestId],
     queryFn: ({ pageParam, signal }) =>
       API.discovery.people(
-        { q, city_id: city, shared_only: shared, after: pageParam || undefined },
+        { q, city_id: city, shared_only: shared, interest_id: interestId, after: pageParam || undefined },
         signal
       ),
     initialPageParam: '',
@@ -129,8 +150,8 @@ export const DiscoverPage = () => {
     targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [activeId, foundInList, mode]);
 
-  const activeFilterCount = Number(Boolean(city)) + Number(shared);
-  const hasAnyFilter = Boolean(q || city || shared);
+  const activeFilterCount = Number(Boolean(city)) + Number(shared) + Number(Boolean(interestId));
+  const hasAnyFilter = Boolean(q || city || shared || interestId);
 
   const buildProfileLink = (personId: string) => {
     const returnParams = new URLSearchParams(params);
@@ -233,6 +254,41 @@ export const DiscoverPage = () => {
               </button>
             </div>
           </div>
+        </div>
+
+        <div className="discover-interest-rail" role="group" aria-label="ინტერესებით ფილტრი">
+          <button
+            type="button"
+            className={`discover-rail-chip${!shared && !interestId ? ' is-active' : ''}`}
+            aria-pressed={!shared && !interestId}
+            onClick={() => patchParams({ shared: '', interest: '' }, true)}
+          >
+            ყველა
+          </button>
+          <button
+            type="button"
+            className={`discover-rail-chip${shared && !interestId ? ' is-active' : ''}`}
+            aria-pressed={shared && !interestId}
+            onClick={() => patchParams({ shared: shared ? '' : '1', interest: '' }, true)}
+          >
+            ✦ საერთო ინტერესებით
+          </button>
+          {ownInterests.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`discover-rail-chip${interestId === item.id ? ' is-active' : ''}`}
+              aria-pressed={interestId === item.id}
+              onClick={() =>
+                patchParams(
+                  { interest: interestId === item.id ? '' : item.id, shared: '' },
+                  true
+                )
+              }
+            >
+              {item.name}
+            </button>
+          ))}
         </div>
 
         {filtersOpen && (
@@ -343,6 +399,16 @@ export const DiscoverPage = () => {
               onClick={() => patchParams({ shared: '' }, true)}
             >
               <span>საერთო ინტერესებით</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {interestId && (
+            <button
+              type="button"
+              className="discover-active-chip"
+              onClick={() => patchParams({ interest: '' }, true)}
+            >
+              <span>ინტერესი: {selectedInterest?.name || 'არჩეული'}</span>
               <span aria-hidden="true">×</span>
             </button>
           )}

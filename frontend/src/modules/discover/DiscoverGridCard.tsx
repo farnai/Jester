@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import type { DiscoveryDeckPerson } from '../../core/api/types';
 import { Avatar } from '../../shared/ui/Avatar';
 import { ProfileImage } from '../../shared/ui/ProfileImage';
+import { formatZodiacSign } from '../../shared/utils/profileFormatting';
+import { pickTopCompatibilityDimensions } from '../compatibility/dimensionPresentation';
 import { ConnectionActions } from '../people/ConnectionActions';
 
 interface DiscoverGridCardProps {
@@ -56,8 +58,9 @@ export function DiscoverGridCard({
     person.city,
   ].filter(Boolean);
 
-  const isSparse =
-    !person.bio?.trim() && visibleInterests.length === 0 && !person.hook_observation?.text;
+  const isSparse = !person.bio?.trim() && visibleInterests.length === 0;
+  const sunLabel = formatZodiacSign(person.astrology?.sun_sign);
+  const topDimensions = pickTopCompatibilityDimensions(person.compatibility_dimensions, 2);
 
   return (
     <article
@@ -80,13 +83,20 @@ export function DiscoverGridCard({
             />
           ) : (
             <div className="discover-grid-monogram">
+              <div className="discover-monogram-orbit" aria-hidden="true" />
               <Avatar src={person.avatar_url} name={person.display_name} size="xl" />
+              {sunLabel && <span className="discover-monogram-zodiac">{sunLabel}</span>}
             </div>
           )}
         </Link>
 
-        {(person.same_city || commonCount > 0) && (
+        {(person.same_city || commonCount > 0 || typeof person.compatibility_score === 'number') && (
           <div className="discover-grid-media-badges">
+            {typeof person.compatibility_score === 'number' && (
+              <span className="discover-grid-pill is-compat">
+                ✦ {person.compatibility_score}/100
+              </span>
+            )}
             {commonCount > 0 && (
               <span className="discover-grid-pill is-shared">✓ {commonCount} საერთო</span>
             )}
@@ -162,10 +172,20 @@ export function DiscoverGridCard({
           </div>
         )}
 
-        {person.hook_observation?.text && (
-          <div className="discover-grid-hook">
-            <span className="discover-hook-kicker">JESTER</span>
-            <p>{person.hook_observation.text}</p>
+        {(person.friendship_tag || topDimensions.length > 0) && (
+          <div className="discover-compat-preview">
+            {person.friendship_tag && (
+              <span className="discover-friendship-tag">მეგობრობა · {person.friendship_tag}</span>
+            )}
+            {topDimensions.length > 0 && (
+              <div className="discover-dim-chips">
+                {topDimensions.map((dim) => (
+                  <span key={dim.key} className="discover-dim-chip">
+                    {dim.shortLabel} <strong>{dim.score}/100</strong>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

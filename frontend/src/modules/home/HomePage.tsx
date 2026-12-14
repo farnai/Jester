@@ -7,7 +7,7 @@ import { HomeFeatureTrio } from './HomeFeatureTrio';
 import { HomeDoDont } from './HomeDoDont';
 import { HomePersonalInsights } from './HomePersonalInsights';
 import { HomeNewPeople } from './HomeNewPeople';
-import { excludeHeroPerson, guidanceItems, selectHeroDiscoveryCandidates } from './homeModel';
+import { excludeHeroPerson, selectHeroDiscoveryCandidates } from './homeModel';
 import './home.css';
 import './homeRebuild.css';
 
@@ -45,6 +45,33 @@ export function HomePage() {
     staleTime: 120_000,
     retry: 1,
   });
+
+  // 2b. Viewer Safe Astrology & Own Interests (real self-discovery & interest radar)
+  const viewerSafeAstro = useQuery({
+    queryKey: ['astrology', 'me'],
+    queryFn: API.astrology.getMySafeAstro,
+    enabled: !!user,
+    staleTime: 120_000,
+    retry: false,
+  });
+
+  const interestChoices = useQuery({
+    queryKey: ['preference-catalog', 'interests-labels'],
+    queryFn: API.interests.list,
+    enabled: !!user,
+    staleTime: 300_000,
+  });
+
+  const myInterests = useQuery({
+    queryKey: ['discovery-own-interest-ids', user?.id],
+    queryFn: API.interests.getMyInterests,
+    enabled: !!user,
+    staleTime: 120_000,
+  });
+
+  const viewerInterests = (interestChoices.data?.items || []).filter((item) =>
+    (myInterests.data?.interest_ids || []).includes(item.id)
+  );
 
   // 3. Connections (real accepted & pending relationships)
   const connections = useQuery({
@@ -106,9 +133,6 @@ export function HomePage() {
     featuredPerson?.id
   );
 
-  const leadDo = daily.data?.do_items?.[0]?.label || guidanceItems(daily.data?.do)[0] || null;
-  const leadDont = daily.data?.dont_items?.[0]?.label || guidanceItems(daily.data?.dont)[0] || null;
-
   const handleFocusSelfLayers = () => {
     setSelfExpandSignal((n) => n + 1);
     const el = document.getElementById('home-self-layers');
@@ -117,22 +141,17 @@ export function HomePage() {
     }
   };
 
-  const handleFocusCompass = () => {
-    const el = document.getElementById('home-compass-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
     <main className="jester-home-container jester-home-redesign" lang="ka">
       <div className="jester-home-layout">
-        {/* 1. DYNAMIC SOCIAL HERO: Daily Message (left) + Live Eligible Discovery Spotlight (right) */}
+        {/* 1. DYNAMIC SOCIAL HERO: Self Triad + Daily Message (left) + Live Eligible Discovery Spotlight (right) */}
         <HomeDailyEnergy
           data={daily.data}
           isLoading={daily.isLoading}
           isError={daily.isError}
           hasBirthData={hasBirthData}
+          viewerSafeAstro={viewerSafeAstro.data}
+          onFocusSelfLayers={handleFocusSelfLayers}
           onRetry={() => void daily.refetch()}
           featuredPerson={featuredPerson}
           heroCandidatesCount={heroCandidates.length}
@@ -143,17 +162,15 @@ export function HomePage() {
           onNextHero={() => setHeroIdx((n) => (n + 1) % Math.max(1, heroCandidates.length))}
         />
 
-        {/* 2. SUPPORTING TRIO: Real Connections, 7-Layer Progress, Today's Compass (Zero static photos) */}
+        {/* 2. SUPPORTING TRIO: Real Connections, 7-Layer Progress, Interest Radar (Zero duplication) */}
         <HomeFeatureTrio
           connections={connList}
           hasBirthData={hasBirthData}
           viewerAvatarUrl={profile.data?.avatar_url}
           viewerName={profile.data?.display_name}
           catalog={personalCatalog.data}
-          leadDo={leadDo}
-          leadDont={leadDont}
+          viewerInterests={viewerInterests}
           onFocusSelfLayers={handleFocusSelfLayers}
-          onFocusCompass={handleFocusCompass}
         />
 
         {/* 3. BELOW-THE-FOLD: DISCOVERY SHOWCASE (Deduplicated against Hero) */}

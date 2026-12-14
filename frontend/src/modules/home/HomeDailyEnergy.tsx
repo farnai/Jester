@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
-import type { DailyEnergyResponse, DiscoveryDeckPerson } from '../../core/api/types';
+import type {
+  DailyEnergyResponse,
+  DiscoveryDeckPerson,
+  SafeDerivedAstrologyResponse,
+} from '../../core/api/types';
 import { formatShortName, formatZodiacSign } from '../../shared/utils/profileFormatting';
 import { ProfileImage } from '../../shared/ui/ProfileImage';
 import { georgianDate, heroAxisItems, personObservation, verifiedSharedInterests } from './homeModel';
@@ -73,6 +77,8 @@ interface HomeDailyEnergyProps {
   isLoading: boolean;
   isError: boolean;
   hasBirthData: boolean;
+  viewerSafeAstro?: SafeDerivedAstrologyResponse | null;
+  onFocusSelfLayers?: () => void;
   onRetry?: () => void;
   featuredPerson?: DiscoveryDeckPerson | null;
   heroCandidatesCount?: number;
@@ -88,6 +94,8 @@ export function HomeDailyEnergy({
   isLoading,
   isError,
   hasBirthData,
+  viewerSafeAstro = null,
+  onFocusSelfLayers,
   onRetry,
   featuredPerson = null,
   heroCandidatesCount = 0,
@@ -290,6 +298,38 @@ export function HomeDailyEnergy({
                 </span>
               </button>
             </div>
+          </div>
+
+          <div className="home-hero-self-bar" aria-label="შენი პირადი პორტრეტი">
+            {hasBirthData && viewerSafeAstro?.sun_sign ? (
+              <>
+                <div className="home-hero-self-triad">
+                  <span className="home-hero-self-pill">☉ {formatZodiacSign(viewerSafeAstro.sun_sign)}</span>
+                  {viewerSafeAstro.moon_sign && (
+                    <span className="home-hero-self-pill">☾ {formatZodiacSign(viewerSafeAstro.moon_sign)}</span>
+                  )}
+                  {viewerSafeAstro.ascendant_sign && (
+                    <span className="home-hero-self-pill">↑ {formatZodiacSign(viewerSafeAstro.ascendant_sign)}</span>
+                  )}
+                </div>
+                {onFocusSelfLayers ? (
+                  <button type="button" onClick={onFocusSelfLayers} className="home-hero-self-link">
+                    შენი 7 შრე →
+                  </button>
+                ) : (
+                  <Link to="/me" className="home-hero-self-link">
+                    პირადი პორტრეტი →
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <span className="home-hero-self-muted">პირადი პორტრეტი დაბადების მონაცემებით ითვლება</span>
+                <Link to="/me/birth-data" className="home-hero-self-link">
+                  მონაცემების შეყვანა →
+                </Link>
+              </>
+            )}
           </div>
 
           <h1 id="home-energy-heading" className="home-hero-headline">

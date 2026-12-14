@@ -72,7 +72,7 @@ export function DiscoverListView({
             person.occupation,
             person.city,
           ].filter(Boolean);
-          const summaryText = person.bio?.trim() || person.hook_observation?.text?.trim() || null;
+          const summaryText = person.bio?.trim() || null;
 
           return (
             <article key={person.id} className="discover-list-item" role="listitem">
@@ -100,6 +100,12 @@ export function DiscoverListView({
                     <h2 className="discover-list-name">
                       <Link to={buildProfileLink(person.id)}>{person.display_name}</Link>
                     </h2>
+                    {typeof person.compatibility_score === 'number' && (
+                      <span className="discover-badge-compat">✦ {person.compatibility_score}/100</span>
+                    )}
+                    {person.friendship_tag && (
+                      <span className="discover-friendship-tag">მეგობრობა · {person.friendship_tag}</span>
+                    )}
                     {person.same_city && <span className="discover-badge-city">შენს ქალაქში</span>}
                     {commonCount > 0 && <span className="discover-badge-shared">{commonCount} საერთო</span>}
                   </div>

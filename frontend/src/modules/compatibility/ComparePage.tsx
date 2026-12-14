@@ -334,6 +334,7 @@ export const ComparePage: React.FC = () => {
             openJester({
               surfaceContext: {
                 surface: "compare",
+                target_user_id: targetId,
                 title: data.balance_label || "თავსებადობა",
                 summary:
                   (data.interpretation?.share_quote || data.interpretation?.hook || "").slice(0, 350) || undefined,

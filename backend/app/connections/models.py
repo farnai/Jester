@@ -27,3 +27,7 @@ class ConnectionResponse(BaseModel):
     updated_at: datetime
     other_display_name: str | None = None
     other_avatar_url: str | None = None
+    other_city: str | None = None
+    other_occupation: str | None = None
+    other_sun_sign: str | None = None
+    common_interests_count: int = 0

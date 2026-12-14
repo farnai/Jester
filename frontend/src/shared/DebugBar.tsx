@@ -16,21 +16,21 @@ export const DebugBar: React.FC = () => {
         onClick={() => setIsExpanded(true)}
         style={{
           position: "fixed",
-          bottom: "4px",
-          right: "4px",
+          bottom: "74px",
+          left: "8px",
           backgroundColor: "#1e293b",
           color: "#94a3b8",
-          padding: "0.25rem 0.5rem",
-          borderRadius: "4px",
-          fontSize: "0.7rem",
+          padding: "0.2rem 0.4rem",
+          borderRadius: "6px",
+          fontSize: "0.68rem",
           cursor: "pointer",
           zIndex: 999,
-          opacity: 0.65,
+          opacity: 0.55,
           fontFamily: "monospace",
         }}
         title="Open Developer Debug Bar"
       >
-        🛠️ DEV DEBUG
+        🛠️
       </div>
     );
   }

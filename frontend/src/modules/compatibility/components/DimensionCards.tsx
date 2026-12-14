@@ -1,7 +1,11 @@
 import React from "react";
 import { Card } from "../../../shared/ui";
 import { Dimensions } from "../../../core/api/types";
-import { DIMENSION_LABELS, displayedDimensionScore } from "../dimensionPresentation";
+import {
+  COMPATIBILITY_DISCLAIMER_KA,
+  displayedDimensionScore,
+  HUMAN_DIMENSIONS,
+} from "../dimensionPresentation";
 
 interface DimensionCardsProps {
   dimensions?: Dimensions | null;
@@ -9,44 +13,13 @@ interface DimensionCardsProps {
   balanceLabel?: string | null;
 }
 
-interface DimensionConfig {
-  key: keyof Dimensions;
-  title: string;
-  icon: string;
-  accentColor: string;
-  barColor: string;
-}
-
-const DIMENSIONS_CONFIG: DimensionConfig[] = [
-  {
-    key: "emotional_harmony",
-    title: DIMENSION_LABELS.emotional_harmony,
-    icon: "🌊",
-    accentColor: "var(--jester-brand-orange-800)",
-    barColor: "var(--jester-brand-orange-500)",
-  },
-  {
-    key: "communication",
-    title: DIMENSION_LABELS.communication,
-    icon: "💡",
-    accentColor: "var(--jester-brand-orange-800)",
-    barColor: "var(--jester-brand-orange-500)",
-  },
-  {
-    key: "attraction",
-    title: DIMENSION_LABELS.attraction,
-    icon: "🔥",
-    accentColor: "var(--jester-brand-orange-800)",
-    barColor: "var(--jester-brand-orange-500)",
-  },
-  {
-    key: "growth_long_term",
-    title: DIMENSION_LABELS.growth_long_term,
-    icon: "🌱",
-    accentColor: "var(--jester-support-sage-ink)",
-    barColor: "var(--jester-support-sage-500)",
-  },
-];
+const DIMENSIONS_CONFIG = HUMAN_DIMENSIONS.map((d) => ({
+  key: d.key,
+  title: d.label,
+  icon: d.icon,
+  accentColor: d.tone === "sage" ? "var(--jester-support-sage-ink)" : "var(--jester-brand-orange-800)",
+  barColor: d.tone === "sage" ? "var(--jester-support-sage-500)" : "var(--jester-brand-orange-500)",
+}));
 
 const getQualitativeDescription = (value: number): string => {
   if (value >= 75) return "ამ ნაწილში გამოთვლა ძლიერ თანხვედრას აჩვენებს";
@@ -87,7 +60,7 @@ export const DimensionCards: React.FC<DimensionCardsProps> = ({
             როგორ ეწყობით
           </h2>
           <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--jester-text-secondary)" }}>
-            Jester-ის ქულები 100-დან, არსებული გამოთვლის მიხედვით. ეს არ არის წარმატების ალბათობა.
+            {COMPATIBILITY_DISCLAIMER_KA}
           </p>
         </div>
 

@@ -363,3 +363,101 @@
     padding: 18px 16px;
   }
 }
+
+.me-public-preview-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-home-gold-hairline);
+  background: var(--jester-home-surface-soft);
+  color: var(--jester-home-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.me-insights-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.me-ask-jester-btn {
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-home-vermilion-btn);
+  background: var(--jester-home-vermilion-btn);
+  color: var(--jester-primitive-ink-inverse);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.me-interests-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.me-interests-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.me-interests-editor-head h3 {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+}
+
+.me-interests-editor-head p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--jester-text-secondary);
+}
+
+.me-interest-search {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-border-soft);
+  background: var(--jester-home-bg-canvas);
+  color: var(--jester-text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.me-interest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.me-interest-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-border-soft);
+  background: var(--jester-surface-card);
+  color: var(--jester-text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.me-interest-chip.is-selected {
+  background: var(--jester-home-terracotta-bg);
+  border-color: var(--jester-home-vermilion);
+  color: var(--jester-home-vermilion);
+  font-weight: 700;
+}
+

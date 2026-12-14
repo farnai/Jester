@@ -224,6 +224,22 @@
   border-bottom-left-radius: 4px;
 }
 
+.jester-ai-msg-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--jester-home-vermilion);
+}
+
+.jester-ai-msg-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .jester-ai-msg.is-streaming {
   border-color: var(--jester-home-vermilion);
 }
@@ -678,7 +694,10 @@
 
 @media (max-width: 480px) {
   .jester-ai-page-shell {
-    padding: 12px 10px 88px;
+    padding: 12px 10px 116px;
+  }
+  .jester-ai-privacy-foot {
+    padding-left: 28px;
   }
   .jester-ai-page-card {
     padding: 16px;

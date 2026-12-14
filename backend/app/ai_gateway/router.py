@@ -7,7 +7,10 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from backend.app.astrology.calculator import longitude_to_sign
 from backend.app.auth.dependencies import get_current_user
 from backend.app.auth.models import AuthenticatedUser
+from backend.app.compatibility.engine import CompatibilityEngine, fetch_user_intent_slugs
+from backend.app.compatibility.synastry_v2 import build_context_lenses
 from backend.app.config import get_settings
+from backend.app.core.canonical import canonical_pair, canonical_pair_seed
 from backend.app.core.database import get_db
 from backend.app.core.errors import JesterAPIException
 from backend.app.wallet.service import (
@@ -25,6 +28,7 @@ from backend.app.ai_gateway.models import (
 )
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+_COMPAT_SERVICE = CompatibilityEngine()
 
 FORBIDDEN_CONTEXT_KEYS = frozenset({
     "birth_date",
@@ -75,6 +79,126 @@ def sanitize_context_dict(payload: dict[str, Any]) -> dict[str, Any]:
     return sanitized
 
 
+def _build_safe_relationship_context(
+    cur: Any,
+    viewer_id: uuid.UUID,
+    target_id: uuid.UUID,
+) -> dict[str, Any] | None:
+    """
+    Build strictly authorized, non-private relational context for two users.
+    Returns None (fail-closed, no existence leak) if blocked or non-discoverable without connection.
+    """
+    if viewer_id == target_id:
+        return None
+    cur.execute("SELECT public.is_user_blocked(%s, %s) AS blocked;", (viewer_id, target_id))
+    blk = cur.fetchone()
+    if blk and blk.get("blocked"):
+        return None
+
+    u_a, u_b = canonical_pair(viewer_id, target_id)
+    cur.execute(
+        """
+        SELECT
+            p.id, p.first_name, p.display_name, p.city, p.occupation, p.is_discoverable,
+            a.sun_sign, a.moon_sign, a.ascendant_sign,
+            public.has_active_connection(%s, %s) AS is_connected
+        FROM public.profiles p
+        LEFT JOIN public.astro_safe_profile a ON a.user_id = p.id
+        WHERE p.id = %s;
+        """,
+        (u_a, u_b, str(target_id)),
+    )
+    t_row = cur.fetchone()
+    if not t_row:
+        return None
+    if not t_row.get("is_discoverable") and not t_row.get("is_connected"):
+        return None
+
+    rel: dict[str, Any] = {}
+    t_name = (t_row.get("first_name") or t_row.get("display_name") or "").strip()
+    if t_name:
+        rel["target_name"] = t_name[:80]
+    if t_row.get("city") and str(t_row["city"]).strip():
+        rel["target_city"] = str(t_row["city"]).strip()[:80]
+    if t_row.get("occupation") and str(t_row["occupation"]).strip():
+        rel["target_occupation"] = str(t_row["occupation"]).strip()[:80]
+    for k in ("sun_sign", "moon_sign", "ascendant_sign"):
+        if t_row.get(k):
+            rel[f"target_{k}"] = str(t_row[k])
+
+    cur.execute(
+        """
+        SELECT i.name,
+            EXISTS(SELECT 1 FROM public.user_interests mine WHERE mine.user_id = %s AND mine.interest_id = i.id) AS shared
+        FROM public.user_interests ui
+        JOIN public.interests i ON i.id = ui.interest_id
+        WHERE ui.user_id = %s AND i.status = 'active'
+        ORDER BY shared DESC, i.sort_order, i.id
+        LIMIT 10;
+        """,
+        (str(viewer_id), str(target_id)),
+    )
+    shared_interests: list[str] = []
+    distinct_interests: list[str] = []
+    for irow in cur.fetchall():
+        iname = (irow.get("name") or "").strip()[:48]
+        if not iname:
+            continue
+        if irow.get("shared"):
+            shared_interests.append(iname)
+        elif len(distinct_interests) < 4:
+            distinct_interests.append(iname)
+    if shared_interests:
+        rel["shared_interests"] = shared_interests[:8]
+    if distinct_interests:
+        rel["distinct_interests"] = distinct_interests
+
+    cur.execute(
+        "SELECT user_id, data_version, birth_time_precision FROM public.birth_data WHERE user_id IN (%s, %s);",
+        (u_a, u_b),
+    )
+    bd_map = {r["user_id"]: r for r in cur.fetchall()}
+    cur.execute("SELECT * FROM public.astro_private WHERE user_id IN (%s, %s);", (u_a, u_b))
+    ap_map = {r["user_id"]: r for r in cur.fetchall()}
+
+    if (
+        u_a in bd_map
+        and u_b in bd_map
+        and u_a in ap_map
+        and u_b in ap_map
+        and ap_map[u_a].get("source_birth_data_version") == bd_map[u_a].get("data_version")
+        and ap_map[u_b].get("source_birth_data_version") == bd_map[u_b].get("data_version")
+    ):
+        calc = _COMPAT_SERVICE.calculate_v2(
+            person_a_id=u_a,
+            person_a_version=int(bd_map[u_a]["data_version"]),
+            person_a_precision=str(bd_map[u_a].get("birth_time_precision") or "exact"),
+            person_a_placements=ap_map[u_a],
+            person_b_id=u_b,
+            person_b_version=int(bd_map[u_b]["data_version"]),
+            person_b_precision=str(bd_map[u_b].get("birth_time_precision") or "exact"),
+            person_b_placements=ap_map[u_b],
+        )
+        intent_map = fetch_user_intent_slugs(cur, u_a, u_b)
+        pair_seed = canonical_pair_seed(u_a, int(bd_map[u_a]["data_version"]), u_b, int(bd_map[u_b]["data_version"]))
+        lenses = build_context_lenses(
+            dimensions=calc.dimensions,
+            friction_index=calc.friction_index,
+            signals=calc.signals,
+            house_themes=calc.house_themes,
+            source_intent_slugs=intent_map.get(viewer_id, set()),
+            target_intent_slugs=intent_map.get(target_id, set()),
+            seed=pair_seed,
+        )
+        rel["overall_score"] = int(round(calc.score))
+        rel["dimensions"] = {k: int(round(v)) for k, v in calc.dimensions.items()}
+        rel["balance_label"] = calc.balance_label
+        if lenses:
+            rel["friendship_tag"] = lenses[0].get("dynamic_tag")
+
+    return rel
+
+
 def build_safe_ai_user_context(
     conn: Any,
     user_id: uuid.UUID,
@@ -88,6 +212,8 @@ def build_safe_ai_user_context(
     """
     display_name: str | None = None
     occupation: str | None = None
+    bio: str | None = None
+    current_city: str | None = None
     sun_sign: str | None = None
     moon_sign: str | None = None
     ascendant_sign: str | None = None
@@ -95,12 +221,13 @@ def build_safe_ai_user_context(
     modality_primary: str | None = None
     planets: dict[str, str] = {}
     interests: list[str] = []
+    relationship_context: dict[str, Any] | None = None
 
     with conn.cursor() as cur:
         cur.execute(
             """
             SELECT
-                p.display_name, p.first_name, p.occupation,
+                p.display_name, p.first_name, p.occupation, p.bio, p.city,
                 a.sun_sign, a.moon_sign, a.ascendant_sign,
                 a.element_primary, a.modality_primary,
                 ap.sun_longitude, ap.moon_longitude, ap.mercury_longitude,
@@ -121,6 +248,10 @@ def build_safe_ai_user_context(
             display_name = row.get("first_name") or row.get("display_name")
             occ_raw = row.get("occupation")
             occupation = str(occ_raw).strip()[:80] if occ_raw and str(occ_raw).strip() else None
+            bio_raw = row.get("bio")
+            bio = str(bio_raw).strip()[:240] if bio_raw and str(bio_raw).strip() else None
+            city_raw = row.get("city")
+            current_city = str(city_raw).strip()[:80] if city_raw and str(city_raw).strip() else None
             sun_sign = row.get("sun_sign") or longitude_to_sign(row.get("sun_longitude"))
             moon_sign = row.get("moon_sign") or longitude_to_sign(row.get("moon_longitude"))
             ascendant_sign = row.get("ascendant_sign")
@@ -155,6 +286,13 @@ def build_safe_ai_user_context(
             if name:
                 interests.append(name[:60])
 
+        if surface_context and surface_context.target_user_id:
+            relationship_context = _build_safe_relationship_context(
+                cur,
+                user_id,
+                surface_context.target_user_id,
+            )
+
     custom_attributes: dict[str, Any] = {}
     if moon_sign:
         custom_attributes["moon_sign"] = str(moon_sign)
@@ -168,8 +306,14 @@ def build_safe_ai_user_context(
         custom_attributes["planets"] = planets
     if occupation:
         custom_attributes["occupation"] = occupation
+    if current_city:
+        custom_attributes["current_city"] = current_city
+    if bio:
+        custom_attributes["bio"] = bio
     if interests:
         custom_attributes["interests"] = interests
+    if relationship_context:
+        custom_attributes["relationship_context"] = relationship_context
     if daily_context:
         safe_daily: dict[str, Any] = {}
         if daily_context.date:
@@ -190,10 +334,15 @@ def build_safe_ai_user_context(
             safe_surface["summary"] = surface_context.summary[:500]
         if surface_context.target_name:
             safe_surface["target_name"] = surface_context.target_name[:80]
-        if surface_context.shared_interests:
+        elif relationship_context and relationship_context.get("target_name"):
+            safe_surface["target_name"] = relationship_context["target_name"]
+        shared = surface_context.shared_interests or (
+            relationship_context.get("shared_interests", []) if relationship_context else []
+        )
+        if shared:
             safe_surface["shared_interests"] = [
                 str(item).strip()[:40]
-                for item in surface_context.shared_interests[:8]
+                for item in shared[:8]
                 if str(item).strip()
             ]
         custom_attributes["surface_context"] = safe_surface

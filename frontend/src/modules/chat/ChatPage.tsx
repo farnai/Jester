@@ -12,11 +12,15 @@ import './messaging.css';
 function Unavailable() { return <div className="messaging-empty" role="status"><h1>საუბარი მიუწვდომელია</h1><p>აქტიური კავშირის გარეშე მიმოწერა მიუწვდომელია.</p><Link to="/messages">← საუბრებში დაბრუნება</Link></div>; }
 export function ChatPage() {
   const { conversation_id = '' } = useParams();
-  const { user } = useAuth();
-  return /^[0-9a-f-]{36}$/i.test(conversation_id) ? <Conversation key={`${user?.id}:${conversation_id}`} id={conversation_id} /> : <Unavailable />;
+  return /^[0-9a-f-]{36}$/i.test(conversation_id) ? <ConversationRoom id={conversation_id} /> : <Unavailable />;
 }
 
-function Conversation({ id }: { id: string }) {
+export function ConversationRoom({ id, embedded = false }: { id: string; embedded?: boolean }) {
+  const { user } = useAuth();
+  return <Conversation key={`${user?.id}:${id}`} id={id} embedded={embedded} />;
+}
+
+function Conversation({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const location = useLocation();
@@ -84,6 +88,7 @@ function Conversation({ id }: { id: string }) {
   useEffect(() => {
     const resize = () => {
       if (!root.current) return;
+      if (embedded) return;
       const viewport = window.visualViewport;
       const keyboard = !!viewport && window.innerHeight - viewport.height > 100;
       document.body.classList.toggle('chat-keyboard-open', keyboard);
@@ -96,13 +101,20 @@ function Conversation({ id }: { id: string }) {
     resize(); window.addEventListener('resize',resize);
     window.visualViewport?.addEventListener('resize',resize); window.visualViewport?.addEventListener('scroll',resize);
     return () => { window.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('resize',resize); window.visualViewport?.removeEventListener('scroll',resize); document.body.classList.remove('chat-keyboard-open'); };
-  }, [conversation.isPending,history.isPending]);
+  }, [conversation.isPending, history.isPending, embedded]);
   if (isUnavailable(conversation.error) || isUnavailable(history.error) || isUnavailable(send.error)) return <Unavailable />;
   if (conversation.isPending) return <p role="status">საუბარი იტვირთება…</p>;
   if (conversation.isError && !conversation.data) return <div role="alert"><p>საუბარი ვერ ჩაიტვირთა.</p><button onClick={() => conversation.refetch()}>ხელახლა ცდა</button></div>;
   const person = conversation.data!;
-  return <div ref={root} className="chat-room" data-clarity-mask="true">
-    <header className="chat-header"><Link className="chat-back" to="/messages" aria-label="საუბრებში დაბრუნება">←</Link><span className="messaging-avatar">{person.other_avatar_url ? <ProfileImage src={person.other_avatar_url} mediaSize="card" alt="" /> : <span aria-hidden="true">◎</span>}</span><Link className="chat-person" to={`/people/${person.other_member_id}`}>{person.other_display_name || 'მომხმარებელი'}</Link><Link className="chat-manage" to="/connections">კავშირი</Link><button type="button" className="chat-manage" onClick={() => setReportOpen(true)} aria-label="საჩივრის გაგზავნა">საჩივარი</button></header>
+  return <div ref={root} className={`chat-room${embedded ? ' is-embedded' : ''}`} data-clarity-mask="true">
+    <header className="chat-header">
+      {!embedded && <Link className="chat-back" to="/messages" aria-label="საუბრებში დაბრუნება">←</Link>}
+      <span className="messaging-avatar">{person.other_avatar_url ? <ProfileImage src={person.other_avatar_url} mediaSize="card" alt="" /> : <span aria-hidden="true">◎</span>}</span>
+      <Link className="chat-person" to={`/people/${person.other_member_id}`}>{person.other_display_name || 'მომხმარებელი'}</Link>
+      <Link className="chat-manage" to={`/people/${person.other_member_id}`}>პროფილი</Link>
+      <Link className="chat-manage" to={`/compare/${person.other_member_id}`}>შედარება</Link>
+      <button type="button" className="chat-manage" onClick={() => setReportOpen(true)} aria-label="საჩივრის გაგზავნა">საჩივარი</button>
+    </header>
     {conversation.isError && <p className="chat-notice" role="status">კავშირი ვერ განახლდა. ტექსტი შენარჩუნებულია. <button onClick={() => conversation.refetch()}>ხელახლა ცდა</button></p>}
     <div className="chat-stream" ref={stream} role="log" aria-label="მიმოწერა" aria-live="polite" aria-relevant="additions" onScroll={() => { const el=stream.current!; const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<48; nearBottom.current=bottom; setAtBottom(bottom); }}>
       {history.isPending && <p role="status">შეტყობინებები იტვირთება…</p>}

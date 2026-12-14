@@ -41,3 +41,29 @@ def test_owned_interest_lens_applies_before_pagination_and_respects_visibility()
     assert str(shared) in data["items"][0]["common_interest_ids"]
     assert data["next_cursor"] is None
     assert api.get(route, params={**filters, "interest_id": str(not_owned)}).json()["items"] == []
+    # Without astro_private placements, compatibility fields stay None (no invented scores)
+    assert data["items"][0]["compatibility_score"] is None
+    assert data["items"][0]["compatibility_dimensions"] is None
+
+    # When both users have valid astro_private placements, bounded V2 score + dimensions appear
+    with db_manager.get_connection() as db:
+        for uid, sun_deg in ((viewer, 54.0), (peer, 147.0)):
+            db.execute(
+                """
+                INSERT INTO public.astro_private (
+                    user_id, source_birth_data_version, engine_version,
+                    sun_longitude, moon_longitude, mercury_longitude, venus_longitude,
+                    mars_longitude, jupiter_longitude, saturn_longitude,
+                    uranus_longitude, neptune_longitude, pluto_longitude,
+                    ascendant_longitude, houses, retrogrades
+                )
+                VALUES (%s, 1, '1.0.0', %s, 120.0, 60.0, 20.0, 180.0, 210.0, 300.0, 285.0, 292.0, 233.0, NULL, NULL, '{}'::jsonb)
+                ON CONFLICT (user_id) DO UPDATE SET sun_longitude = EXCLUDED.sun_longitude;
+                """,
+                (uid, sun_deg),
+            )
+    scored = api.get(route, params=filters).json()["items"][0]
+    assert isinstance(scored["compatibility_score"], int)
+    assert isinstance(scored["compatibility_dimensions"], dict)
+    assert "communication" in scored["compatibility_dimensions"]
+    assert isinstance(scored["friendship_tag"], str) and scored["friendship_tag"]

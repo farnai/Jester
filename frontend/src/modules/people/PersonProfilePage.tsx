@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
+import { useParams, useSearchParams, Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { API } from '../../core/api/endpoints';
 import { useAuth } from '../../core/auth/useAuth';
@@ -7,7 +7,21 @@ import { Badge, Skeleton, ErrorState, PrivacySafeNotFoundState } from '../../sha
 import { ProfileImage } from '../../shared/ui/ProfileImage';
 import { ConnectionActions } from './ConnectionActions';
 import { ReportUserModal } from '../support/ReportUserModal';
-import { formatShortName, formatZodiacSign } from '../../shared/utils/profileFormatting';
+import {
+  formatElementKa,
+  formatModalityKa,
+  formatShortName,
+  formatZodiacSign,
+} from '../../shared/utils/profileFormatting';
+import { useJesterChat } from '../ai/JesterChatContext';
+import {
+  COMPATIBILITY_DISCLAIMER_KA,
+  displayedDimensionScore,
+  formatLensTitleKa,
+  formatSignalPolarityMeta,
+  formatTopicKa,
+  HUMAN_DIMENSIONS,
+} from '../compatibility/dimensionPresentation';
 import './person-profile.css';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,9 +33,13 @@ export function PersonProfilePage() {
 
 function PersonProfile({ targetId }: { targetId: string }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { openJester } = useJesterChat();
   const [params] = useSearchParams();
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [copiedStarter, setCopiedStarter] = useState<string | null>(null);
+  const [openingChat, setOpeningChat] = useState(false);
 
   const requestedReturn = params.get('returnTo') || '';
   const returnTo = requestedReturn === '/' || requestedReturn === '/discover' || requestedReturn.startsWith('/discover?') ? requestedReturn : '/';
@@ -103,6 +121,17 @@ function PersonProfile({ targetId }: { targetId: string }) {
 
   const interestItems = interests.data?.items || [];
   const commonInterestIds = interests.data?.common_interest_ids || [];
+  const commonInterests = interestItems.filter((item) => commonInterestIds.includes(item.id));
+  const otherInterests = interestItems.filter((item) => !commonInterestIds.includes(item.id));
+  const commonInterestNames = commonInterests.map((item) => item.name);
+
+  const acceptedConn = connections.data?.find(
+    (c) =>
+      c.status === 'accepted' &&
+      ((c.user_a_id === user?.id && c.user_b_id === targetId) ||
+        (c.user_b_id === user?.id && c.user_a_id === targetId))
+  );
+  const isAccepted = !!acceptedConn;
 
   const compareScore = preview.data?.score;
   const compareHook = preview.data?.interpretation?.text;
@@ -110,17 +139,33 @@ function PersonProfile({ targetId }: { targetId: string }) {
   const compareFriction = preview.data?.friction_index;
   const compareBalanceLabel = preview.data?.balance_label;
   const compareLenses = preview.data?.context_lenses || [];
+  const compareSignals = Array.isArray(preview.data?.signals) ? preview.data.signals.slice(0, 4) : [];
+  const bestTopics = Array.isArray(preview.data?.best_topics) ? preview.data.best_topics.slice(0, 4) : [];
+  const conversationStarters = Array.isArray(preview.data?.conversation_starters)
+    ? preview.data.conversation_starters.filter((s: unknown): s is string => typeof s === 'string' && !!s.trim()).slice(0, 3)
+    : [];
 
-  const DIMENSION_PREVIEW_ITEMS: Array<{
-    key: keyof NonNullable<typeof compareDimensions>;
-    label: string;
-    tone: 'orange' | 'sage';
-  }> = [
-    { key: 'emotional_harmony', label: 'ემოციური კომფორტი', tone: 'orange' },
-    { key: 'communication', label: 'დიალოგი & გაგება', tone: 'orange' },
-    { key: 'attraction', label: 'მუხტი & ქიმია', tone: 'orange' },
-    { key: 'growth_long_term', label: 'გამძლეობა & სტრუქტურა', tone: 'sage' },
-  ];
+  const handleOpenStarterInChat = async (starterText?: string) => {
+    if (!isAccepted || openingChat) return;
+    setOpeningChat(true);
+    try {
+      const conv = await API.conversations.createOrGetDirect(targetId);
+      const q = starterText ? `?starter=${encodeURIComponent(starterText)}` : '';
+      navigate(`/chat/${conv.id}${q}`);
+    } finally {
+      setOpeningChat(false);
+    }
+  };
+
+  const handleCopyStarter = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedStarter(text);
+      setTimeout(() => setCopiedStarter(null), 2200);
+    } catch {
+      setCopiedStarter(null);
+    }
+  };
 
   return (
     <div className="person-profile-container" lang="ka">
@@ -206,12 +251,29 @@ function PersonProfile({ targetId }: { targetId: string }) {
             )}
           </div>
 
-          {/* Direct Connection Actions */}
+          {/* Direct Connection & AI Actions */}
           {!isSelf && (
             <div className="person-hero-actions">
               <ConnectionActions target={targetId} name={shortName} />
+              <button
+                type="button"
+                className="home-btn home-btn-secondary"
+                onClick={() =>
+                  openJester({
+                    surfaceContext: {
+                      surface: 'person_profile',
+                      target_user_id: targetId,
+                      target_name: shortName,
+                      title: `${shortName} · შეწყობა`,
+                      shared_interests: commonInterestNames.slice(0, 6),
+                    },
+                  })
+                }
+              >
+                ჰკითხე ჯესტერს ჩვენზე →
+              </button>
               <Link to={`/compare/${targetId}`} className="home-btn home-btn-outline person-compare-action">
-                შედარება ↗
+                დეტალური შედარება ↗
               </Link>
               <button
                 type="button"
@@ -254,42 +316,56 @@ function PersonProfile({ targetId }: { targetId: string }) {
         </section>
       )}
 
-      {/* 3. ჩემი ინტერესები — My Interests */}
+      {/* 3. რა გვაქვს საერთო & მისი ინტერესები — Common & Distinct Interests */}
       {interestItems.length > 0 && (
         <section className="person-card person-interests-card">
           <div className="person-section-header-row">
-            <h2 className="person-section-heading">ჩემი ინტერესები</h2>
-            {!isSelf && commonInterestIds.length > 0 && (
+            <h2 className="person-section-heading">ინტერესები და საერთო თემები</h2>
+            {!isSelf && commonInterests.length > 0 && (
               <span className="person-common-badge">
-                ↔ {commonInterestIds.length} საერთო ინტერესი
+                ✦ {commonInterests.length} საერთო ინტერესი
               </span>
             )}
           </div>
 
-          <div className="person-interests-tags">
-            {interestItems.map((item) => {
-              const isCommon = commonInterestIds.includes(item.id);
-              return (
-                <span
-                  key={item.id}
-                  className={`person-interest-chip ${isCommon ? 'is-common' : ''}`}
-                >
-                  {isCommon && <span className="person-sparkle">✦ </span>}
-                  {item.name}
-                </span>
-              );
-            })}
-          </div>
+          {commonInterests.length > 0 && (
+            <div className="person-interest-group">
+              <span className="person-interest-group-label">საერთო ინტერესები</span>
+              <div className="person-interests-tags">
+                {commonInterests.map((item) => (
+                  <span key={item.id} className="person-interest-chip is-common">
+                    <span className="person-sparkle">✦ </span>
+                    {item.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {otherInterests.length > 0 && (
+            <div className="person-interest-group">
+              {commonInterests.length > 0 && (
+                <span className="person-interest-group-label">მისი სხვა ინტერესები</span>
+              )}
+              <div className="person-interests-tags">
+                {otherInterests.map((item) => (
+                  <span key={item.id} className="person-interest-chip">
+                    {item.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
-      {/* 4. ჩვენი კავშირი — JESTER Compatibility / First Sight */}
+      {/* 4. როგორ ეწყობით — Unified Compatibility, Signals & Conversation Starters */}
       {!isSelf && (
-        <section className="person-card person-compatibility-card">
+        <section id="compatibility" className="person-card person-compatibility-card">
           <div className="person-section-header-row">
             <div>
-              <span className="person-sub-eyebrow">JESTER / პირველი ხედვა</span>
-              <h2 className="person-section-heading">ჩვენი კავშირი</h2>
+              <span className="person-sub-eyebrow">JESTER-ის მოდელის შეფასება</span>
+              <h2 className="person-section-heading">როგორ შეეწყობით</h2>
             </div>
             {typeof compareScore === 'number' && Number.isFinite(compareScore) && (
               <div className="person-compat-pills">
@@ -299,41 +375,49 @@ function PersonProfile({ targetId }: { targetId: string }) {
                   </span>
                 )}
                 <span className="person-compat-score-pill">
-                  თანხვედრა <strong>{Math.round(compareScore)}</strong>
+                  თანხვედრა <strong>{Math.round(compareScore)}/100</strong>
                 </span>
               </div>
             )}
           </div>
 
+          <p className="person-compat-disclaimer">{COMPATIBILITY_DISCLAIMER_KA}</p>
+
           {preview.isPending ? (
-            <p className="person-compat-status">წინასწარი ხედვა იტვირთება…</p>
+            <p className="person-compat-status">შეწყობის მონაცემები იტვირთება…</p>
           ) : preview.isError ? (
             <p className="person-compat-status">
-              წინასწარი ხედვა ვერ ჩაიტვირთა.{' '}
+              შედარების მონაცემები ვერ ჩაიტვირთა.{' '}
               <button type="button" onClick={() => preview.refetch()} className="person-retry-btn">
                 ხელახლა ცდა
               </button>
             </p>
-          ) : compareHook ? (
-            <p className="person-compat-hook">„{compareHook}“</p>
-          ) : (
-            <p className="person-compat-status">შედარების წინასწარი ხედვა ამჟამად მიუწვდომელია.</p>
-          )}
+          ) : !compareDimensions ? (
+            <p className="person-compat-status">შედარებისთვის საჭირო მონაცემები ჯერ არ არის სრული.</p>
+          ) : null}
 
           {compareDimensions && (
-            <div className="person-dimensions-grid" aria-label="ურთიერთობის 4 განზომილება">
-              {DIMENSION_PREVIEW_ITEMS.map((dim) => {
-                const rawVal = compareDimensions[dim.key];
-                const pct = typeof rawVal === 'number' && Number.isFinite(rawVal)
-                  ? Math.max(0, Math.min(100, Math.round(rawVal)))
-                  : 50;
+            <div className="person-dimensions-grid" aria-label="ურთიერთობის განზომილებები">
+              {HUMAN_DIMENSIONS.map((dim) => {
+                const pct = displayedDimensionScore(compareDimensions[dim.key]);
+                if (pct === null) return null;
                 return (
                   <div key={dim.key} className="person-dimension-item">
                     <div className="person-dimension-top">
-                      <span className="person-dimension-label">{dim.label}</span>
-                      <strong className={`person-dimension-score is-${dim.tone}`}>{pct}%</strong>
+                      <span className="person-dimension-label">
+                        {dim.icon} {dim.label}
+                      </span>
+                      <strong className={`person-dimension-score is-${dim.tone}`}>{pct}/100</strong>
                     </div>
-                    <div className="person-dimension-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={dim.label}>
+                    <p className="person-dimension-hint">{dim.hint}</p>
+                    <div
+                      className="person-dimension-track"
+                      role="progressbar"
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={dim.label}
+                    >
                       <div
                         className={`person-dimension-fill is-${dim.tone}`}
                         style={{ width: `${pct}%` }}
@@ -347,15 +431,15 @@ function PersonProfile({ targetId }: { targetId: string }) {
 
           {compareLenses.length > 0 && (
             <div className="person-lenses-strip" aria-label="კავშირის კონტექსტები">
-              {compareLenses.map((lens) => (
+              {compareLenses.map((lens: any) => (
                 <div
                   key={lens.id}
                   className={`person-lens-mini ${lens.unlocked ? 'is-open' : 'is-locked'}`}
                 >
                   <div className="person-lens-mini-top">
-                    <span className="person-lens-mini-title">{lens.title}</span>
+                    <span className="person-lens-mini-title">{formatLensTitleKa(lens.id, lens.title)}</span>
                     <span className="person-lens-mini-tag">
-                      {lens.unlocked ? lens.dynamic_tag : '🔒 დახურულია'}
+                      {lens.unlocked ? lens.dynamic_tag : '🔒 კავშირის შემდეგ'}
                     </span>
                   </div>
                   <p className="person-lens-mini-text">
@@ -368,13 +452,80 @@ function PersonProfile({ targetId }: { targetId: string }) {
             </div>
           )}
 
+          {compareSignals.length > 0 && (
+            <div className="person-signals-strip" aria-label="საერთო და განმასხვავებელი დინამიკა">
+              <h3>დინამიკის ძირითადი ნიშნები</h3>
+              <div className="person-signals-grid">
+                {compareSignals.map((sig: any, sIdx: number) => {
+                  const meta = formatSignalPolarityMeta(sig);
+                  return (
+                    <div
+                      key={`${sig.type || 'sig'}-${sIdx}`}
+                      className={`person-signal-pill ${meta.tone === 'contrast' ? 'is-contrast' : 'is-harmony'}`}
+                    >
+                      <strong>{meta.badge}</strong>
+                      <span>{sig.interpretation?.text || sig.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {compareHook && (
+            <details className="person-jester-disclosure">
+              <summary>ჯესტერის დაკვირვება თქვენზე</summary>
+              <p className="person-compat-hook">„{compareHook}“</p>
+            </details>
+          )}
+
+          {(conversationStarters.length > 0 || bestTopics.length > 0) && (
+            <div className="person-starters-inline">
+              <div className="person-starters-head">
+                <h3>რაზე დაიწყოთ საუბარი</h3>
+                {bestTopics.length > 0 && (
+                  <div className="person-topics-chips">
+                    {bestTopics.map((topic: string) => (
+                      <span key={topic} className="person-topic-chip">{formatTopicKa(topic)}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="person-starters-list">
+                {conversationStarters.map((starter: string) => (
+                  <div key={starter} className="person-starter-row">
+                    <p>„{starter}“</p>
+                    {isAccepted ? (
+                      <button
+                        type="button"
+                        className="home-btn home-btn-primary"
+                        disabled={openingChat}
+                        onClick={() => void handleOpenStarterInChat(starter)}
+                      >
+                        მიწერე →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="home-btn home-btn-outline"
+                        onClick={() => void handleCopyStarter(starter)}
+                      >
+                        {copiedStarter === starter ? 'დაკოპირდა ✓' : 'კოპირება'}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="person-compat-footer">
             <p className="person-compat-note">
-              ასპექტების დაშლა და საუბრის დასაწყებები სრულ შედარებაშია.
+              V1/V2 ასპექტების დეტალური დაშლა ხელმისაწვდომია სრულ შედარებაში.
             </p>
-              <Link to={`/compare/${targetId}`} className="home-btn home-btn-primary">
-                დეტალური შედარება ↗
-              </Link>
+            <Link to={`/compare/${targetId}`} className="home-btn home-btn-outline">
+              დეტალური ასპექტები ↗
+            </Link>
           </div>
         </section>
       )}
@@ -415,13 +566,13 @@ function PersonProfile({ targetId }: { targetId: string }) {
             {astro.data.element_primary && (
               <div className="person-astro-item">
                 <span className="person-astro-label">დომინანტური სტიქია</span>
-                <strong className="person-astro-value">{astro.data.element_primary}</strong>
+                <strong className="person-astro-value">{formatElementKa(astro.data.element_primary)}</strong>
               </div>
             )}
             {astro.data.modality_primary && (
               <div className="person-astro-item">
                 <span className="person-astro-label">მოდალობა</span>
-                <strong className="person-astro-value">{astro.data.modality_primary}</strong>
+                <strong className="person-astro-value">{formatModalityKa(astro.data.modality_primary)}</strong>
               </div>
             )}
           </div>

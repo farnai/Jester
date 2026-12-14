@@ -1,0 +1,281 @@
+.connections-page {
+  min-width: 0;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 8px 0 64px;
+  color: var(--jester-home-ink);
+}
+
+.connections-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.connections-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+}
+
+.connections-header p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--jester-home-ink-muted);
+}
+
+.connections-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.connections-discover-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--jester-home-vermilion-btn);
+  color: var(--jester-primitive-ink-inverse);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.connections-discover-link:hover {
+  background: var(--jester-home-vermilion-hover);
+}
+
+.connections-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.connections-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.connections-tab {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-home-card-border);
+  background: var(--jester-home-card);
+  color: var(--jester-home-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.connections-tab.is-active {
+  background: var(--jester-home-ink);
+  border-color: var(--jester-home-ink);
+  color: var(--jester-primitive-ink-inverse);
+}
+
+.connections-tab-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--jester-home-terracotta-bg);
+  color: var(--jester-home-vermilion);
+}
+
+.connections-search-input {
+  min-width: 220px;
+  flex: 0 1 260px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--jester-home-card-border);
+  background: var(--jester-home-card);
+  color: var(--jester-home-ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.connections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.connections-card {
+  background: var(--jester-home-card);
+  border: 1px solid var(--jester-home-gold-hairline-soft);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--jester-home-shadow-sm);
+}
+
+.connections-card-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.connections-avatar {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--jester-home-surface-soft);
+  border: 1px solid var(--jester-home-gold-hairline-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--jester-home-ink);
+}
+
+.connections-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--jester-media-focal-portrait, center 20%);
+}
+
+.connections-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.connections-name-link {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--jester-home-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.connections-name-link:hover {
+  color: var(--jester-home-vermilion);
+}
+
+.connections-meta-line {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--jester-home-ink-muted);
+}
+
+.connections-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.connections-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--jester-home-surface-soft);
+  border: 1px solid var(--jester-home-gold-hairline-soft);
+  color: var(--jester-home-ink);
+}
+
+.connections-pill.is-shared {
+  background: var(--jester-home-terracotta-bg);
+  border-color: var(--jester-home-terracotta-border);
+  color: var(--jester-home-vermilion);
+}
+
+.connections-status-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--jester-home-ink-muted);
+}
+
+.connections-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--jester-border-soft);
+}
+
+.connections-card-actions button,
+.connections-card-actions a {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.connections-btn-secondary {
+  border: 1px solid var(--jester-home-card-border);
+  background: var(--jester-home-surface-soft);
+  color: var(--jester-home-ink);
+}
+
+.connections-btn-muted {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--jester-home-ink-muted);
+}
+
+.connections-btn-danger {
+  border: 1px solid var(--jester-primitive-danger-border);
+  background: var(--jester-primitive-danger-soft);
+  color: var(--jester-primitive-danger-base);
+}
+
+.connections-empty {
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--jester-home-card);
+  border: 1px solid var(--jester-home-card-border);
+}
+
+.connections-empty h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.connections-empty p {
+  margin: 0 0 16px;
+  color: var(--jester-home-ink-muted);
+}
+
+@media (max-width: 640px) {
+  .connections-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .connections-search-input {
+    width: 100%;
+    flex: none;
+    font-size: 1rem;
+  }
+  .connections-grid {
+    grid-template-columns: 1fr;
+  }
+}

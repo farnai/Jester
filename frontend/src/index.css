@@ -1377,3 +1377,37 @@ code {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.jester-editorial-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--jester-home-vermilion);
+}
+
+.jester-pill-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--jester-home-terracotta-bg);
+  border: 1px solid var(--jester-home-terracotta-border);
+  color: var(--jester-home-vermilion);
+}
+
+.jester-compat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: var(--jester-home-surface-soft);
+  border: 1px solid var(--jester-home-gold-hairline);
+  color: var(--jester-home-ink);
+}

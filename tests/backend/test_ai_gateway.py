@@ -329,3 +329,83 @@ def test_build_safe_ai_user_context_includes_surface_context_without_leaks(db_co
     assert surf["target_name"] == "ლუკა"
     assert surf["shared_interests"] == ["კინო", "კულინარია"]
     assert ctx["birth_date"] is None
+
+
+def test_build_safe_ai_user_context_includes_bilateral_target_and_blocks_private_leaks(db_conn, clean_db):
+    viewer_id = str(uuid.uuid4())
+    target_id = str(uuid.uuid4())
+    blocked_id = str(uuid.uuid4())
+    create_test_user(db_conn, viewer_id, f"aiv_{uuid.uuid4().hex[:6]}@test.jester.app", "Nino Beridze")
+    create_test_user(db_conn, target_id, f"ait_{uuid.uuid4().hex[:6]}@test.jester.app", "Luka Kapanadze")
+    create_test_user(db_conn, blocked_id, f"aib_{uuid.uuid4().hex[:6]}@test.jester.app", "Blocked User")
+
+    with db_conn.cursor() as cur:
+        set_auth_context(cur, None, "admin")
+        cur.execute(
+            "UPDATE public.profiles SET bio = 'მიყვარს კინო', city = 'თბილისი' WHERE id = %s;",
+            (viewer_id,),
+        )
+        cur.execute(
+            "UPDATE public.profiles SET is_discoverable = true, occupation = 'დიზაინერი' WHERE id = %s;",
+            (target_id,),
+        )
+        cur.execute(
+            """
+            INSERT INTO public.birth_data (user_id, birth_date, birth_time, birth_time_precision, birth_timezone, latitude, longitude, place_label)
+            VALUES
+              (%s, '1994-05-15', '12:00:00', 'exact', 'Asia/Tbilisi', 41.71, 44.82, 'Tbilisi'),
+              (%s, '1993-08-20', '15:30:00', 'exact', 'Asia/Tbilisi', 41.71, 44.82, 'Batumi')
+            ON CONFLICT (user_id) DO UPDATE SET birth_date = EXCLUDED.birth_date;
+            """,
+            (viewer_id, target_id),
+        )
+        cur.execute(
+            """
+            INSERT INTO public.astro_safe_profile (user_id, source_birth_data_version, engine_version, sun_sign, moon_sign, ascendant_sign, element_primary, modality_primary)
+            VALUES
+              (%s, 1, '1.0.0', 'Taurus', 'Leo', 'Scorpio', 'Earth', 'Fixed'),
+              (%s, 1, '1.0.0', 'Leo', 'Sagittarius', 'Aries', 'Fire', 'Fixed')
+            ON CONFLICT (user_id) DO UPDATE SET sun_sign = EXCLUDED.sun_sign;
+            """,
+            (viewer_id, target_id),
+        )
+        cur.execute(
+            """
+            INSERT INTO public.astro_private (
+                user_id, source_birth_data_version, engine_version,
+                sun_longitude, moon_longitude, mercury_longitude, venus_longitude,
+                mars_longitude, jupiter_longitude, saturn_longitude,
+                uranus_longitude, neptune_longitude, pluto_longitude,
+                ascendant_longitude, houses, retrogrades
+            )
+            VALUES
+              (%s, 1, '1.0.0', 54.0, 134.0, 65.0, 15.0, 345.0, 192.0, 310.0, 285.0, 292.0, 236.0, 220.0, '{"1": 220.0}'::jsonb, '{}'::jsonb),
+              (%s, 1, '1.0.0', 147.0, 250.0, 155.0, 110.0, 180.0, 200.0, 320.0, 290.0, 289.0, 233.0, 12.0, '{"1": 12.0}'::jsonb, '{}'::jsonb)
+            ON CONFLICT (user_id) DO UPDATE SET sun_longitude = EXCLUDED.sun_longitude;
+            """,
+            (viewer_id, target_id),
+        )
+        pair_a, pair_b = sorted([uuid.UUID(viewer_id), uuid.UUID(blocked_id)])
+        cur.execute(
+            """
+            INSERT INTO public.connections (user_a_id, user_b_id, status, initiated_by, blocked_by)
+            VALUES (%s, %s, 'blocked', %s, %s)
+            ON CONFLICT (user_a_id, user_b_id) DO UPDATE SET status = 'blocked', blocked_by = %s;
+            """,
+            (str(pair_a), str(pair_b), blocked_id, blocked_id, blocked_id),
+        )
+
+    sc = ai_router.AiSurfaceContextInput(surface="person_profile", target_user_id=uuid.UUID(target_id))
+    ctx = ai_router.build_safe_ai_user_context(db_conn, uuid.UUID(viewer_id), surface_context=sc)
+    assert ctx["custom_attributes"]["bio"] == "მიყვარს კინო"
+    assert ctx["custom_attributes"]["current_city"] == "თბილისი"
+    rel = ctx["custom_attributes"]["relationship_context"]
+    assert rel["target_name"]
+    assert isinstance(rel["overall_score"], int)
+    assert "dimensions" in rel
+    assert "1993-08-20" not in str(ctx) and "Batumi" not in str(ctx) and "147.0" not in str(ctx)
+
+    # Blocked target must omit relationship_context completely (zero existence oracle)
+    sc_blk = ai_router.AiSurfaceContextInput(surface="person_profile", target_user_id=uuid.UUID(blocked_id))
+    ctx_blk = ai_router.build_safe_ai_user_context(db_conn, uuid.UUID(viewer_id), surface_context=sc_blk)
+    assert "relationship_context" not in ctx_blk["custom_attributes"]

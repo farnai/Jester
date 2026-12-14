@@ -199,6 +199,10 @@ export interface ConnectionResponse {
   updated_at: string;
   other_display_name?: string | null;
   other_avatar_url?: string | null;
+  other_city?: string | null;
+  other_occupation?: string | null;
+  other_sun_sign?: string | null;
+  common_interests_count?: number;
 }
 
 export interface ConnectionTransitionPayload {
@@ -620,6 +624,8 @@ export interface DiscoveryDeckPerson extends DiscoveryPerson {
   same_city: boolean;
   connection_id: string | null;
   connection_state: 'none' | 'pending_out' | 'pending_in' | 'accepted';
+  compatibility_dimensions?: Dimensions | null;
+  friendship_tag?: string | null;
 }
 export interface DiscoveryPageResponse {
   items: DiscoveryDeckPerson[];
@@ -924,6 +930,7 @@ export interface AiSurfaceContextInput {
   surface: string;
   title?: string;
   summary?: string;
+  target_user_id?: string;
   target_name?: string;
   shared_interests?: string[];
 }

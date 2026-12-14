@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { API } from '../../core/api/endpoints';
+import { useAuth } from '../../core/auth/useAuth';
 import { JesterLogo } from '../../shared/ui/JesterLogo';
 import { HomeIcon, HomeAvatar } from './HomeElements';
 import { useWallet } from '../wallet/useWallet';
@@ -29,12 +32,21 @@ export function HomeNavigation({
   avatarUrl,
   userEmail,
 }: HomeNavigationProps) {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { balance, isLoading: walletLoading } = useWallet();
+  const inboxQuery = useQuery({
+    queryKey: ['conversations', user?.id],
+    queryFn: API.conversations.list,
+    enabled: !!user,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const unreadMessages = (inboxQuery.data || []).reduce((sum, item) => sum + (item.unread_count || 0), 0);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -68,6 +80,11 @@ export function HomeNavigation({
               className={({ isActive }) => `home-nav-link${isActive ? ' active' : ''}`}
             >
               <span>{item.label}</span>
+              {item.to === '/messages' && unreadMessages > 0 && (
+                <span className="home-menu-badge" aria-label={`${unreadMessages} წაუკითხავი`}>
+                  {unreadMessages > 99 ? '99+' : unreadMessages}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

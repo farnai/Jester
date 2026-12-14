@@ -1,4 +1,5 @@
 from typing import Any
+import uuid
 from pydantic import BaseModel, Field
 
 
@@ -12,6 +13,7 @@ class AiSurfaceContextInput(BaseModel):
     surface: str = Field(default="ai", max_length=32)
     title: str | None = Field(default=None, max_length=140)
     summary: str | None = Field(default=None, max_length=500)
+    target_user_id: uuid.UUID | None = None
     target_name: str | None = Field(default=None, max_length=80)
     shared_interests: list[str] = Field(default_factory=list, max_length=8)
 
