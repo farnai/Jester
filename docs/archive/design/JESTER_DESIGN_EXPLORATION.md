@@ -1,7 +1,10 @@
 # JESTER — Design Exploration & UI/UX Proposals
 
+> **ARCHIVED 2026-12-18. Not binding.** Design direction is open: see [current design status](../../design/README.md).
+
+
 **Document Type:** UI/UX Design Exploration & Component Proposals  
-**Governance:** Proposals and scoped approved directions under [AGENTS.md](../AGENTS.md#source-of-truth)\
+**Governance:** Proposals and scoped approved directions under [AGENTS.md](../../../AGENTS.md#source-of-truth)\
 **Audience:** Product Designers, UI/UX Designers, Frontend Engineers  
 **Target Environment:** Mobile-First (Web, iOS, Android)  
 **Status:** WORKING EXPLORATION (Subject to review and formal design approval)  
@@ -10,7 +13,7 @@
 
 ## ⚠️ How to Read This Document
 
-Unlike [`docs/JESTER_PRODUCT_FOUNDATION.md`](JESTER_PRODUCT_FOUNDATION.md), **nothing in this document is a locked product requirement unless explicitly marked `[APPROVED]`**.
+Unlike [`docs/JESTER_PRODUCT_FOUNDATION.md`](../../JESTER_PRODUCT_FOUNDATION.md), **nothing in this document is a locked product requirement unless explicitly marked `[APPROVED]`**.
 
 Every section is strictly tagged with its current status:
 - **`[APPROVED]`**: Validated by product leadership or dictated by hard technical/linguistic constraints.
@@ -108,7 +111,7 @@ This proposal is not implementation-ready: rows using 1.50 conflict with the app
 ## 4. Layout & Navigation Concepts
 
 ### 4.1 Touch-Native Discovery Deck & Curated Browsing `[INTERACTION_POLICY_APPROVED]`
-*(Governed by [FDR-2026-01](FOUNDER_DECISION_RECORDS.md#fdr-2026-01-photo-first-human-discovery--touch-native-swipe-interaction-policy) and [FDR-2026-02](FOUNDER_DECISION_RECORDS.md#fdr-2026-02-photo-framing--geometric-hierarchy))*
+*(Governed by [FDR-2026-01](../../FOUNDER_DECISION_RECORDS.md#fdr-2026-01-photo-first-human-discovery--touch-native-swipe-interaction-policy) and [FDR-2026-02](../../FOUNDER_DECISION_RECORDS.md#fdr-2026-02-photo-framing--geometric-hierarchy))*
 
 - **Mobile Touch-Native Candidate Deck (`DiscoverSwipeCard.tsx`):**
   - **Swipe Left (or ArrowLeft / Next button):** Advances locally to the next candidate (skip/pass) without writing negative rejection telemetry to the database.
@@ -204,16 +207,16 @@ The following decisions remain **open** and require formal design exploration, w
 5. **Photo Framing & Aspect Ratio:**  
    - *Option A:* Standard 4:5 vertical portrait framing.  
    - *Option B:* 1:1 square editorial framing with generous surrounding text modules.  
-   *(Resolved by [FDR-2026-02](FOUNDER_DECISION_RECORDS.md#fdr-2026-02-photo-framing--geometric-hierarchy): Large photographs normally use natural proportions and restrained radii; 4:5 and 3:4 are examples. Small portraits may use arches; avoid exaggerated mobile arches).*
+   *(Resolved by [FDR-2026-02](../../FOUNDER_DECISION_RECORDS.md#fdr-2026-02-photo-framing--geometric-hierarchy): Large photographs normally use natural proportions and restrained radii; 4:5 and 3:4 are examples. Small portraits may use arches; avoid exaggerated mobile arches).*
 
 ---
 
 ## 7. Visual Studio Exploration Synthesis & Directions `[APPROVED DIRECTION]`
-*(Governed by [FDR-2026-03](FOUNDER_DECISION_RECORDS.md#fdr-2026-03-visual-exploration-synthesis-kzzuf-architecture--phkqc-stage))*
+*(Governed by [FDR-2026-03](../../FOUNDER_DECISION_RECORDS.md#fdr-2026-03-visual-exploration-synthesis-kzzuf-architecture--phkqc-stage))*
 
 `DESIGN_DIRECTION_SELECTED` does not mean final implementation approval. The current Home baseline and future synthesis remain `VISUAL_REVIEW_PENDING`; `FOUNDER_VISUAL_APPROVED` requires explicit review of the rendered implementation.
 
-Following the multi-agent exploration in Visual Studio ([Visual Exploration 02 canvas](<../design/visual-studio/canvas/JESTER — Visual Exploration 02.pen>)), the Founder has approved the synthesis direction for future UI iterations:
+Following the multi-agent exploration in Visual Studio ([Visual Exploration 02 canvas](<../../../design/visual-studio/canvas/JESTER — Visual Exploration 02.pen>)), the Founder has approved the synthesis direction for future UI iterations:
 
 1. **Foundational Visual Architecture: `KZzuf` (Warm Paper Salon / Personal Court):**  
    - Grounded in warm editorial paper tones (`#FAF7F2`), subtle warm hairline borders (`#E6E0D7`), and restrained Carrot Orange (`#FF7A2F`) accents.

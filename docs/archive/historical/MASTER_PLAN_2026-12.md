@@ -1,6 +1,9 @@
 # JESTER — Master Product Delivery & Perfection Plan (`MASTER_PLAN.md`)
 
-> **Scope & Authority:** Governed by [`AGENTS.md`](AGENTS.md) and active canonical specs in [`docs/`](docs/).
+> **ARCHIVED 2026-12-18. Not binding.** Design direction is open: see [current design status](../../design/README.md).
+
+
+> **Scope & Authority:** Governed by [`AGENTS.md`](../../../AGENTS.md) and active canonical specs in [`docs/`](../../).
 > - **Services:** `Jester` Frontend (`http://127.0.0.1:5174`), `Jester` FastAPI Backend (`http://127.0.0.1:8000`), standalone `JesterAI` Service (`http://127.0.0.1:8005` / Ollama `qwen3.6:latest`).
 > - **Data Protection Invariant:** Zero deletions, resets, or mutations of existing users, profiles, `birth_data`, `astro_private`, `profile_photos`, or `wallets`. All backend verification ran strictly against the isolated test database (`ENV=test`, `54422`).
 > - **Design Invariant:** Preserved Brighter Connections Warm Ivory canvas (`frontend/src/colors.css`), canonical `3:4` profile portraits across both photo and monogram states (`mediaFormatGuard.test.ts`), `1:1` avatars, and zero naked colors (`colorTokensGuard.test.ts`). Zero fabricated scores or mock user rows.

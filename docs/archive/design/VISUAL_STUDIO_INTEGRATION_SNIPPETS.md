@@ -1,5 +1,8 @@
 # Persistent discovery integration (append, do not overwrite)
 
+> **ARCHIVED 2026-12-18. Not binding.** Design direction is open: see [current design status](../../design/README.md).
+
+
 The repo-level `AGENTS.md` (Codex) and `GEMINI.md` (Gemini CLI) may already contain mandatory rules. Do not replace them. Read both before making edits. With approval, **append this short section** if no equivalent routing exists:
 
 ```md

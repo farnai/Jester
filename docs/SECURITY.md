@@ -4,7 +4,6 @@ Onboarding completion is server-owned. Migration `027_onboarding_completion_serv
 
 [![Security: RLS Enforced](https://img.shields.io/badge/Security-RLS%20Enforced-success.svg)](#postgresql-role-privileges--row-level-security-rls)
 [![Auth: Asymmetric JWKS](https://img.shields.io/badge/Auth-Asymmetric%20JWKS-blue.svg)](#authentication--token-validation-backendappauth)
-[![Tests: 193 Passed](https://img.shields.io/badge/Tests-193%20Passed-brightgreen.svg)](#automated-security-testing--verification)
 
 > **In JESTER, user privacy is not an afterthought or an optional setting—it is a foundational mathematical and architectural invariant.**
 
@@ -20,7 +19,7 @@ Security updates and vulnerability patches are actively maintained for the follo
 | :--- | :--- | :---: | :--- |
 | **JESTER API Backend** | `1.x` (`main`) | ✅ | Active JWKS asymmetric verification, RLS enforcement |
 | **Frontend Web Client** | `0.x` (`main`) | ✅ | Authenticated session lifecycle, bearer authorization |
-| **Database Migrations** | `001-020` | ✅ | Least privilege roles, procedural hardening |
+| **Database Migrations** | All ordered migrations | ✅ | Least privilege roles, procedural hardening |
 
 ---
 
@@ -299,7 +298,7 @@ To prevent search path hijacking and privilege escalation in PostgreSQL function
 
 ## 🧪 Automated Security Testing & Verification
 
-Security policies are tested continuously in the automated test suite (`193 passed tests`):
+Security policies are covered by the automated test suite:
 
 1. **Database RLS & Isolation Suite (`tests/database/test_database_security.py`):**
    - Verifies that User A cannot select, insert, or update User B's `public.birth_data`.
@@ -329,7 +328,7 @@ We appreciate the efforts of security researchers in keeping JESTER safe. If you
 - **Initial Response:** Within 48 hours of report receipt.
 - **Triage & Assessment:** We will keep you updated as the issue is investigated and patched.
 - **Safe Harbor:** We will not pursue legal action against researchers who report vulnerabilities in good faith and adhere to responsible disclosure standards.
-# Social profile media boundary
+## Social profile media boundary
 
 New gallery photos are private and served through an authenticated, block-aware proxy.
 Historical public avatars cannot be revoked through RLS. See [Social profiles and private gallery](SOCIAL_PROFILE_MEDIA.md)

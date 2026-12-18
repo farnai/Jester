@@ -5,6 +5,8 @@
 **Status:** Canonical Platform Architecture  
 **Scope:** Cross-cutting (JESTER AI Gateway, Context Assembly Service, Subsystem Boundaries, Data Contracts, Privacy Gates, Security Invariants)
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: a smaller safe context in `backend/app/ai_gateway/`. See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Executive Summary

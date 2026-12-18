@@ -40,10 +40,10 @@ Our primary viral growth mechanism is not an artificial referral prompt, but an 
 To protect product focus and market positioning, JESTER is explicitly **NOT**:
 
 - ❌ **Not an Astrology / Horoscope App**: We do not sell horoscope readings, daily fortune-telling, or esoteric belief systems.
-- ❌ **Not an AI Astrology Chatbot**: We do not feature an open-ended conversational bot hallucinating astrological opinions.
-- **Not a Dating-Only App:** Photography is a major, legitimate discovery signal alongside interests, self-expression and conversation. Different users and intents may prioritize different information; visual attraction is not a mandatory first step. Photo-forward swipeable discovery is an approved interaction principle, not approval of the current visual implementation ([decision provenance](FOUNDER_DECISION_RECORDS.md#fdr-2026-01-photo-first-human-discovery--touch-native-swipe-interaction-policy)).
+- ❌ **Not an AI Astrology Chatbot**: JESTER AI chat exists as a supporting feature with a distinct voice and safe context. It is not the product, and it does not calculate charts or scores.
+- **Not a Dating-Only App:** Photography is a major, legitimate discovery signal alongside interests, self-expression and conversation. Different users and intents may prioritize different information; visual attraction is not a mandatory first step. How people are browsed is an [open design question](design/README.md).
 - ❌ **Not a Generic Compatibility Calculator**: We do not output flat, uncontextualized percentages (e.g., *"You are 82% compatible"* without meaning).
-- ❌ **Not a Generic AI Wrapper**: The core intelligence is computed by deterministic astronomical math; the implemented resolver uses repository-backed interpretation content. External LLM generation remains a separate capability and is not implied by this positioning.
+- ❌ **Not a Generic AI Wrapper**: The core intelligence is computed by deterministic astronomical math; the implemented resolver uses repository-backed interpretation content. The AI chat is a separate, language-model feature.
 
 ---
 
@@ -74,7 +74,7 @@ These are socially curious individuals who want to:
 
 ## 6. First User Hypothesis
 
-- **Primary Demographic**: Young adults **18–28 years old** (students, young professionals, digitally native social explorers). *Approved Public Policy: First public MVP is strictly 18+; current repository runs in local-only development with dev/test fixtures; server-side enforcement planned as public launch gate.*
+- **Primary Demographic**: Young adults **18–28 years old** (students, young professionals, digitally native social explorers). *JESTER is strictly 18+; the API enforces this on social features from the self-reported birth date.*
 - **Psychographic Profile**: Socially active, curious, meme-fluent, value-conscious, self-reflective, and keen on sharing observations with friends.
 - **Behavioral Pattern**: They already take personality tests, send daily screenshots to group chats, and analyze interactions with friends and romantic interests.
 
@@ -305,7 +305,7 @@ In JESTER:
 
 ---
 
-## 23. Monetization Strategy & Architecture (Free, Plus, Credits)
+## 23. Monetization Strategy & Architecture (Free, Plus, Stars)
 
 Monetization must never break user trust or gate the core viral loop (governed by [FDR-2026-04](FOUNDER_DECISION_RECORDS.md#fdr-2026-04-commercial-architecture--feature-classification-boundaries)):
 - **Core Social Foundation (Free)**: Personal profile, Day Vibe, connecting with friends, basic Synastry comparison score and signals, photo browsing (Wave 2/3 multi-photo gallery), interest tags, and unmetered human-to-human messaging.
@@ -313,13 +313,12 @@ Monetization must never break user trust or gate the core viral loop (governed b
   - Recurring premium relationship intelligence, deep-dive synastry dynamics, conflict navigation guides.
   - Multi-person group / team dynamic overlays (e.g., roommate compatibility, creative collab chemistry).
   - Transit timing notifications (*"Best window for difficult conversations"*).
-- **Credits (On-Demand AI Usage - Planned)**:
-  - Unit-metered credits for costly generative AI interpretation runs and external LLM synthesis.
+- **Stars (In-app unit - Implemented)**:
+  - Unlock weekly energy, personal layers and AI question packs. JESTER AI includes a few free questions first.
   - Distinct from human-to-human chat (which remains free and unmetered).
-- **Status of Exploratory Monetization Proposals (`PROPOSED`)**:
-  - *JESTER Stars (In-app currency):* A conceptual proposal for tip-like micro-transactions; 0% schema, 0% backend, 0% frontend. Not approved for implementation.
-  - *Paid Backtrack / Rewind:* A conceptual proposal for rewinding candidate cards; strictly exploratory. In Wave 3, candidate skips do not permanently reject candidates in the database.
-- *Note:* Specific pricing tiers, quota numbers, and payment provider integrations (Stripe) are not yet implemented. Wave 1–4 introduce no payment forms or fake paywalls.
+  - Stars cannot be bought with money yet; there is no payment provider. Whether Stars replace the Credits planned in October is an open Founder decision.
+- **Exploratory (`PROPOSED`)**:
+  - *Paid Backtrack / Rewind:* Not built. Moving past a person is not a permanent rejection.
 
 ---
 
@@ -370,8 +369,8 @@ Every marketing initiative and product feature must be tested against this 3-que
 | **People Discovery + Relationship Intelligence Positioning** | **LOCKED** | Executive strategic consensus on product category. |
 | **"The Insight Becomes the Invitation"** | **STRATEGIC HYPOTHESIS** | Core viral growth model to be validated in initial cohort launch. |
 | **ME → YOU → US → MORE PEOPLE** | **STRATEGIC HYPOTHESIS** | User journey architecture directing frontend onboarding and engagement. |
-| **Day Vibe as Primary Daily Hook** | **STRATEGIC HYPOTHESIS** | Transit engine to be built; tone and retention impact to be tested. |
-| **18–28 Young Adults Target (18+ Public MVP)**| **APPROVED POLICY / LAUNCH GATE** | First public MVP policy approved 18+; server enforcement planned as release gate. |
+| **Day Vibe as Primary Daily Hook** | **STRATEGIC HYPOTHESIS** | Transits are calculated when the user opens the app; scheduled delivery is not built. Tone and retention impact to be tested. |
+| **18–28 Young Adults Target (18+ Public MVP)**| **APPROVED POLICY / ENFORCED IN API** | Social features require a birth date showing 18 or older. |
 | **Multi-category comparisons (Roommate, Travel, Gaming)** | **WORKING IDEA** | Conceptually valid; requires backend categorization extension beyond Synastry V1. |
 | **Campus Ambassador Seeding Model** | **WORKING IDEA** | Go-to-market acquisition tactic requiring pilot testing. |
 
@@ -382,7 +381,7 @@ Every marketing initiative and product feature must be tested against this 3-que
 1. **Do not sell predictive fortune-telling**: Never claim JESTER can predict the future, fatalistic soulmates, or inevitable breakups.
 2. **Do not resort to generic horoscope tropes**: Never run campaigns saying *"Are you a fiery Aries? Check your horoscope today!"*
 3. **Do not use artificial referral dark patterns**: Never lock basic functionality behind spammy *"Invite 5 contacts"* walls.
-4. **Do not misrepresent technical status**: Never advertise real-time AI conversation or transit predictions while those subsystems are stubs.
+4. **Do not misrepresent technical status**: Never advertise a capability beyond what is live and verified, and never present readings as predictions.
 5. **Do not allow JESTER voice to cross into cruelty**: Never generate marketing or social copy that mocks, body-shames, or degrades individuals.
 
 ---

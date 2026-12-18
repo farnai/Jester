@@ -1,6 +1,8 @@
 # JESTER — Location & Origin System V1
 ## Canonical Product & Platform Architecture Specification
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: birth city, current city and same-city filtering. See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Core Product Principles

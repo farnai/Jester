@@ -5,6 +5,8 @@
 **Status:** Canonical Platform Architecture  
 **Scope:** Cross-cutting (User Model, Onboarding, Discovery, Recommendation, JESTER AI, Data Architecture, Analytics)
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: catalog, selection of 0–7 interests and shared interests. See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Core Principle

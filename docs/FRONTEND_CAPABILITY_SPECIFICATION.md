@@ -169,8 +169,8 @@ Every feature is categorized into one of four capability buckets:
 
 ### C. Future / Out of Scope (Explicitly Deferred)
 - Extended astrological bodies (Chiron, Black Moon Lilith, Lunar Nodes, Asteroids).
-- Minor aspects (Quincunx, Semi-Sextile, Quintile) and House Overlays (deferred to Synastry V1.1 / V2.0).
-- OpenAI / LLM text generation and AI interpretation pipelines (external LLM execution is not implemented; deterministic contracts, resolver and repository corpus exist).
+- Minor aspects (Quincunx, Semi-Sextile, Quintile). House-overlay context tags now exist in Synastry V2.
+- Language-model generation of readings. (JESTER AI chat is separate and implemented; readings come from deterministic contracts and the repository corpus.)
 - Native OS push notification delivery (APNs / FCM).
 - Group messaging threads. Direct-message history pagination is implemented locally in [Wave 4](MESSAGING_WAVE4.md).
 - Scheduled Daily Energy persistence/delivery. Request-time transit calculation and interpretation are implemented; this does not establish a production scheduler.
@@ -848,12 +848,12 @@ The frontend state machine must maintain the following global and feature-level 
 | **`/auth/login`** | Authenticate user | Supabase Auth login | App Launch | Login, Navigate to Register |
 | **`/auth/register`** | Register new account | Supabase Auth signup | Login Screen | Signup, Verify Email |
 | **`/onboarding/birth-data`**| Enter birth parameters | `birth_data` upsert, `/profile/recalculate` | Registration | Pick Date, Time, Precision, Timezone, City |
-| **`/self/astrology`** | View own natal placements | `GET /v1/astrology/profile/safe-astro` | Bottom Nav / Home | View Sun/Moon/Asc signs, Element, Modality |
-| **`/self/profile`** | Edit social identity | `GET/PATCH /v1/profiles/me` | Bottom Nav | Change Display Name, Bio, City, Discoverability |
+| **`/self/astrology`** (now redirects to `/me`) | View own natal placements | `GET /v1/astrology/profile/safe-astro` | Bottom Nav / Home | View Sun/Moon/Asc signs, Element, Modality |
+| **`/self/profile`** (now redirects to `/me`) | Edit social identity | `GET/PATCH /v1/profiles/me` | Bottom Nav | Change Display Name, Bio, City, Discoverability |
 | **`/people/{id}`** | View discoverable profile | `GET /v1/profiles/{id}`, `/people/{id}/safe-astro` | Search / Discovery | View public signs, Send Connection Request |
 | **`/connections`** | Manage social network | `GET /v1/connections`, `POST /transition` | Bottom Nav | Accept, Decline, Remove, Block requests |
 | **`/compare/{target_id}`**| View compatibility score | `POST /v1/compare` | Person Profile / Chat | View Score, 4 Dimensions, Signals, Topics |
-| **`/why/{target_id}`** | Deep relationship insight | `GET /v1/people/{target_id}/why` | Compare Screen | Inspect Detailed Dynamics, Starters |
+| **`/people/{id}/why`** (`/why/{id}` redirects) | Deep relationship insight | `GET /v1/people/{target_id}/why` | Compare Screen | Inspect Detailed Dynamics, Starters |
 | **`/messages`** | Inbox (JESTER pinned #1 + recent human threads) | `GET /v1/conversations`, `GET /v1/ai/quota` | Top Nav / Dock | Open `JESTER` AI or human conversation |
 | **`/ai`** | Full-screen JesterAI personal dialogue | `POST /v1/ai/chat/stream`, `GET /v1/ai/quota`, `POST /v1/ai/quota/claim-gift`, `POST /v1/ai/quota/unlock-pack` | `/messages` #1 row / Dock `⤢` | Stream AI dialogue, claim promo gift, unlock Stars pack |
 | **`/chat/{conversation_id}`**| Direct messaging | `GET/POST /conversations/{id}/messages` | Connections / Compare / Dock | Send message, Insert Conversation Starter |
@@ -910,9 +910,9 @@ The frontend state machine must maintain the following global and feature-level 
 ## 24. Future / Out of Scope
 
 The following features are **explicitly excluded** from V1 frontend requirements:
-- House overlay synastry (Synastry V1.1).
+- House overlays inside the Synastry V1 score. (Synastry V2 adds them as context.)
 - Extended asteroids (Chiron, Ceres, Juno, Pallas, Vesta) and Lunar Nodes (Synastry V2.0).
-- OpenAI / LLM conversational voice interpretations (external LLM execution is not implemented; deterministic contracts, resolver and repository corpus exist).
+- Language-model generation of readings. JESTER AI chat is implemented separately; see [AI](AI.md).
 - Native iOS/Android push notification background receivers.
 - Group chat threads and message reactions.
 
@@ -936,7 +936,7 @@ The following features are **explicitly excluded** from V1 frontend requirements
 
 ---
 
-## 27. Implementation Readiness Checklist
+## 27. Implementation Readiness Checklist (historical snapshot)
 
 - [x] Ephemeris calculation engine operational and tested (`pyswisseph`).
 - [x] Synastry V1 engine operational, verified, and passing 69/69 tests.

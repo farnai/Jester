@@ -3,7 +3,7 @@
 **Document Type:** Founder decision provenance and canonical-document index\
 **Governance:** Product intent under [AGENTS.md — Source of Truth](../AGENTS.md#source-of-truth); no additional authority tier\
 **Status:** ACTIVE; approval scope is recorded per decision\
-**Last Updated:** 2026-10-28  
+**Last Updated:** 2026-12-18  
 
 ---
 
@@ -11,17 +11,26 @@
 
 This document records Founder decisions and their scope. Under `AGENTS.md`, approved owner decisions inform product intent; code, migrations and tests establish implementation, persistence/security and verified behavior respectively. This register does not override those authorities or create a competing specification. Conflicts follow the `AGENTS.md` Conflict Protocol.
 
-Canonical ownership remains with [Product Foundation](JESTER_PRODUCT_FOUNDATION.md), [Home Experience](HOME_EXPERIENCE.md), [Discovery Wave 3](DISCOVERY_WAVE3.md), [Design Exploration](JESTER_DESIGN_EXPLORATION.md) and [Architecture v1.2](architecture/JESTER_PRODUCT_FRONTEND_ARCHITECTURE_V1_2.md). Entries below summarize decisions and point to those owners; runtime details belong in source and the relevant capability document.
+Canonical ownership remains with [Product Foundation](JESTER_PRODUCT_FOUNDATION.md), [Home Experience](HOME_EXPERIENCE.md), [Discovery Wave 3](DISCOVERY_WAVE3.md), [Design](design/README.md) and [Architecture v1.2](architecture/JESTER_PRODUCT_FRONTEND_ARCHITECTURE_V1_2.md). Entries below summarize decisions and point to those owners; runtime details belong in source and the relevant capability document.
 
 Approval terms follow [Architecture v1.2 approval criteria](architecture/JESTER_PRODUCT_FRONTEND_ARCHITECTURE_V1_2.md#12-approval--completion-criteria). `INTERACTION_POLICY_APPROVED`, `IMPLEMENTED_LOCAL` and `VISUAL_REVIEW_PENDING` can coexist. `FOUNDER_VISUAL_APPROVED` requires explicit approval of the specific rendered implementation; neither implementation nor direction selection supplies that evidence.
+
+| Record | Status today |
+| :--- | :--- |
+| FDR-2026-01 Discovery and consent | Consent rules binding; browsing format open |
+| FDR-2026-02 Photo framing | Reopened by FDR-2026-05 |
+| FDR-2026-03 Home direction (`KZzuf` + `phkQC`) | Withdrawn by FDR-2026-05 |
+| FDR-2026-04 Commercial model | Free core binding; Stars are implemented, final model pending |
+| FDR-2026-05 Visual design reopened | Current |
 
 ---
 
 ## FDR-2026-01: Photo-First Human Discovery & Touch-Native Swipe Interaction Policy
 
 - **Date:** 2026-10-28  
-- **Status:** INTERACTION_POLICY_APPROVED; Wave 3 IMPLEMENTED_LOCAL; VISUAL_REVIEW_PENDING\
-- **Supersedes:** Early "Anti-Swipe Mandate" (`docs/JESTER_PRODUCT_FOUNDATION.md` v1.0, `docs/JESTER_DESIGN_EXPLORATION.md` §4.1)  
+- **Status:** Consent and privacy principles BINDING; browsing format OPEN under [FDR-2026-05](#fdr-2026-05-visual-design-reopened)\
+- **Source note (2026-12-18):** `DiscoverSwipeCard.tsx` was later removed. Discover now shows a grid or a list. The swipe details below record the October decision; they apply only if a swipe interface returns. Still binding: nothing is sent without an explicit confirmation, the recipient decides separately, skipping writes no rejection, and appearance is never scored.\
+- **Supersedes:** Early "Anti-Swipe Mandate" (`docs/JESTER_PRODUCT_FOUNDATION.md` v1.0, the former design exploration §4.1)  
 - **Applies to:** Home previews (`/`), Social Discovery (`/discover`), Mobile UX, Product Marketing, Brand Positioning\
 
 ### 1. Context & Motivation
@@ -62,7 +71,7 @@ Photography is a major, legitimate discovery signal. Users and relationship inte
 ## FDR-2026-02: Photo Framing & Geometric Hierarchy
 
 - **Date:** 2026-10-28  
-- **Status:** APPROVED & BINDING  
+- **Status:** REOPENED by [FDR-2026-05](#fdr-2026-05-visual-design-reopened); history only, not binding  
 - **Applies to:** Design Tokens, Mobile & Desktop UI Components, Visual Studio Canvas  
 
 ### 1. Context & Motivation
@@ -83,7 +92,7 @@ Explorations used arch masks for both small portraits and large photographs. Exa
 ## FDR-2026-03: Visual Exploration Synthesis (KZzuf Architecture + phkQC Stage)
 
 - **Date:** 2026-10-28  
-- **Status:** DESIGN_DIRECTION_SELECTED; synthesized implementation VISUAL_REVIEW_PENDING\
+- **Status:** WITHDRAWN by [FDR-2026-05](#fdr-2026-05-visual-design-reopened); history only, not a target\
 - **Applies to:** Authenticated Home, AppShell, Future Screen Modernization  
 
 ### 1. Context & Motivation
@@ -105,8 +114,9 @@ Visual Studio Exploration 02 produced eight distinct art-directed directions. An
 ## FDR-2026-04: Commercial Architecture & Feature Classification Boundaries
 
 - **Date:** 2026-10-28  
-- **Status:** APPROVED & BINDING  
+- **Status:** Free social core BINDING; paid model needs Founder confirmation (see the note below)  
 - **Applies to:** Monetization Strategy, Product Roadmap, Engineering Backlog  
+- **Source note (2026-12-18):** The table in section 2 was updated to match source. The October text called Stars a proposal; they have since been built. Implementation is not a final commercial decision.
 
 ### 1. Approved Commercial Architecture
 1. **Free Social Core:**  
@@ -121,8 +131,26 @@ Visual Studio Exploration 02 produced eight distinct art-directed directions. An
 | Feature | Classification | Technical / Repository Reality |
 | :--- | :--- | :--- |
 | **Free Core Social & Messaging** | **APPROVED / CORE** | Implemented in backend & frontend (Wave 1–4). |
-| **Jester Plus & Credits Model** | **APPROVED ARCHITECTURE** | Architectural specification approved; pricing/payment ledger not yet built. |
-| **JESTER Stars** | **CONCEPTUAL PROPOSAL (`PROPOSED`)** | Exploratory micro-currency idea; 0% schema, 0% backend, 0% frontend. Not approved for implementation. |
-| **Paid Backtrack / Rewind** | **CONCEPTUAL PROPOSAL (`PROPOSED`)** | Exploratory paid deck feature; 0% schema or backend. Discovery does not permanently reject candidates in Wave 3. |
-| **Personalized Discovery Ranking** | **SPECIFIED / NOT IMPLEMENTED** | Documented in `DISCOVERY_PREFERENCES_SYSTEM_V1_SPEC.md`; Wave 3 uses UUID cursor pagination. |
-| **Server-Enforced 18+ Gate** | **APPROVED POLICY / LAUNCH GATE** | Binding public policy; server-side database constraint & verification gate deferred to Wave 5 release gates. |
+| **Jester Plus (subscription)** | **APPROVED ARCHITECTURE** | Not built. |
+| **JESTER Stars** | **IMPLEMENTED; FINAL MODEL PENDING** | Wallet, ledger and entitlements exist (migration 032, `backend/app/wallet/`). Stars unlock weekly energy, personal layers and AI question packs, 5 each. There is no payment provider. Whether Stars replace the planned Credits is an open Founder decision. |
+| **Paid Backtrack / Rewind** | **CONCEPTUAL PROPOSAL (`PROPOSED`)** | Exploratory paid deck feature; 0% schema or backend. Discovery does not permanently reject candidates. |
+| **Personalized Discovery Ranking** | **SPECIFIED / NOT IMPLEMENTED** | Documented in `DISCOVERY_PREFERENCES_SYSTEM_V1_SPEC.md`; Discover orders by profile UUID or newest first. |
+| **Server-Enforced 18+ Gate** | **APPROVED POLICY / IMPLEMENTED IN API** | `require_adult_user` blocks social endpoints when the birth date is missing or under 18, and Discover excludes such profiles. Age is self-reported. |
+
+---
+
+## FDR-2026-05: Visual Design Reopened
+
+- **Date:** 2026-12-18
+- **Status:** CURRENT
+- **Supersedes:** FDR-2026-02, FDR-2026-03, the browsing format in FDR-2026-01, and every earlier statement that a palette, typeface, layout, photo ratio or visual mood is approved or binding
+- **Applies to:** All visual design
+
+### 1. Context
+Many design attempts did not suit the product. Documentation contained two competing brand sources and a long list of visual prohibitions, so each attempt ended in a similar place.
+
+### 2. Decision
+The Founder asked to remove the strict design decisions and find out gradually which direction is best. Visual design is therefore open. Product, privacy, consent and legibility rules remain.
+
+### 3. Where the rules live
+[Design](design/README.md) is the only document that lists what is fixed and what is open. A visual choice becomes a rule only after the Founder approves a rendered result, and it is then recorded here.

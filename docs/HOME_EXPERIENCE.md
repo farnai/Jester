@@ -1,25 +1,26 @@
-# Home Experience Specification (v1.4)
+# Home Experience
 
 Home is the authenticated front door to self-understanding, people discovery, and existing relationships. It reflects **ME → YOU → US → MORE PEOPLE**. Public registration and onboarding gates remain separate.
 
-## Information Hierarchy
+## What Home shows today
 
-1. **Personal welcome and photographic hero.** Georgian headline, Discover CTA, and an anchor to personal insight. Accepted-connection and incoming-request counts appear only after a successful response. Existing registration photography is decorative brand artwork, never fabricated members or activity evidence. Restrained intersecting circles and axes express connection. Mobile stacks copy and photography; tablet and desktop retain a split composition.
-2. **Personal insight and conversation prompt.** A light featured card displays the returned daily observation or natal baseline, preserving provenance disclosure, full-text expansion and copy feedback. Daily/verdict tabs retain the personal lens. Optional DO / DON'T guidance is initially collapsed and remains interactive when expanded. Its primary `"ჰკითხე ჯესტერს"` action opens the global `JesterChatDock` (`AppShell`) with `dailyContext` and `surfaceContext` (`surface: 'home'`). The neighboring generic conversation prompt can be cycled and copied. Its action opens Messages when accepted connections exist, otherwise Discover; it never sends a message or creates a conversation.
-3. **People discovery.** Real authorized portraits, names, city/occupation, supplied interests and verified shared-interest IDs remain central. Supported observations require `sun` or `ascendant` provenance; otherwise cards use the person's bio. Filters preserve server ordering. Desktop shows three cards per client page; tablet shows four in two columns. Below 768px, one active candidate appears in a horizontal carousel with touch, keyboard and button navigation. Photo navigation is separate from candidate navigation. Requests still require sender confirmation and recipient acceptance.
-4. **Connection benefits.** Three descriptive cards link to existing Connections, Discover and Me routes. They explain relationship dynamics, shared interests and self-understanding without inventing rankings, scores or personalized recommendations.
-5. **Relationships and deeper self-understanding.** The connection panel shows authorized accepted-connection metadata even when a person is absent from discovery. For an accepted person also returned by discovery, Home requests the existing relationship explanation and index, with a link to the full Why page. Otherwise it retains profile navigation or an honest empty state. Incoming requests remain actionable. Alongside it, the four-facet personal lens displays existing natal interpretation content, safe sign summaries and the profile action.
-6. **Closing profile invitation.** Encourages the viewer to complete or refine their own profile, followed by the 18+ and birth-data privacy notice.
+This records the current interface (`frontend/src/modules/home/HomePage.tsx`). Layout, order and look are [open](design/README.md); the purpose of Home and the rules below are not.
 
-## Interaction and Presentation
+1. **Daily message and a person.** The viewer's Sun, Moon and Ascendant signs, the daily or weekly message with sharing and "ჰკითხე ჯესტერს", and one eligible person from Discover.
+2. **Three entry points.** A compatibility entry based on a real accepted connection, progress through the personal layers, and the viewer's interests leading to Discover.
+3. **New people.** Newest eligible people, without repeating the person above.
+4. **იხეირე / არ მიჰქარო.** Daily guidance with details.
+5. **Personal layers.** Seven layers about the viewer; some unlock with Stars.
 
-- Approved warm paper surfaces, carrot orange actions with charcoal labels, and restrained rounded photo framing. No fake match percentages.
-- **Brand Voice & Content Engine v2.0:** All Georgian consumer copy on Home (`Daily Energy`, `Weekly Energy`, `ME` 7-Layer Catalog, `Discovery Presence`) follows [`docs/JESTER_TONE_OF_VOICE.md`](JESTER_TONE_OF_VOICE.md) and is validated by `backend/app/interpretation/jester.py` (`surface_short` `140–270`, `weekly_expanded` `350–650`, `deep_monologue` `650–1,150` + `share_quote <= 250` for `ShareCardModal`, `0%` sarcasm on safety/moderation/error states; `177/177` contracts `approved`).
-- Self-hosted Noto Sans Georgian; minimum 12px labels and line-height of at least 1.55 in Home's editorial stylesheet.
-- Daily/verdict and personal-facet tabs support arrow keys, Home/End, roving focus and named panels. Keyboard focus remains visible on the carousel region and controls. Reduced-motion preferences disable transitions.
-- Loading, empty, error/retry and clipboard feedback remain local to the affected section. Failed requests never fabricate zero counts, people, scores or observations.
-- The five existing navigation destinations, notification utility, account menu and secure sign-out remain in AppShell. Mobile navigation retains safe-area spacing and at least 48px target height.
-- Home supports horizontal candidate navigation without copying Discover's full swipe deck. Navigating between people never sends a request or rejects a person.
+## Rules for any version of Home
+
+- Show only returned data. A failed request never becomes a zero, a person, a score or a quote.
+- Each section handles loading, empty, error and retry on its own.
+- A score appears only when the server returned one.
+- Moving between people never sends a request or rejects anyone. Sending requires confirmation, and the recipient decides.
+- "ჰკითხე ჯესტერს" opens JESTER AI with safe context. It never messages a person.
+- Georgian copy follows [Tone of Voice](JESTER_TONE_OF_VOICE.md).
+- Controls work by keyboard with visible focus, and reduced-motion preferences are respected.
 
 ## Data and Authorization
 
@@ -27,21 +28,19 @@ Home is the authenticated front door to self-understanding, people discovery, an
 | --- | --- | --- |
 | Viewer identity / avatar / bio | `GET /v1/profiles/me` | Owner data; Home body never displays raw birth data |
 | Personal observation | `GET /v1/interpretations/daily-energy` (`auto`, `ka`) | Returned text; distinguish daily signals from natal fallback |
-| Personal facets | `GET /v1/astrology/profile/safe-astro` and `POST /v1/interpretations/resolve-natal` | Approved safe summary only |
-| Discoverable people | `GET /v1/discovery/people`; existing fallback to `GET /v1/interpretations/discovery-people` | Authenticated, server ordered, deduplicated and block-aware |
+| Personal signs and layers | `GET /v1/astrology/profile/safe-astro` and the personal catalog endpoint | Approved safe summary only |
+| Discoverable people | `GET /v1/discovery/people` | Authenticated, 18+, server ordered, deduplicated and block-aware |
 | Connections / requests | `GET /v1/connections` and existing create endpoint | Canonical pairs and explicit confirmation |
-| Relationship explanation / index | `GET /v1/people/{id}/why` | Only requested for a returned discovery person with an accepted connection |
+| Compatibility entry | `POST /v1/compare` (`scoring_version: v2`) | Only requested for an accepted connection |
 | Notifications | Existing notification API and Supabase Realtime | Shared AppShell behavior |
 
-This redesign changes presentation and grouping, not discovery eligibility, scoring, API contracts, authentication or privacy rules. Relationship explanations depend on existing authorized data; the hero and benefit cards do not manufacture one.
+A change to Home's design does not change discovery eligibility, scoring, API contracts, authentication or privacy rules.
 
 ## Verification
 
-- `npm run build --prefix frontend`
-- `node --experimental-strip-types --test scripts/home-model.test.mjs`
-- `node scripts/home-editorial-qa.cjs` against local services. Prepare isolated accounts with `python -m scripts.prepare_social_profile_qa --wave4`; remove only those manifest-verified accounts afterward with `--cleanup`. `JESTER_BASE_URL` and `JESTER_QA_OUTPUT` select the preview and evidence directory.
-- Inspect desktop (1440, 1280), tablet (768), and mobile (390, 360, 320): no horizontal overflow, readable Georgian, unobstructed closing CTA, independent failure/retry, carousel controls, copy, tabs, confirmation and real route navigation.
+- `npm run build --prefix frontend`, then the frontend unit tests.
+- Inspect 320, 360, 390, 768, 1280 and 1440px widths with real Georgian text: no horizontal overflow, nothing covering content, and independent failure and retry.
 
-## Design Status
+## Design status
 
-The Founder request dated 2026-11-01 explicitly authorized implementation of the supplied Contemporary Renaissance / Geometric Humanism reference. The resulting Home is `IMPLEMENTED_LOCAL`, with final Founder visual review pending. Earlier canvas synthesis remains historical design provenance under [FDR-2026-03](FOUNDER_DECISION_RECORDS.md#fdr-2026-03-visual-exploration-synthesis-kzzuf-architecture--phkqc-stage); the current request governs this implementation. pen.dev was unavailable during this task, so no updated canvas is claimed. See the [implementation and verification report](../.jester/reports/implementations/TASK-HOME-HUMANISM_report.md).
+Open. No version of Home has Founder visual approval. Earlier directions are history: see [FDR-2026-05](FOUNDER_DECISION_RECORDS.md#fdr-2026-05-visual-design-reopened).

@@ -1,6 +1,6 @@
 # JESTER — Product & Frontend Architecture v1.2
 
-**Date:** 2026-10-18  
+**Date:** 2026-10-18; reconciled with source 2026-12-18  
 **Status:** Founder-directed architecture for **local-only development**; product decisions distinguished from proposals and implementation state.  
 **Source basis:** October 2026 JESTER Frontend Product Inventory, Product/Marketing Foundation, the approved JESTER brand direction, Founder feedback on Home, and Architecture v1.1. **Not a claim that all planned changes are already implemented in code.**
 
@@ -10,8 +10,8 @@
 
 1. **Environment:** Only a local development instance is running. There is no deployed product or real production user base. Existing data are development/test fixtures; do not describe them as real customers. There may still be local accounts with unknown DOB; do not assume specific ages without checking.
 2. **Git:** Local changes follow repository governance. Commits and remote pushes require explicit user authorization; this document does not provide standing push permission. Preserve secrets, avoid force-pushing or rewriting history, and never commit `.env`, generated test fixtures, credentials or large unlicensed image assets.
-3. **18+:** First **public** MVP will be for 18+ users (approved policy). **Server-side eligibility enforcement is a public launch gate**, not a reason to suspend local UI/UX work now. The earlier standalone 'implement 18+ eligibility' task was **not executed**; mark this feature `PLANNED / NOT YET IMPLEMENTED` pending code and server verification. A small 18+ notice may be introduced, but must not be misreported as security enforcement.
-4. **Immediate Work:** Move from repeated audits and generic Dashboard redesigns to real coherent, modern React visual design. Update canonical docs; establish a concrete design system; implement and visually verify **Wave 1: Application Shell + Home**. Prepare the component patterns / contracts needed for Discover, Person and ME. Do not try to implement every subsystem in one unbounded run.
+3. **18+:** First **public** MVP will be for 18+ users (approved policy). Server-side eligibility is now enforced on social endpoints and in Discover (section 9).
+4. **Immediate Work:** Move from repeated audits and generic Dashboard redesigns to real coherent, modern React visual design. This was the October plan for **Wave 1: Application Shell + Home**. Visual design has since been [reopened](../design/README.md). Prepare the component patterns / contracts needed for Discover, Person and ME. Do not try to implement every subsystem in one unbounded run.
 5. **No Production Migrations / Deploy:** Local database migrations may be made with informed, scoped changes and tests; no destructive reset unless explicitly needed for dev fixtures, with backup/confirmation and clear reporting. Git push is **not** the same as public production launch.
 
 ---
@@ -40,9 +40,9 @@ Contextual pages: `/people/:id`, `/compare/:id`, `/people/:id/why`, `/chat/:conv
 
 ## 3. UX Priority Model
 
-**Home is a curated entry point, not a component catalogue.** Clear hierarchy: one narrative hero / one main CTA, one contextual relationship or inbox module, one visually rich discovery preview. Avoid repeating the same person or the same generic paragraph in multiple sections. Use only real returned data and real evidence; handle zero-connection / sparse / empty states deliberately. Displaying a score without explaining it is not a satisfying interaction. On mobile, Home may use a horizontal, touch-friendly profile carousel without all Discover deck interactions. Avoid vertical stacks of multiple candidate cards; full individual profiles may scroll vertically.
+**Home is a curated entry point, not a component catalogue.** Clear hierarchy: one narrative hero / one main CTA, one contextual relationship or inbox module, one visually rich discovery preview. Avoid repeating the same person or the same generic paragraph in multiple sections. Use only real returned data and real evidence; handle zero-connection / sparse / empty states deliberately. Displaying a score without explaining it is not a satisfying interaction. How people are shown is an [open design question](../design/README.md).
 
-**Discover is photo-/interest-first.** Profile imagery, identity, city and common interests are primary. Astrology is a soft optional second layer; no full synchronous synastry calculation for all discoverable users. Wave 3 implements bounded server pagination, city and shared-interest filtering; personalized ranking remains a target specification.
+**Discover is photo-/interest-first.** Profile imagery, identity, city and common interests are primary. Astrology is a soft optional second layer; no synastry calculation for all discoverable users, only for the current page. Discover implements bounded server pagination, city and shared-interest filtering; personalized ranking remains a target specification.
 
 **Person profile** = photo gallery, public identity, bio, city, interests, human conversation context, then safe astrology and compare preview. Connection request is easy to find; accepted state enables chat / deeper Why; blocking must remain safe.
 
@@ -52,28 +52,15 @@ Contextual pages: `/people/:id`, `/compare/:id`, `/people/:id/why`, `/chat/:conv
 
 ---
 
-## 4. The Visual Language to Implement
+## 4. Visual Language
 
-**Direction:** **Warm Modern Editorial + Human Social Discovery** (approved direction for first implementation wave). Modern, bold but not childish, sophisticated but not corporate sterile. Light backgrounds, carrot orange as a focused accent, secondary sage/peach, excellent Georgian typography, confident headlines, photographs of authentic adult people, meaningful asymmetry, clean navigation, deliberate white space rather than huge empty regions.
+Visual design is **open**. [Design](../design/README.md) is the only source for what is fixed and what is undecided. The October direction, palette and layout list that stood here are withdrawn.
 
-**Tokens (match actual project tokens or consolidate safely):**
-- Primary CTA: `#FF7A2F`
-- Hover state: `#E9681F`
-- Warm canvas: `#FAF7F2`
-- White surface: `#FFFFFF`
-- Ink text: `#222630`
-- Secondary text: `#6A716F`
-- Sage accent: `#95A686`, sage wash: `#E8EFE2`
-- Peach accent: `#F5DDD1`
-- Borders: `#E6E0D7`
+Engineering expectations that apply to any design: verify widths 320, 375/390, 768, 1280 and 1440, cause no horizontal overflow, set Georgian as live text rather than images, and reuse the original logo files.
 
-Check contrast especially orange CTA with small white text. Noto Sans Georgian/Noto Sans for real interface text; don't use rasterized Georgian text from image generation. Reuse original JESTER logo asset. Avoid a zoo of borders, badges, card stacks and fake decorative icons.
+**Image policy:** use genuine authored or lawfully sourced photo assets with documented provenance and right of use. Show **adult** people in diverse genuine social settings (friends, interests, neighborhood/city, groups), not stereotype romance-only stock. Photos must have clear purpose, object position, responsive crops, alt text and performance sizes. Never ship flattened image mockups as HTML substitutes or tiny upscaled crop images. During dev distinguish project-generated decorative imagery from actual user-uploaded photos.
 
-**Layout:** fluid modern desktop (max-width around 1200–1320px depending on measured content), substantive page width, visually balanced hero, useful content above fold, mobile-first breakpoints. Verify browser widths 320, 375/390, 768, 1280, 1440; test full-page and viewport. No arbitrary overflow hiding.
-
-**Image policy:** use genuine authored or lawfully sourced photo assets with documented provenance and right of use. Show **adult** people in diverse genuine social settings (friends, interests, neighborhood/city, groups), not stereotype romance-only stock. Photos must have clear purpose, object position, responsive crops, alt text and performance sizes. Never ship flattened image mockups as HTML substitutes or tiny upscaled crop images. If generation unavailable, use branded gradients/shape/avatars rather than pretend an image exists. During dev distinguish project-generated decorative imagery from actual user-uploaded photos.
-
-**Component design:** bespoke layout primitives and a small functional UI library; not one generic `Card` component for every object. Build `HomeHero`, `InsightFeature`, `RelationshipMoment`, `DiscoveryPreview`, `PersonCard`, `InterestChips`, `EvidenceDisclosure`, `MediaGallery`, etc. only as justified. Explicit loading/empty/error, keyboard/focus, tap target states.
+**Components:** build shared components only as the approved design justifies them. Explicit loading/empty/error, keyboard/focus, tap target states.
 
 ---
 
@@ -82,8 +69,9 @@ Check contrast especially orange CTA with small white text. Noto Sans Georgian/N
 The October inventory is a historical baseline; the following reflects source inspection for this documentation correction, not a fresh runtime or release certification:
 - **Implemented / Reusable:** Auth/onboarding (locally verified earlier), basic profile and self insights, Sun/Moon safe DTO, deterministic compatibility + corpus, connections, real-time chat, interests schema and own-interest endpoints, existing design tokens, TanStack Query, routes, smoke/visual/debug surfaces.
 - **Implemented locally in Waves 2–4:** Up to six gallery photos with upload/reorder/delete, shared interests, bounded discovery with UUID pagination and filters, and a Messages inbox using `GET /v1/conversations`. See [media](../SOCIAL_PROFILE_MEDIA.md), [discovery](../DISCOVERY_WAVE3.md) and [messaging](../MESSAGING_WAVE4.md) for limitations.
-- **Visual review pending:** Existing Home and Discover implementation; selected Home synthesis is not final implementation approval.
-- **Missing / Planned:** Personalized discovery ranking, reports/moderation, monetization accounts/ledger/entitlements/quotas, public-MVP 18+ server-enforced eligibility as newly approved requirement.
+- **Also implemented since:** JESTER AI chat, Stars wallet with ledger and entitlements, personality traits and connection intentions, user reports and account-deletion requests, 18+ enforcement in the API, and Synastry V2 scores in Discover.
+- **Visual design:** Open. No existing screen has Founder visual approval.
+- **Missing / Planned:** Personalized discovery ranking, moderator workspace, payment provider, Jester Plus subscription, photo verification.
 - **Unknown / Verify:** Exact coverage and privacy safety of `evidence_trace`, Synastry dimension count (inventory says 5; older spec differs), ability to update and display interests on Person, current `welcome` routing, debug-route production guards, actual registry of original logo/image assets.
 
 A status saying `IMPLEMENTED` is not a substitute for browser/DB verification. Do not relabel planned work as complete.
@@ -92,7 +80,7 @@ A status saying `IMPLEMENTED` is not a substitute for browser/DB verification. D
 
 ## 6. Media, Interests, Explainability — Target Contracts
 
-**Photos:** Up to 6 per user, primary/order/edit/delete, image normalization, EXIF/GPS removal, size validation and authenticated private media access are implemented locally in [Wave 2](../SOCIAL_PROFILE_MEDIA.md). Abuse reports and moderation remain planned. The old single `avatar_url` must remain compatible during transition. Avoid asserting one public Storage bucket can revoke access immediately after sharing.
+**Photos:** Up to 6 per user, primary/order/edit/delete, image normalization, EXIF/GPS removal, size validation and authenticated private media access are implemented locally in [Wave 2](../SOCIAL_PROFILE_MEDIA.md). Abuse reports can be submitted; a moderator workspace remains planned. The old single `avatar_url` must remain compatible during transition. Avoid asserting one public Storage bucket can revoke access immediately after sharing.
 
 **Interests:** Existing tables and endpoints can be reused. Show own selected tags and shared interest intersections where accurately calculable; if absent, omit counts, do not fabricate. User should edit tags after onboarding.
 
@@ -102,13 +90,15 @@ A status saying `IMPLEMENTED` is not a substitute for browser/DB verification. D
 
 ## 7. Discovery Performance Contract
 
-First DB-filter candidate rows (exclude self, blocked, not discoverable, underage once policy shipped), indexed stable server pagination, lightweight enrichment (photo, bio, interest tags, shared counts) for just current page. Compute compatibility **on profile open / explicit preview**, or valid cache. Do not run full synastry on all candidates each request. Filtering by city + interests first; detailed affinity scoring deferred.
+First DB-filter candidate rows (exclude self, blocked, not discoverable, under 18), indexed stable server pagination, lightweight enrichment (photo, bio, interest tags, shared counts) for just current page. Compute compatibility only for the people on the returned page, from placements fetched in the same query. Do not run synastry on all candidates each request. Filtering by city + interests first; detailed affinity scoring deferred.
 
-**Implemented Wave 3:** [Bounded discovery and social profiles](../DISCOVERY_WAVE3.md) documents the owner-authorized swipe deck: left = local Next; right = explicit connection confirmation, with keyboard/buttons and a browsable list. It adds no Likes, Matches or permanent rejection. Canonical connection transitions remain authoritative. Card media is bounded to current/next; Person Profile places connection controls before progressive astrology disclosure. Interaction status is **`INTERACTION_POLICY_APPROVED`** under [FDR-2026-01](../FOUNDER_DECISION_RECORDS.md#fdr-2026-01-photo-first-human-discovery--touch-native-swipe-interaction-policy) (Photo-First Human Discovery). Runtime status is **`IMPLEMENTED_LOCAL`**; visual status is **`VISUAL_REVIEW_PENDING`**. No evidence here establishes `FOUNDER_VISUAL_APPROVED` for the existing Wave 3 implementation.
+**Implemented:** [Discovery and social profiles](../DISCOVERY_WAVE3.md) documents the current grid and list. There are no Likes, Matches or permanent rejections. Canonical connection transitions remain authoritative, and a request always needs explicit confirmation.
 
 ---
 
-## 8. Free, Plus & Credits — Commercial Architecture
+## 8. Commercial Architecture
+
+Current status and the open Stars/Credits question are in [FDR-2026-04](../FOUNDER_DECISION_RECORDS.md#fdr-2026-04-commercial-architecture--feature-classification-boundaries). The text below is the October plan.
 
 **Business decision:** Retain **free core social loop** (profile, photos, browsing, interests, basic connections and human-to-human messages), reserve recurring advanced interpretive/AI value for **Jester Plus**, and on-demand costly generation for **Credits**. Detailed price, included allotments, refunds and chosen payment provider are **not yet approved**. Do not add a fake paywall or create payment forms in first design wave.
 
@@ -116,19 +106,17 @@ Plan later server-owned feature catalogue/entitlements, metering, idempotent tra
 
 ---
 
-## 9. 18+ Public-Launch Gate (Approved Policy, Implementation Deferred)
+## 9. 18+ Policy (Enforced in the API)
 
-This is a binding **public product policy**, not a claim that controls currently exist. Server verifies declared private DOB, enforces at completion and protected social APIs, returns fail-closed for missing/invalid, and excludes underage accounts from discoverable results; frontend appropriately explains eligibility. Existing development accounts are test fixtures and may be migrated after non-destructive inspection. No production users exist according to Founder. Birthday boundary and leap day tests required. Self-reported DOB ≠ independently verified age. Before public launch add report/flag UX, image moderation workflow, accessible account deletion, and dev/debug route isolation.
-
-**Priority:** Document and enforce as a release gate. Do not derail current local design work to implement this as a standalone first task. If a user-facing adult-only notice is trivial and accurate, it can be added, but do not mark backend eligibility as DONE until tested.
+This is a binding **public product policy**. `require_adult_user` (`backend/app/auth/dependencies.py`) implements it on social endpoints, and Discover excludes ineligible profiles. Required behavior: server verifies declared private DOB, enforces at completion and protected social APIs, returns fail-closed for missing/invalid, and excludes underage accounts from discoverable results; frontend appropriately explains eligibility. Existing development accounts are test fixtures and may be migrated after non-destructive inspection. No production users exist according to Founder. Birthday boundary and leap day tests required. Self-reported DOB ≠ independently verified age. Reports and account-deletion requests exist. Before public launch, image moderation, a moderator workflow and production isolation of debug routes still need verification.
 
 ---
 
-## 10. Execution Sequence
+## 10. Execution Sequence (October plan, historical)
 
 | Wave | Action | Definition of Done |
 |---|---|---|
-| **1 — NOW** | Update canonical docs; create coherent Visual System; implement AppShell + **Home** as a real modern, human-centered React experience | Screenshots at desktop/mobile + actual API data, responsive and keyboard QA; Home meaningful first-user state; tests/build pass; no fake data |
+| **1** | Update canonical docs; create coherent Visual System; implement AppShell + **Home** as a real modern, human-centered React experience | Screenshots at desktop/mobile + actual API data, responsive and keyboard QA; Home meaningful first-user state; tests/build pass; no fake data |
 | **2** | ME / Person: public profile editor, interest display/edit, photo gallery (backend+storage+RLS) | End-to-end local upload/reorder/delete; safe person browse + real interests |
 | **3** | Discover: DB pagination, filters, efficient profile cards | Test with pagination boundary and blocked/sparse cases; no N×Synastry |
 | **4** | Connections, real inbox, explanation UI | Real 2-account social loop, authorized Why and conversational starter |
@@ -158,4 +146,4 @@ Statuses record independent evidence, not an automatic approval ladder:
 - `FOUNDER_VISUAL_APPROVED`: Explicit Founder approval of a specific rendered implementation, with evidence. Do not infer this from policy approval or concept selection.
 - `PUBLIC_READY`: All applicable launch gates verified; local implementation and visual approval alone are insufficient.
 
-Wave 1 ends at **IMPLEMENTED_LOCAL + FUNCTIONALLY_VERIFIED** with screenshots for Founder review; do not self-issue Founder approval. 18+ public rule remains **PLANNED / PUBLIC LAUNCH BLOCKER** until full implementation/verification. No payment, photo-gallery or ranking functionality to be declared done because visually mocked.
+Do not self-issue Founder approval, and do not declare functionality done because it was visually mocked.

@@ -5,7 +5,7 @@
 **Backend Reference Version:** `synastry-v1.0.0` (version reference; no current release-readiness claim)\
 **Parent Blueprint:** [`docs/FRONTEND_CAPABILITY_SPECIFICATION.md`](FRONTEND_CAPABILITY_SPECIFICATION.md)  
 **Parent Product Spec:** [`docs/JESTER_PRODUCT_FOUNDATION.md`](JESTER_PRODUCT_FOUNDATION.md)  
-**Status:** Authoritative Frontend Architectural Blueprint (Cross-Platform / Universal Target Architecture)  
+**Status:** Target blueprint for a future cross-platform app; not the current web app  
 
 ---
 
@@ -161,11 +161,8 @@ JESTER V1
 
 ## 5. Design System Architecture
 
-### 5.1 Design System Philosophy `[FROZEN]`
-JESTER is an engine of **insight, wit, and provocative psychological clarity**. It favors human context and clear consent. Photo-forward swipeable discovery is `INTERACTION_POLICY_APPROVED`; this does not approve the existing Wave 3 visuals. Home may use a horizontal mobile carousel without all Discover interactions; avoid vertical stacks of multiple candidate cards. Full individual profiles may scroll vertically. The design language expresses:
-- **Depth & Contrast**: High-contrast, sleek surfaces with purposeful elevation.
-- **Editorial Precision**: Monospace accents for astrological coordinates/aspect metrics paired with refined sans-serif for sharp JESTER prose.
-- **Tactile Weight**: Distinct tactile feedback for state changes, connection locks, and score reveals.
+### 5.1 Visual direction
+Visual design is open; see [Design](design/README.md). This blueprint covers only how tokens and components are organized.
 
 ### 5.2 Layered System Hierarchy `[FROZEN]`
 
@@ -204,92 +201,7 @@ JESTER is an engine of **insight, wit, and provocative psychological clarity**. 
 
 ## 6. Design Token Architecture `[RECOMMENDED]`
 
-Design tokens are structured as immutable TypeScript constants (`ui/tokens/`):
-
-### 6.1 Color Tokens (`tokens/colors.ts`)
-```typescript
-export const colors = {
-  // Brand & Accent
-  brand: {
-    DEFAULT: "#6366f1", // Indigo 500
-    hover: "#4f46e5",   // Indigo 600
-    subtle: "#eef2ff",  // Indigo 50
-    border: "#c7d2fe",  // Indigo 200
-  },
-  // Compatibility & Score Highlights
-  score: {
-    DEFAULT: "#9333ea", // Purple 600
-    bg: "#fdf4ff",      // Purple 50
-    border: "#f0abfc",  // Purple 300
-  },
-  // Background Surfaces
-  bg: {
-    page: "#f8fafc",     // Slate 50
-    surface: "#ffffff",  // White
-    subtle: "#f1f5f9",   // Slate 100
-    muted: "#e2e8f0",    // Slate 200
-    inverse: "#0f172a",  // Slate 900
-  },
-  // Typography Colors
-  text: {
-    main: "#0f172a",     // Slate 900
-    muted: "#64748b",    // Slate 500
-    subtle: "#94a3b8",   // Slate 400
-    inverse: "#ffffff",  // White
-    accent: "#6366f1",   // Indigo 500
-  },
-  // Astrological Element Palette
-  element: {
-    fire: "#ea580c",     // Orange 600
-    earth: "#16a34a",    // Green 600
-    air: "#0284c7",      // Sky 600
-    water: "#0891b2",    // Cyan 600
-  },
-  // Semantic State
-  state: {
-    success: "#16a34a",
-    warning: "#d97706",
-    error: "#dc2626",
-    info: "#2563eb",
-  },
-};
-```
-
-### 6.2 Typography Tokens (`tokens/typography.ts`)
-```typescript
-export const typography = {
-  fonts: {
-    sans: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    mono: "'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace",
-    georgian: "'Sylfaen', 'Noto Sans Georgian', sans-serif",
-  },
-  sizes: {
-    xs: { fontSize: 12, lineHeight: 16 },
-    sm: { fontSize: 14, lineHeight: 20 },
-    base: { fontSize: 16, lineHeight: 24 },
-    lg: { fontSize: 18, lineHeight: 28 },
-    xl: { fontSize: 20, lineHeight: 28 },
-    "2xl": { fontSize: 24, lineHeight: 32 },
-    "3xl": { fontSize: 30, lineHeight: 36 },
-  },
-  weights: {
-    normal: "400",
-    medium: "500",
-    semibold: "600",
-    bold: "700",
-    heavy: "800",
-  },
-};
-```
-
-### 6.3 Spacing, Radii, and Elevation Tokens
-- **Spacing Grid**: 4px baseline (`0: 0, 1: 4px, 2: 8px, 3: 12px, 4: 16px, 5: 20px, 6: 24px, 8: 32px, 10: 40px, 12: 48px, 16: 64px`).
-- **Radii**: `sm: 6px, md: 10px, lg: 16px, xl: 24px, full: 9999px`.
-- **Elevation / Shadows**:
-  - `none`: 0
-  - `sm`: `{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 }`
-  - `md`: `{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }`
-  - `lg`: `{ shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 16, elevation: 6 }`
+Keep design values in typed constants (`ui/tokens/`) for color, typography, spacing, radii, elevation and motion, with semantic names between raw values and components. Current values live in `frontend/src/colors.css` and `frontend/src/ui/tokens/`. The early indigo palette and type scale that stood here were withdrawn; no visual value in this blueprint is approved.
 
 ---
 

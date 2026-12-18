@@ -3,7 +3,9 @@
 **Document Type:** Engineering & Mathematical Specification  
 **Engine Version:** `synastry-v1.0.0`  
 **Parent Product Spec:** [`docs/archive/historical/PRODUCT_SPECIFICATION.md`](archive/historical/PRODUCT_SPECIFICATION.md) (Historical Parent)  
-**Status:** Authoritative Specification (Frozen)
+**Status:** Authoritative Specification (Frozen) for V1 only
+
+> **V2 status (2026-12-18):** `synastry-v2.0.0` (`backend/app/compatibility/synastry_v2.py`) also runs in the app. Discover always uses it, and `/v1/compare`, `/v1/people/{id}/why` and the compare preview use it when the client sends `scoring_version: "v2"`; V1 is the API default, but the web app sends `v2` for compare and why. V2 scores people differently, adds house-overlay context and context lenses, and calls itself a prototype in source. It has no specification document yet. Do not describe V2 results with the formulas below.
 
 ---
 

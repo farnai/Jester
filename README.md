@@ -6,7 +6,6 @@
 [![Vite](https://img.shields.io/badge/Vite-8.2%2B-646CFF.svg)](https://vite.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com/)
-[![Tests](https://img.shields.io/badge/Tests-193%20Passed-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **"Score creates curiosity. Interpretation creates value. The insight becomes the invitation."**
@@ -25,7 +24,8 @@ $$\mathbf{ME} \longrightarrow \mathbf{YOU} \longrightarrow \mathbf{US} \longrigh
 - **6 Core Personality Placements:** Full semantic modeling for **Sun** (`self.identity`), **Moon** (`self.emotional`), **Ascendant** (`self.persona`), **Mercury** (`self.cognition`), **Venus** (`self.relation`), and **Mars** (`self.action`).
 - **Precision Timezone Handling:** IANA timezones via Python `zoneinfo` with exact Julian Day computation. Unknown birth time is supported cleanly (Ascendant/Houses remain `None`).
 
-### 2. Synastry V1 Compatibility Engine (`synastry-v1.0.0`)
+### 2. Synastry Compatibility Engines (`synastry-v1.0.0`, `synastry-v2.0.0`)
+V1 is specified in [`docs/SYNASTRY_V1_SPEC.md`](docs/SYNASTRY_V1_SPEC.md) and described below. V2 runs in Discover and on request elsewhere.
 - **Multi-Dimensional Relationship Scoring:** Deterministic synastry normalized into an overall score ($10.0 - 98.0$) across 4 distinct dimensions:
   - Emotional Harmony
   - Communication & Intellectual Flow
@@ -38,7 +38,8 @@ $$\mathbf{ME} \longrightarrow \mathbf{YOU} \longrightarrow \mathbf{US} \longrigh
 - **Contract-Based Interpretation:** Decoupled semantic contracts (`InterpretationContract`) resolved deterministically from calculated signals.
 - **Approved Georgian Copywriter Corpus:** Handcrafted, witty, slightly sarcastic JESTER voice in Georgian (`locale: "ka"`), with support for multi-asset authoring and editorial provenance (`copywriter` vs `ai_draft`).
 - **Multi-Context Resolution:** Context-aware interpretations across `self` (natal profile), `relationship` (romantic synastry), `friendship`, and `daily_energy`.
-- **Transitional Daily Energy (Day Vibe):** Daily energetic archetype mapping (e.g. Aries $\to$ `confidence`, Scorpio $\to$ `introspection`) with approved Georgian copy (*dynamic transit engine planned for Phase 5*).
+- **Daily Energy (Day Vibe):** Transits are calculated when the user opens the app, with a Sun-sign fallback. Scheduled delivery is not built.
+- **JESTER AI chat:** Conversations in JESTER's voice through `backend/app/ai_gateway/` and the standalone `JesterAI` service, with free questions and Stars packs.
 
 ### 4. Privacy by Design & Security Invariants
 - **Birth Data Isolation:** User birth dates, times, coordinates, and places are stored exclusively in owner-only `public.birth_data` protected by PostgreSQL Row Level Security (RLS). They are never exposed to other users, cards, or discovery previews.
@@ -63,7 +64,7 @@ $$\mathbf{ME} \longrightarrow \mathbf{YOU} \longrightarrow \mathbf{US} \longrigh
 | **Database & Auth** | [Supabase](https://supabase.com/) / PostgreSQL 15+ with Row Level Security (RLS) |
 | **Frontend Web Client** | [React 19](https://react.dev/), [Vite 8](https://vite.dev/), [TypeScript](https://www.typescriptlang.org/) |
 | **Data Fetching & Cache**| [@tanstack/react-query v5](https://tanstack.com/query/latest) |
-| **Testing** | `pytest`, `pytest-asyncio`, `httpx` (193 automated tests) |
+| **Testing** | `pytest`, `pytest-asyncio`, `httpx` |
 
 ---
 
@@ -100,14 +101,14 @@ Jester/
 │   └── vite.config.ts       # Vite configuration
 ├── supabase/
 │   ├── config.toml          # Supabase CLI configuration
-│   └── migrations/          # 25 ordered SQL migrations (schema, RLS, triggers, functions, geo)
+│   └── migrations/          # Ordered SQL migrations (schema, RLS, triggers, functions, geo)
 ├── tests/
 │   ├── astrology/           # Swiss Ephemeris validation, aspects, and calculation tests
 │   ├── backend/             # API routes, CORS, JWT auth, self-healing, and preview tests
 │   ├── compatibility/       # Synastry V1 engine, scoring formulas, and topics tests
 │   ├── database/            # Database security, RLS enforcement, and isolation tests
 │   └── interpretation/      # Content V2, contracts, and Mars/Mercury/Venus corpus tests
-├── docs/                    # Architecture, API specs, database docs, and semantic audits
+├── docs/                    # Documentation; start at docs/README.md
 ├── requirements.txt         # Python backend dependencies
 └── README.md                # Project documentation
 ```
@@ -136,7 +137,7 @@ JESTER relies on a **single source of truth** for local development: the officia
    - **`:54322`** — Canonical PostgreSQL 17 database (`supabase_db_Jester`)
    - **`:54323`** — Supabase Studio Web UI
 
-2. **Apply Database Migrations (001–025):**
+2. **Apply Database Migrations:**
    ```bash
    npx supabase migration up --local
    ```
@@ -190,21 +191,21 @@ JESTER relies on a **single source of truth** for local development: the officia
    npm run dev
    ```
    The web application will be live at:
-   - **Main Client:** [http://localhost:5173/](http://localhost:5173/)
-   - **Forensic Data & Content Inspector:** [http://localhost:5173/debug/backend-audit](http://localhost:5173/debug/backend-audit)
-   - **Visual Foundation Lab:** [http://localhost:5173/visual-lab](http://localhost:5173/visual-lab)
+   - **Main Client:** [http://localhost:3000/](http://localhost:3000/)
+   - **Forensic Data & Content Inspector:** [http://localhost:3000/debug/backend-audit](http://localhost:3000/debug/backend-audit)
+   - **Visual Foundation Lab:** [http://localhost:3000/visual-lab](http://localhost:3000/visual-lab)
 
 ---
 
 ## 🧪 Testing & Verification
 
-### Run the Backend Test Suite (193 Tests)
+### Run the Backend Test Suite
 ```powershell
 .venv\Scripts\python.exe -m pytest tests
 ```
 Runs the complete suite covering:
 - Mathematical accuracy of Swiss Ephemeris and coordinate conversions
-- Synastry V1 calculations and orb decay formulas
+- Synastry calculations and orb decay formulas
 - Content V2 resolution, multi-context fallback, and contract matching
 - JWT verification, RLS policies, and owner birth data security
 
@@ -222,7 +223,7 @@ Executes `tsc` type checking and `vite build` to guarantee zero compile-time err
 - **Zero Raw Data Exposure:** `public.birth_data` contains private, user-owned birth parameters. It is never exposed in profile views, compatibility payloads, or public discovery.
 - **Server-Controlled Astrology:** `public.astro_private` exact degrees and houses are accessed exclusively by server calculation logic. Clients only receive the safe `SafeDerivedAstrologyResponse`.
 - **Production JWT Verification:** Production mode strictly enforces asymmetric JWT/JWKS verification. HS256 is restricted to development/test fixtures.
-- **Comprehensive Policy:** For full architectural details, role privilege matrices, existence oracle elimination, and vulnerability disclosure, see [**SECURITY.md**](SECURITY.md).
+- **Comprehensive Policy:** For full architectural details, role privilege matrices, existence oracle elimination, and vulnerability disclosure, see [**docs/SECURITY.md**](docs/SECURITY.md).
 
 ---
 

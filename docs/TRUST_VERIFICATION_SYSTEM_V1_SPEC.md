@@ -12,6 +12,8 @@
 - [`docs/AI.md`](AI.md)  
 **Status:** Authoritative Architectural Specification (V1 Frozen)
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: user reports, blocking and account-deletion requests (migration 036). See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Executive Summary & Core Product Axioms

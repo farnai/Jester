@@ -6,7 +6,7 @@ The `backend/app/interpretation/` directory houses the JESTER interpretation con
 
 **CURRENT IMPLEMENTATION STATUS: INTERPRETATION CONTRACT & CONTENT LAYER IMPLEMENTED**
 
-> **Capability boundary (2026-10-28):** Deterministic contracts, resolver and repository-backed/in-memory content exist. Multi-domain context assembly, copilot, external LLM execution, persistent editorial CMS and automated publishing are target architecture unless verified separately in source. The domain sections below describe intended integration, not proof of deployed services or persistent lifecycle support.
+> **Capability boundary (2026-12-18):** Two layers exist. Readings and insights come from deterministic contracts and the repository corpus, without a live model. JESTER AI chat is live through `backend/app/ai_gateway/` and the standalone `JesterAI` service, which calls a language model. The full multi-domain context assembly, copilot surfaces, persistent editorial CMS and automated publishing remain target architecture. The domain sections below describe intended integration, not proof of deployed services or persistent lifecycle support.
 
 The architecture separates deterministic astronomical calculations from consumer-facing copy:
 - **Interpretation Contracts (`contracts.py`)**: Formal semantic specifications mapping aspect signals to stable, human-relational IDs.

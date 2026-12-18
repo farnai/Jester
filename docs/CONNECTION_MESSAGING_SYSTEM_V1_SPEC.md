@@ -5,6 +5,8 @@
 **Status:** Canonical Platform Architecture  
 **Scope:** Cross-cutting (Connections State Machine, Request Packaging, Bilateral Intent Compatibility, Direct Messaging, US Transition, Safety & Boundaries, API & Data Contracts)
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: the smaller contract in [Messaging](MESSAGING_WAVE4.md). See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Executive Summary

@@ -1,5 +1,8 @@
 # GEMINI / ANTIGRAVITY — JESTER DESIGN SYSTEM V1 IMPLEMENTATION
 
+> **ARCHIVED 2026-12-18. Not binding.** Design direction is open: see [current design status](../../design/README.md).
+
+
 ## Role
 Act as a Senior Product UI Architect, Design Systems Engineer, and React/TypeScript Frontend Engineer.
 

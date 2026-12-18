@@ -6,6 +6,8 @@
 docs/archive/** = HISTORICAL EVIDENCE ONLY
 ```
 
+Added 2026-12-18: the former design exploration, the October color system (Markdown and Word), the Gemini implementation brief, two Visual Studio setup notes, the November design-system audit, and the completed December delivery plan with its self-assigned score. Wording such as "approved" or "binding" inside them no longer applies.
+
 ---
 
 ## Purpose & Semantic Boundary

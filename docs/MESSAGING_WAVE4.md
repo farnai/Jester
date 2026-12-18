@@ -18,7 +18,7 @@ Each send carries a random UUID nonce. A failed acknowledgement retains the draf
 
 Supabase Realtime `messages` INSERT and `connections` events invalidate authorized HTTP queries. Raw event bodies are never inserted into the UI cache. Re-subscription, online and visibility changes resynchronize. Five-second foreground connection/inbox/detail checks recover missed events, including blocks whose now-hidden row cannot reach the blocked recipient; chat history also refreshes every 15 seconds. In-flight history pagination is not cancelled by event invalidation. Logout clears query state through the existing auth lifecycle.
 
-Starters reuse accepted-connection Why insights and only fill the editable composer. There is no new AI call, no private-message mining, no preview-auth fallback and no auto-send.
+Starters reuse accepted-connection Why insights and only fill the editable composer. The messaging flow makes no AI call; JESTER AI is a separate pinned conversation ([AI](AI.md)). There is no private-message mining, no preview-auth fallback and no auto-send.
 
 ## Migration and verification
 
@@ -30,8 +30,8 @@ Use `python -m scripts.run_isolated_regression` for legacy destructive fixtures.
 
 ## Public-release gates
 
-- Reporting/moderation workflows and operational abuse response are not completed by this wave.
-- Production 18+ enforcement remains an explicit release gate; QA uses adult local fixtures, which does not prove production age enforcement.
+- Users can submit reports (`/v1/support/reports`); a moderator workspace and operational abuse response are not built.
+- Conversation and connection endpoints enforce 18+ from the self-reported birth date. Independent age verification is not built.
 - Physical iOS/Android keyboard and background-resume checks remain device acceptance work; desktop Chrome viewport checks do not replace them.
 - Founder visual approval is separate from technical verification. No public deployment is part of Wave 4.
 - Read-only disconnect archives, message attachments, typing indicators, peer read receipts, push message notifications and persistent offline drafts are not implemented here. They must not be inferred from existing schema or proposal documents.

@@ -1,6 +1,6 @@
 # Jester — API Specification
 
-> **Scope note (2026-10-28):** This document includes target contracts as well as implemented endpoints. Trust/verification, behavioral telemetry and AI Context/Copilot sections are proposals, not wired routes in `backend/app/api/router.py`. Other endpoint details still require contract-by-contract reconciliation; do not infer implementation from this directory alone.
+> **Scope note (2026-10-28):** This document includes target contracts as well as implemented endpoints. Trust/verification, behavioral telemetry and AI Context/Copilot sections are proposals, not wired routes in `backend/app/api/router.py`. Other endpoint details still require contract-by-contract reconciliation; do not infer implementation from this directory alone. Implemented but not yet described below (2026-12-18): `/v1/wallet/*` (`backend/app/wallet/router.py`), `/v1/support/*` (`backend/app/support/router.py`), personality traits and connection intentions (`backend/app/enrichment/router.py`). Social endpoints return `403 age_verification_required` or `403 underage_social_access_denied` when 18+ eligibility is not met.
 
 ## 📡 Base URLs & Versioning
 
@@ -247,7 +247,7 @@ Implemented Wave 4 contract: [Messaging MVP](MESSAGING_WAVE4.md). All routes req
   - `display_name`: Display name
   - `bio`, `city`, `occupation`, `avatar_url`: Safe profile attributes
   - `astrology`: Safe derived signals (`sun_sign`, `moon_sign`, `ascendant_sign`, `element_primary`, `modality_primary`)
-  - `compatibility_score`: `null`; discovery does not calculate Synastry
+  - `compatibility_score`, `compatibility_dimensions`, `friendship_tag`: real Synastry V2 values when both people have fresh stored placements; otherwise `null`
   - `hook_observation`: Optional presence observation from fresh stored safe ascendant/Sun signals; otherwise `null`
   - Photo, interest and connection metadata follow [Wave 3 discovery](DISCOVERY_WAVE3.md).
 - **Paginated endpoint**: `GET /v1/discovery/people` returns `{items, next_cursor}` with the same filters and auth. The legacy route retains a bounded list response.
@@ -260,11 +260,11 @@ Implemented Wave 4 contract: [Messaging MVP](MESSAGING_WAVE4.md). All routes req
 #### 30. Pre-Connection Relationship Preview — `POST /v1/interpretations/compare-preview`
 - **Auth**: Optional / Bearer JWT. When authenticated, viewer identity is strictly derived from `JWT.sub`.
 - **Preview boundary**: The current unauthenticated path accepts `source_user_id` or falls back to a demo identity in `interpretation/router.py`. This is existing preview behavior, not an approved production authorization model. Production reachability and data exposure require a separate security review; this documentation task does not change that path.
-- **Body**: `ComparePreviewRequest(target_user_id: UUID, source_user_id?: UUID, locale: str = "ka", tone?: str)`
+- **Body**: `ComparePreviewRequest(target_user_id: UUID, source_user_id?: UUID, locale: str = "ka", tone?: str, scoring_version: "v1" | "v2" = "v1")`
 - **Response 200**:
   - `source_user_id`: Caller UUID (derived from JWT)
   - `target_user_id`: Target user UUID
-  - `score`: Synastry V1 overall compatibility score (0–100)
+  - `score`: overall compatibility score (0–100) from the engine chosen by `scoring_version`
   - `dimensions`: 4 subscores (`emotional_harmony`, `communication`, `attraction`, `growth_long_term`)
   - `signals`: Array of top relational signals with Georgian resolved copy
   - `interpretation`: Primary relationship insight (title, hook, text, tone)

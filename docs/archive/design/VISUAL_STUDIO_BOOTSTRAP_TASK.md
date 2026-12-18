@@ -1,5 +1,8 @@
 # First run: discover and connect existing Jester source of truth
 
+> **ARCHIVED 2026-12-18. Not binding.** Design direction is open: see [current design status](../../design/README.md).
+
+
 From the actual JESTER repository root:
 
 1. Inspect current branch, file structure, `AGENTS.md`, `GEMINI.md`, any existing `.agents/` or `.gemini/` rules. Preserve all existing data and instructions.

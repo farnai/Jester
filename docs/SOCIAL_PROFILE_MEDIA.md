@@ -68,7 +68,7 @@ of historical public media is still needed for a fully private historical collec
 The proxy prevents new authorized requests after blocking, hiding or deletion. It cannot
 recall bytes already displayed/downloaded or screenshots. No signed URLs are issued;
 using signed URLs in the future would create a bearer-access window until expiration.
-No moderation workflow, content classifier, or moderator dashboard is implemented.
+Users can report a profile, message or conversation through `/v1/support/reports`. No content classifier or moderator dashboard is implemented.
 Private storage and the proxy provide a server-side enforcement point for future policy.
 
 ## Failure recovery
@@ -91,12 +91,9 @@ behavior is retained and is not claimed to guarantee physical deletion of histor
 ## Interests and compatibility
 
 The existing category, interest and user-interest tables and catalog endpoint are reused.
-`GET/PUT /v1/interests/me` remain the owner API. Replacement now uses an explicit DB
-transaction and owner lock (the existing connection is autocommit). Zero selections or
-at least three unique active interests retain the currently implemented selection rule.
-The product foundation mentions an upper bound of seven; the existing API/UI did not
-enforce that bound. This wave preserves that behavior rather than silently changing it.
-Reconciling the upper limit remains an owner/product follow-up.
+`GET/PUT /v1/interests/me` remain the owner API. Replacement uses an explicit DB
+transaction and owner lock (the existing connection is autocommit). The API accepts zero
+to seven unique active interests and rejects more with `max_seven_interests_exceeded`.
 
 Other users' selections are now limited by both API authorization and `user_interests`
 SELECT RLS to discoverable, mutually unblocked profiles. Shared counts use UUID set
@@ -118,14 +115,11 @@ After verification, `python -m scripts.prepare_social_profile_qa --cleanup` remo
 the manifest-verified QA accounts, their private media, and their ignored credentials file.
 
 Responsive artifacts cover 1440×900, 1280×800, 390×844 and 320×700. Visual approval remains
-with the Founder. Age enforcement, recommendation ranking, moderation and production
-deployment are outside this implementation.
+with the Founder. Recommendation ranking, moderator tooling and production deployment are
+outside this implementation.
 
-## Display aspect ratio & design system contract
+## Display formats
 
-All frontend portrait photo surfaces (Discover cards, Home portrait cards, `/me` hero and
-thumbnails, Person Profile gallery and thumbnails, Onboarding photo preview) MUST use the
-single canonical portrait ratio `--jester-media-ratio-portrait` (`3 / 4`) and focal point
-`--jester-media-focal-portrait` (`center 20%`), while inline circular identity badges use
-`1 / 1` circular avatars (`Avatar`). See `docs/design/JESTER_MEDIA_DESIGN_SYSTEM_V1.md` and
-`frontend/src/ui/tokens/media.ts`.
+The current interface shows portraits at 3:4 and compact avatars as circles, through shared
+tokens. That describes existing code; photo shape is an open design question. See
+[current photo formats](design/JESTER_MEDIA_DESIGN_SYSTEM_V1.md) and [Design](design/README.md).

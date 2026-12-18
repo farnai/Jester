@@ -4,7 +4,7 @@
 **Governance:** Canonical product intent under [AGENTS.md — Source of Truth](../AGENTS.md#source-of-truth)\
 **Audience:** Product Designers, Engineers, Product Owners, Copywriters  
 **Primary Locale:** Georgian (`ka`) First; English (`en`) Secondary  
-**Status:** LOCKED PRODUCT DECISION  
+**Status:** Canonical product intent; statements about the current app reconciled with source on 2026-12-18  
 
 ---
 
@@ -40,20 +40,20 @@ To maintain absolute brand clarity and prevent falling into generic tropes, JEST
 │                                                                        │
 │   ❌ NOT a Traditional Astrology App (No horoscopes, no crystal balls)  │
 │   ❌ NOT a Dating-Only App (Platonic, creative, activity & romantic)    │
-│   ❌ NOT an Open AI Chatbot (No conversational LLM hallucinations)      │
+│   ❌ NOT a Generic AI Chatbot (JESTER AI has one voice and safe context)│
 │   ❌ NOT an Appearance-Only Matching Experience (Consent & Multi-Intent)   │
 │   ❌ NOT a Diagnostic Assessment (No MBTI labels, no moral scores)      │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 1. **NOT a Traditional Astrology or Horoscope App:**  
-   Swiss Ephemeris is computational infrastructure, exactly like an encryption algorithm or a database index. Users do not need to decipher astrological natal wheels, planetary degree symbols ($\degree$), or house cusps to understand interpersonal chemistry. Primary product surfaces never show natal wheel graphics or occult jargon.
+   Swiss Ephemeris is computational infrastructure, exactly like an encryption algorithm or a database index. Users do not need to decipher astrological natal wheels, planetary degree symbols ($\degree$), or house cusps to understand interpersonal chemistry. Primary product surfaces never show natal wheel graphics or occult jargon. A person's sign names may appear as secondary profile information.
 2. **NOT a Dating-Only App:**  
    Romantic connection is only one of six valid relational intents. Friendships, creative collaborations, activity partnerships, and intellectual exchanges are treated with equal first-class platform dignity.
-3. **NOT an Open AI Chatbot:**  
-   JESTER does not feature open-ended conversational chatbots. The AI layer acts strictly as a deterministic voice resolver and stylistic translator governed by strict semantic contracts and context safety gates.
+3. **NOT a Generic AI Chatbot:**  
+   Users can talk with JESTER in an AI chat, but it is a supporting feature, not the product. It speaks in JESTER's voice, receives only safe context, and never calculates charts or scores. People, and the connections between them, stay at the center.
 4. **NOT an Appearance-Only Matching Experience:**\
-   JESTER combines photography with self-expression, interests and optional astrological interpretation across relationship intents. Swipeable discovery is approved as an interaction principle ([decision provenance](FOUNDER_DECISION_RECORDS.md#fdr-2026-01-photo-first-human-discovery--touch-native-swipe-interaction-policy)). Sending an invitation requires explicit confirmation; the recipient separately accepts or declines. Moving to the next candidate is local navigation, not a permanent rejection.
+   JESTER combines photography with self-expression, interests and optional astrological interpretation across relationship intents. How people are browsed is an open design question. Sending an invitation requires explicit confirmation; the recipient separately accepts or declines. Moving to the next candidate is local navigation, not a permanent rejection.
 5. **NOT a Diagnostic Assessment:**  
    JESTER never assigns psychological pathology, clinical personality types (MBTI, Enneagram), or numeric virtue grades. Human attributes are treated as descriptive preferences, not diagnostic verdicts.
 
@@ -133,19 +133,20 @@ Astrology is JESTER’s **deterministic computational intelligence layer**, not 
   - Sun, Moon, and planetary longitudes use a deterministic 12:00 UTC fallback.
   - Unknown birth time never blocks onboarding completion.
 - **Invisible Delivery:**  
-  Consumers receive psychological, communication, and relational insights. Astrological symbols, degree numbers, and technical jargon are completely filtered out of primary user surfaces.
+  Consumers receive psychological, communication, and relational insights. Degree numbers, aspects, houses and technical jargon are kept out of primary user surfaces. Sign names are allowed as secondary information; whether symbols accompany them is an [open design question](design/README.md).
 
 ---
 
 ## 7. Role of AI
 
-JESTER uses AI strictly as a **stylistic translator and voice engine**, never as an autonomous decision-maker or open-ended chatbot.
+JESTER uses AI as a **voice**, never as an autonomous decision-maker.
 
-- **No Open Chatbot:** JESTER has no conversational AI bot. Users chat only with other authenticated human beings.
+- **Two separate layers:** Readings, insights and starters come from deterministic contracts and the approved Georgian corpus, without a live AI model. JESTER AI chat (`/ai`, the dock and the pinned row in Messages) is generated by a language model through the AI gateway. See [AI](AI.md).
+- **People stay distinct from AI:** Conversations with people are private and are never sent to the AI.
 - **Deterministic Signal Pipeline:**  
   The AI / Content layer consumes structured signals generated by the Synastry engine (e.g. `aspect: Venus opposition Mars, orb: 1.2°`) and maps them to registered semantic contracts.
-- **Strict Context Safety Gate (`JesterAiContextV1`):**  
-  Every payload sent to an LLM must pass an automated in-memory safety gate. Any detection of blacklisted fields immediately aborts generation:
+- **Data the AI must never receive:**  
+  The current gateway builds a limited safe context. A full in-memory safety gate (`JesterAiContextV1`) is a target specification. In both cases these fields are excluded:
   - `messages.body` (Private messages are NEVER mined or read by AI)
   - Exact `latitude` / `longitude`
   - Exact `birth_time`
@@ -172,27 +173,24 @@ Discovery combines photography, self-expression, shared interests and optional a
   2. **Personal Curiosity:** Expressive bio statements, values, lifestyle cadence, and self-expression prompts inspire relational intrigue.
   3. **Deeper Understanding:** Declared context and optional Synastry interpretations offer topics for reflection; they do not establish how two people will actually relate.
   4. **Meaningful Connection:** An intentional connection invitation initiated with explicit confirmation, transforming mutual curiosity into real conversation.
-- **Touch-Native Exploration & Gesture Separation:**  
-  Discover uses the full candidate Swipe Deck. Home may display a horizontal, touch-friendly profile carousel on mobile and does not need all Discover interactions. Avoid vertically stacking multiple candidate cards on mobile; full individual profiles may remain vertically scrollable. **Person navigation is decoupled from photo browsing**:
-  - *Photo navigation:* Photo taps and dedicated gallery buttons change photos without advancing candidates; candidate dragging is a separate action.
-  - *Candidate navigation:* Swiping left (or ArrowLeft / Next) advances locally to the next candidate (skip/pass); swiping right (or ArrowRight / Connect) opens connection confirmation.
-  - *Connection Confirmation:* A right-swipe never triggers an immediate, unprompted match; it opens an intentional confirmation modal (or connection note dialog), ensuring deliberate consent and zero accidental connections.
+- **Deliberate Connection, Whatever the Format:**  
+  The browsing format (grid, list, deck, carousel or other) is an [open design question](design/README.md); Discover currently offers a grid and a list. Any format must keep these rules:
+  - Moving between photos or people never sends a request and never records a rejection.
+  - A request is sent only by a deliberate action, and the recipient separately accepts or declines.
 - **Separation of Appearance from Algorithmic Scores:**  
   JESTER never assigns numeric scores to physical attractiveness, nor does it deduce astrological or psychological compatibility from photographs. Photography informs human perception; deterministic Synastry scores summarize astrological rules, not scientific evidence of psychological compatibility.
 - **Visual Hierarchy, Not a Required Personal Sequence:** Photography and identity are prominent; self-expression and interpretation add context.\
   Users may enter through interests, biography or conversation. Scores express the astrological model and do not validate interpersonal synergy.
 - **6/3/1 Diversity Ratio (Target Policy, Not Wave 3 Runtime):**\
-  The target Discovery Preferences specification defines three streams; current Wave 3 uses UUID ordering:
+  The target Discovery Preferences specification defines three streams; Discover currently orders by profile UUID or newest first:
   - **60% Intent Alignment:** Candidates sharing primary or secondary relationship intents.
   - **30% Complementary Synergy:** Candidates offering dynamic balance in communication, lifestyle, or synastry.
   - **10% Serendipity:** Unexpected, intriguing candidates outside strict similarity filters.
 - **Soft Geographic Relevance:**  
-  The target ranking policy gives location a soft relevance boost. Current Wave 3 supports an exact current-city filter and a same-city indicator, not a geographic ranking boost. Continuous background GPS tracking is strictly prohibited.
-- **Discovery Gate (Target Eligibility; Photo/Onboarding Gates Not Enforced by Wave 3):**\
-  To appear as a candidate in Discovery, a user must have:
-  1. Completed onboarding.
-  2. At least 1 clear profile photo.
-  3. `is_discoverable = true`.
+  The target ranking policy gives location a soft relevance boost. Discover currently supports an exact current-city filter and a same-city indicator, not a geographic ranking boost. Continuous background GPS tracking is strictly prohibited.
+- **Discovery Gate:**\
+  Enforced today: `is_discoverable = true`, a birth date showing the person is 18 or older, and no block in either direction.\
+  Target, not enforced: completed onboarding and at least one clear profile photo. Profiles without photos therefore do appear and must be presented well.
 - **Photo Verification (Target; Not Implemented):**\
   Unverified users appear normally. Verified users receive a subtle verification mark (`✓ Photo Verified`). Verification proves liveness at the moment of capture; it is not a moral "Trust Score".
 - **Bilateral Intent Partitioning (Target; Not Wave 3 Runtime):**\
@@ -202,7 +200,7 @@ Discovery combines photography, self-expression, shared interests and optional a
 
 ## 9. Relationship Intents
 
-JESTER recognizes six canonical relationship intents:
+JESTER recognizes six canonical relationship intents. The keys below are the target specification's; the implemented catalog (migration 035) uses the slugs `new-friends`, `romantic-connection`, `collaborators`, `activity-partner`, `meaningful-conversations` and `just-exploring`, listed here in the order of this table:
 
 | Canonical Key | Georgian Name | Description |
 | :--- | :--- | :--- |
@@ -224,12 +222,12 @@ Onboarding must feel calm, respectful, human, and progressive—never like an as
 
 - **Sequential 8-Step Blueprint:**
   1. **Basic Identity:** Real First Name + Last Name. Derives public `display_name` as `"First L."` (e.g., `"დავით გ."`). Last name is never shown publicly.
-  2. **Birth Date:** Day, Month, Year. The approved **18+ platform boundary** requires server enforcement before public launch; this blueprint is not evidence that enforcement exists.
+  2. **Birth Date:** Day, Month, Year. The birth date also establishes 18+ eligibility (section 12).
   3. **Birth Time:** 24-hour time selector with prominent **"ზუსტი დრო არ ვიცი" (Unknown Time)** toggle.
   4. **Birth Place:** Global city autocomplete search (canonical `cities` table) resolving coordinates and IANA timezone for natal calculations.
   5. **Where You Live:** Current residential city (social discovery base; decoupled from birth place).
-  6. **Interests:** Selection from canonical interest graph (minimum 3 if selecting, up to 7; fully skippable).
-  7. **Profile Photo:** Primary avatar upload (skippable during onboarding; required later to enter Discovery).
+  6. **Interests and profile details:** Up to 7 interests, up to 5 personality traits, and connection intentions. Everything here can be skipped.
+  7. **Profile Photo:** Primary photo upload. Skippable.
   8. **Finish:** Natal calculation presentation and the user's first personalized JESTER insight.
 - **Deterministic Resume:**  
   `onboarding_step` is persisted to the database. Users can abandon the flow at any step and resume later exactly where they left off. Back navigation preserves all entered data without reset.
@@ -273,8 +271,8 @@ These invariants are immutable architectural rules:
    Blocked entities return privacy-safe HTTP 404 (Not Found) across all endpoints (profiles, safe astrology, compatibility, chat). The system never leaks an existence oracle.
 5. **Anti-Surveillance Messaging:**  
    Private direct messaging between connected users contains zero read-receipt latency clocks, zero typing speed telemetry, and zero sentiment mining.
-6. **Strict 18+ Platform Boundary (Approved Public MVP Policy):**
-   The first public MVP is strictly 18+. Users under 18 years of age will be barred from registration and social features. *Current state: The platform operates strictly in local development with test fixtures; full server-side age enforcement, birthday boundaries, and moderation workflows are planned public launch gates (PLANNED / NOT YET IMPLEMENTED).*
+6. **Strict 18+ Platform Boundary:**
+   JESTER is strictly 18+. *Current state:* the API refuses social features when the birth date is missing or under 18, and Discover excludes such profiles. Age is self-reported, not independently verified. Registration itself does not check age, because the birth date is collected during onboarding. Users can submit reports and request account deletion; a moderator workspace is not built.
 
 ---
 
@@ -283,5 +281,5 @@ These invariants are immutable architectural rules:
 JESTER is built and deployed **Georgian-first (`locale: "ka"`)**. English (`en`) is secondary.
 
 - **Native Voice:** JESTER’s signature witty, observant, and teasing copy is authored natively in Georgian, reflecting contemporary urban vernacular and cultural cadence. It is not a literal machine translation from English.
-- **Script Nuances:** Mkhedruli script has no native uppercase/lowercase distinction. Visual hierarchy relies on font weight contrast (700/800 Bold) and generous vertical line spacing (minimum line-height 1.5–1.6) rather than capital-letter transformations.
+- **Script Nuances:** Mkhedruli script has no native uppercase/lowercase distinction. Hierarchy comes from size, weight, color and space rather than capital letters, and line spacing must be generous enough that letters never collide.
 - **Horizontal Expansion:** Georgian words are on average 20% to 35% longer than English equivalents. UI containers, buttons, and navigation elements must support generous horizontal breathing room.

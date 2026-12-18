@@ -5,6 +5,8 @@
 **Status:** Canonical Platform Architecture  
 **Scope:** Cross-cutting (User Experience, Telemetry, Discovery Pipeline, Recommendation Engine, Privacy, JESTER AI, Database & Security)
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: nothing. See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Executive Summary & Purpose

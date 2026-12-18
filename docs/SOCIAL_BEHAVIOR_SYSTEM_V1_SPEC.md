@@ -1,6 +1,8 @@
 # JESTER — Social Behavior System V1
 ## Product, UX, Data Architecture & Relationship Intelligence Specification
 
+> **Reality check (2026-12-18):** This is a target specification, whatever its status label says. Implemented today: nothing. See the [documentation map](README.md#3-target-specifications-plans).
+
 ---
 
 ## 1. Product Purpose & Philosophy
